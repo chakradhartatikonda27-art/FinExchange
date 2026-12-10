@@ -82,6 +82,14 @@ export default function HomePage() {
             <Building2 className="w-4 h-4" />
             <span>Explore Companies</span>
           </Link>
+
+          <button
+            onClick={() => setIsQuickPostOpen(true)}
+            className="px-6 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-200 hover:border-emerald-400 font-extrabold text-sm transition-all shadow-sm flex items-center space-x-2"
+          >
+            <Sparkles className="w-4 h-4 text-emerald-600 animate-pulse" />
+            <span>AI WhatsApp Post</span>
+          </button>
         </div>
 
         {/* Single Primary Search Bar */}

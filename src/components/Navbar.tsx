@@ -8,7 +8,6 @@ import { WorkspaceRole } from '../types';
 import { 
   ChevronDown, 
   Check, 
-  Plus,
   Briefcase,
   Building,
   UserCheck,
@@ -17,7 +16,8 @@ import {
   Shield,
   LogIn,
   LogOut,
-  KeyRound
+  KeyRound,
+  Sparkles
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -76,6 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   }, []);
 
   const navLinks = [
+    { href: '/', label: 'Home' },
     { href: '/jobs', label: 'Jobs' },
     { href: '/companies', label: 'Companies' },
     { href: '/directory', label: 'Professionals' },
@@ -221,13 +222,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
               </Link>
             )}
 
-            {/* Primary Action Button */}
+            {/* Primary AI Action Button */}
             <button
               onClick={onOpenCreateModal}
               className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
+              title="Create Listing or Paste WhatsApp Post with AI"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Post</span>
+              <Sparkles className="w-3.5 h-3.5 text-emerald-200 animate-pulse shrink-0" />
+              <span>AI Post</span>
             </button>
 
           </div>
