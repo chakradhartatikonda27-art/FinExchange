@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { CompanyCard } from '../../components/CompanyCard';
 import { CompanyDetailsModal } from '../../components/CompanyDetailsModal';
@@ -19,6 +19,15 @@ export default function CompaniesPage() {
   const [enquiryCompany, setEnquiryCompany] = useState<CompanyListing | null>(null);
   const [isSellWizardOpen, setIsSellWizardOpen] = useState(false);
   const [isBuyRequestOpen, setIsBuyRequestOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const action = params.get('action');
+      if (action === 'sell') setIsSellWizardOpen(true);
+      if (action === 'buy') setIsBuyRequestOpen(true);
+    }
+  }, []);
 
   const filteredCompanies = companies.filter(company => {
     const matchesSearch = 

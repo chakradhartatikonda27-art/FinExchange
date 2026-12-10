@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
+import { JobListing, CompanyListing, ProfessionalProfile } from '../../types';
 import { RecruiterAtsBoard } from '../../components/RecruiterAtsBoard';
 import { CentralInbox } from '../../components/CentralInbox';
 import { MatchCenter } from '../../components/MatchCenter';
@@ -10,6 +11,17 @@ import { RequirementsBoard } from '../../components/RequirementsBoard';
 import { CommunityQuestions } from '../../components/CommunityQuestions';
 import { TopicChannels } from '../../components/TopicChannels';
 import { MarketSignals } from '../../components/MarketSignals';
+import { JobCard } from '../../components/JobCard';
+import { JobDetailsModal } from '../../components/JobDetailsModal';
+import { PostJobModal } from '../../components/PostJobModal';
+import { ProfessionalCard } from '../../components/ProfessionalCard';
+import { MiniCvModal } from '../../components/MiniCvModal';
+import { CompanyCard } from '../../components/CompanyCard';
+import { CompanyDetailsModal } from '../../components/CompanyDetailsModal';
+import { CompanyEnquiryModal } from '../../components/CompanyEnquiryModal';
+import { CompanyCompareModal } from '../../components/CompanyCompareModal';
+import { SellCompanyWizard } from '../../components/SellCompanyWizard';
+import { BuyRequestModal } from '../../components/BuyRequestModal';
 import { 
   ShieldCheck, 
   CheckCircle2, 
@@ -58,16 +70,32 @@ export default function DashboardPage() {
     professionals,
     savedJobIds, 
     savedCompanyIds, 
+    comparedCompanyIds,
+    clearComparedCompanies,
     verifyListing,
     approveNdaAccess
   } = useApp();
 
-  const [candidateSubTab, setCandidateSubTab] = useState<'APPLICATIONS' | 'SAVED_JOBS' | 'INBOX'>('APPLICATIONS');
-  const [recruiterSubTab, setRecruiterSubTab] = useState<'ATS_BOARD' | 'POSTED_JOBS' | 'INBOX'>('ATS_BOARD');
+  const [candidateSubTab, setCandidateSubTab] = useState<'ALL_JOBS' | 'APPLICATIONS' | 'SAVED_JOBS' | 'INBOX'>('ALL_JOBS');
+  const [recruiterSubTab, setRecruiterSubTab] = useState<'CANDIDATE_PROFILES' | 'ATS_BOARD' | 'POSTED_JOBS' | 'INBOX'>('CANDIDATE_PROFILES');
   const [professionalSubTab, setProfessionalSubTab] = useState<'MINI_CV' | 'INVITATIONS' | 'INBOX'>('MINI_CV');
-  const [buyerSubTab, setBuyerSubTab] = useState<'ENQUIRIES' | 'SAVED_COMPANIES' | 'BUY_MANDATES' | 'INBOX'>('ENQUIRIES');
-  const [sellerSubTab, setSellerSubTab] = useState<'MY_LISTINGS' | 'BUYER_BIDS' | 'NDA_VAULT' | 'ADMIN_VERIFICATION' | 'INBOX'>('MY_LISTINGS');
+  const [buyerSubTab, setBuyerSubTab] = useState<'ALL_COMPANIES' | 'ENQUIRIES' | 'SAVED_COMPANIES' | 'BUY_MANDATES' | 'INBOX'>('ALL_COMPANIES');
+  const [sellerSubTab, setSellerSubTab] = useState<'MY_LISTINGS' | 'BUYER_REQUIREMENTS' | 'BUYER_BIDS' | 'ADMIN_VERIFICATION' | 'INBOX'>('MY_LISTINGS');
   const [networkTab, setNetworkTab] = useState<'MATCH_CENTER' | 'REQUIREMENTS' | 'COMMUNITY_QA' | 'TOPICS' | 'SIGNALS'>('MATCH_CENTER');
+
+  // Role-specific interactive filters & modals
+  const [jobSearch, setJobSearch] = useState('');
+  const [candidateSearch, setCandidateSearch] = useState('');
+  const [companySearch, setCompanySearch] = useState('');
+  const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<ProfessionalProfile | null>(null);
+  const [selectedCompany, setSelectedCompany] = useState<CompanyListing | null>(null);
+  const [enquiryCompany, setEnquiryCompany] = useState<CompanyListing | null>(null);
+  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+  const [isSellWizardOpen, setIsSellWizardOpen] = useState(false);
+  const [isBuyRequestOpen, setIsBuyRequestOpen] = useState(false);
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
+  const [inviteToast, setInviteToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -90,6 +118,32 @@ export default function DashboardPage() {
 
   const savedJobs = jobs.filter(j => savedJobIds.includes(j.id));
   const savedCompanies = companies.filter(c => savedCompanyIds.includes(c.id));
+  const comparedCompanies = companies.filter(c => comparedCompanyIds.includes(c.id));
+
+  const filteredDashboardJobs = jobs.filter(j =>
+    j.title.toLowerCase().includes(jobSearch.toLowerCase()) ||
+    j.companyName.toLowerCase().includes(jobSearch.toLowerCase()) ||
+    j.location.toLowerCase().includes(jobSearch.toLowerCase()) ||
+    j.skills.some(s => s.toLowerCase().includes(jobSearch.toLowerCase()))
+  );
+
+  const filteredDashboardCandidates = professionals.filter(p =>
+    p.name.toLowerCase().includes(candidateSearch.toLowerCase()) ||
+    p.title.toLowerCase().includes(candidateSearch.toLowerCase()) ||
+    p.location.toLowerCase().includes(candidateSearch.toLowerCase()) ||
+    p.skills.some(s => s.toLowerCase().includes(candidateSearch.toLowerCase()))
+  );
+
+  const filteredDashboardCompanies = companies.filter(c =>
+    c.listingTitle.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.industry.toLowerCase().includes(companySearch.toLowerCase()) ||
+    c.registeredCity.toLowerCase().includes(companySearch.toLowerCase())
+  );
+
+  const handleInviteCandidate = (p: ProfessionalProfile) => {
+    setInviteToast(`Invitation sent to ${p.name} via FinExchange platform inbox.`);
+    setTimeout(() => setInviteToast(null), 3000);
+  };
 
   const jobCandidateMatches = jobs.length > 0 && professionals.length > 0 ? matchJobWithProfessionals(jobs[0], professionals) : [];
   const companyBuyerMatches = companies.length > 0 && buyRequests.length > 0 ? matchCompanyWithBuyers(companies[0], buyRequests) : [];
@@ -270,6 +324,15 @@ export default function DashboardPage() {
           {/* Sub Navigation Bar */}
           <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x">
             <button
+              onClick={() => setCandidateSubTab('ALL_JOBS')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                candidateSubTab === 'ALL_JOBS' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              All Jobs &amp; Apply ({jobs.length})
+            </button>
+
+            <button
               onClick={() => setCandidateSubTab('APPLICATIONS')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
                 candidateSubTab === 'APPLICATIONS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
@@ -298,6 +361,38 @@ export default function DashboardPage() {
           </div>
 
           {/* Content Views */}
+          {candidateSubTab === 'ALL_JOBS' && (
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">All Available Jobs &amp; Articleships</h3>
+                  <p className="text-xs text-slate-500">Click any job to inspect details and submit your application directly</p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={jobSearch}
+                    onChange={e => setJobSearch(e.target.value)}
+                    placeholder="Filter by title, city, or skill..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDashboardJobs.map(job => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    onSelect={setSelectedJob}
+                    onApply={setSelectedJob}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {candidateSubTab === 'APPLICATIONS' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
               <h3 className="text-sm font-extrabold text-slate-900">Submitted Job & Articleship Applications</h3>
@@ -334,14 +429,17 @@ export default function DashboardPage() {
               ) : (
                 <div className="space-y-3">
                   {savedJobs.map(job => (
-                    <div key={job.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center">
+                    <div key={job.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                       <div>
                         <span className="font-extrabold text-slate-900 text-sm block">{job.title}</span>
                         <span className="text-xs text-slate-500">{job.companyName} • {job.location} • {job.salaryDisplay}</span>
                       </div>
-                      <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                        Saved
-                      </span>
+                      <button
+                        onClick={() => setSelectedJob(job)}
+                        className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl transition-colors"
+                      >
+                        View &amp; Apply
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -358,40 +456,109 @@ export default function DashboardPage() {
       ------------------------------------------------------------- */}
       {activeWorkspace === 'RECRUITER' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x">
-            <button
-              onClick={() => setRecruiterSubTab('ATS_BOARD')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                recruiterSubTab === 'ATS_BOARD' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Candidate ATS Kanban Board
-            </button>
+          {inviteToast && (
+            <div className="bg-emerald-600 text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between text-xs font-extrabold">
+              <span className="flex items-center space-x-2">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{inviteToast}</span>
+              </span>
+              <button onClick={() => setInviteToast(null)} className="text-white/80 hover:text-white">Dismiss</button>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x flex-1">
+              <button
+                onClick={() => setRecruiterSubTab('CANDIDATE_PROFILES')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  recruiterSubTab === 'CANDIDATE_PROFILES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Candidate Profiles ({professionals.length})
+              </button>
+
+              <button
+                onClick={() => setRecruiterSubTab('ATS_BOARD')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  recruiterSubTab === 'ATS_BOARD' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Candidate ATS Pipeline
+              </button>
+
+              <button
+                onClick={() => setRecruiterSubTab('POSTED_JOBS')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  recruiterSubTab === 'POSTED_JOBS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Posted Jobs ({jobs.length})
+              </button>
+
+              <button
+                onClick={() => setRecruiterSubTab('INBOX')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  recruiterSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Applicant Inbox
+              </button>
+            </div>
 
             <button
-              onClick={() => setRecruiterSubTab('POSTED_JOBS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                recruiterSubTab === 'POSTED_JOBS' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              onClick={() => setIsPostJobOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
             >
-              Active Posted Jobs ({jobs.length})
-            </button>
-
-            <button
-              onClick={() => setRecruiterSubTab('INBOX')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                recruiterSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Applicant Inbox
+              <Plus className="w-4 h-4" />
+              <span>Post New Job</span>
             </button>
           </div>
+
+          {recruiterSubTab === 'CANDIDATE_PROFILES' && (
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Verified Candidate &amp; Talent Profiles</h3>
+                  <p className="text-xs text-slate-500">Review credentials, Mini-CV experience, and invite qualified professionals to your roles</p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={candidateSearch}
+                    onChange={e => setCandidateSearch(e.target.value)}
+                    placeholder="Search CA, CS, CMA, Audit, GST..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDashboardCandidates.map(profile => (
+                  <ProfessionalCard
+                    key={profile.id}
+                    profile={profile}
+                    onContact={setSelectedProfile}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {recruiterSubTab === 'ATS_BOARD' && <RecruiterAtsBoard />}
 
           {recruiterSubTab === 'POSTED_JOBS' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Manage Employer Job Listings</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-extrabold text-slate-900">Manage Employer Job Listings</h3>
+                <button
+                  onClick={() => setIsPostJobOpen(true)}
+                  className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center space-x-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Post Job</span>
+                </button>
+              </div>
               <div className="space-y-3">
                 {jobs.map(job => (
                   <div key={job.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
@@ -516,43 +683,94 @@ export default function DashboardPage() {
       ------------------------------------------------------------- */}
       {activeWorkspace === 'COMPANY_BUYER' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x">
-            <button
-              onClick={() => setBuyerSubTab('ENQUIRIES')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                buyerSubTab === 'ENQUIRIES' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              My Submitted Enquiries & Bids ({enquiries.length})
-            </button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x flex-1">
+              <button
+                onClick={() => setBuyerSubTab('ALL_COMPANIES')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  buyerSubTab === 'ALL_COMPANIES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                All Companies for Sale ({companies.length})
+              </button>
+
+              <button
+                onClick={() => setBuyerSubTab('ENQUIRIES')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  buyerSubTab === 'ENQUIRIES' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                My Enquiries &amp; Bids ({enquiries.length})
+              </button>
+
+              <button
+                onClick={() => setBuyerSubTab('SAVED_COMPANIES')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  buyerSubTab === 'SAVED_COMPANIES' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Saved ({savedCompanies.length})
+              </button>
+
+              <button
+                onClick={() => setBuyerSubTab('BUY_MANDATES')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                  buyerSubTab === 'BUY_MANDATES' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                My Mandates ({buyRequests.length})
+              </button>
+
+              <button
+                onClick={() => setBuyerSubTab('INBOX')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  buyerSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Seller Inbox
+              </button>
+            </div>
 
             <button
-              onClick={() => setBuyerSubTab('SAVED_COMPANIES')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                buyerSubTab === 'SAVED_COMPANIES' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              onClick={() => setIsBuyRequestOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
             >
-              Saved Companies ({savedCompanies.length})
-            </button>
-
-            <button
-              onClick={() => setBuyerSubTab('BUY_MANDATES')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                buyerSubTab === 'BUY_MANDATES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              My Acquisition Mandates ({buyRequests.length})
-            </button>
-
-            <button
-              onClick={() => setBuyerSubTab('INBOX')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                buyerSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Seller Inbox
+              <Plus className="w-4 h-4" />
+              <span>Post Buy Mandate</span>
             </button>
           </div>
+
+          {buyerSubTab === 'ALL_COMPANIES' && (
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">All Companies Available for Acquisition</h3>
+                  <p className="text-xs text-slate-500">Click any listing to inspect full company details, compliance status, financials, NDA vault &amp; LOI builder</p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={companySearch}
+                    onChange={e => setCompanySearch(e.target.value)}
+                    placeholder="Filter industry, city, or entity..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDashboardCompanies.map(comp => (
+                  <CompanyCard
+                    key={comp.id}
+                    company={comp}
+                    onSelect={setSelectedCompany}
+                    onEnquire={setEnquiryCompany}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {buyerSubTab === 'ENQUIRIES' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
@@ -598,14 +816,17 @@ export default function DashboardPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
               <h3 className="text-sm font-extrabold text-slate-900">Saved Companies for Sale</h3>
               {savedCompanies.map(c => (
-                <div key={c.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
+                <div key={c.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                   <div>
                     <span className="font-extrabold text-slate-900 text-sm block">{c.listingTitle}</span>
                     <span className="text-slate-500">{c.registeredCity} • {c.askingPriceDisplay}</span>
                   </div>
-                  <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full font-bold">
-                    Saved
-                  </span>
+                  <button
+                    onClick={() => setSelectedCompany(c)}
+                    className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold"
+                  >
+                    View Company Details
+                  </button>
                 </div>
               ))}
             </div>
@@ -633,47 +854,78 @@ export default function DashboardPage() {
       ------------------------------------------------------------- */}
       {activeWorkspace === 'COMPANY_SELLER' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar">
-            <button
-              onClick={() => setSellerSubTab('MY_LISTINGS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                sellerSubTab === 'MY_LISTINGS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              My Entities for Sale ({companies.length})
-            </button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar flex-1">
+              <button
+                onClick={() => setSellerSubTab('MY_LISTINGS')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  sellerSubTab === 'MY_LISTINGS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                My Entities for Sale ({companies.length})
+              </button>
+
+              <button
+                onClick={() => setSellerSubTab('BUYER_REQUIREMENTS')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  sellerSubTab === 'BUYER_REQUIREMENTS' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                All Buyer Requirements ({buyRequests.length})
+              </button>
+
+              <button
+                onClick={() => setSellerSubTab('BUYER_BIDS')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  sellerSubTab === 'BUYER_BIDS' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Buyer Bids &amp; NDA ({enquiries.length})
+              </button>
+
+              <button
+                onClick={() => setSellerSubTab('ADMIN_VERIFICATION')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  sellerSubTab === 'ADMIN_VERIFICATION' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                ROC Verification
+              </button>
+
+              <button
+                onClick={() => setSellerSubTab('INBOX')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                  sellerSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Buyer Inbox
+              </button>
+            </div>
 
             <button
-              onClick={() => setSellerSubTab('BUYER_BIDS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                sellerSubTab === 'BUYER_BIDS' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              onClick={() => setIsSellWizardOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
             >
-              Buyer Bids & NDA Requests ({enquiries.length})
-            </button>
-
-            <button
-              onClick={() => setSellerSubTab('ADMIN_VERIFICATION')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                sellerSubTab === 'ADMIN_VERIFICATION' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              ROC Compliance Verification Queue
-            </button>
-
-            <button
-              onClick={() => setSellerSubTab('INBOX')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                sellerSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Buyer Inbox
+              <Plus className="w-4 h-4" />
+              <span>Post My Company</span>
             </button>
           </div>
 
           {sellerSubTab === 'MY_LISTINGS' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">My Listed Entities for Sale</h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">My Listed Entities for Sale</h3>
+                  <p className="text-xs text-slate-500">Manage your company sale listings or post a new registered entity</p>
+                </div>
+                <button
+                  onClick={() => setIsSellWizardOpen(true)}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center space-x-1 self-start sm:self-auto"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>List Company for Sale</span>
+                </button>
+              </div>
               <div className="space-y-3">
                 {companies.map(comp => (
                   <div key={comp.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
@@ -681,9 +933,68 @@ export default function DashboardPage() {
                       <span className="font-extrabold text-slate-900 text-sm block">{comp.listingTitle}</span>
                       <span className="text-slate-500">Asking Price: {comp.askingPriceDisplay} • {comp.registeredCity} • {comp.enquiriesCount} Buyer Bids</span>
                     </div>
-                    <span className="px-3 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
-                      {comp.isVerified ? 'ROC Verified' : 'Pending Review'}
-                    </span>
+                    <div className="flex items-center space-x-2">
+                      <span className="px-3 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
+                        {comp.isVerified ? 'ROC Verified' : 'Pending Review'}
+                      </span>
+                      <button
+                        onClick={() => setSelectedCompany(comp)}
+                        className="px-3 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold"
+                      >
+                        Details
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sellerSubTab === 'BUYER_REQUIREMENTS' && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Active Buyer Acquisition Requirements (Companies Wanted)</h3>
+                  <p className="text-xs text-slate-500">Discover buyers actively searching for companies matching your entity profile and budget</p>
+                </div>
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 self-start sm:self-auto">
+                  {buyRequests.length} Active Mandates
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {buyRequests.map(req => (
+                  <div key={req.id} className="p-5 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-3 text-xs">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                          Company Wanted
+                        </span>
+                        <h4 className="text-sm font-extrabold text-white mt-1.5">{req.preferredIndustry} Entity</h4>
+                      </div>
+                      <span className="text-xs font-extrabold text-emerald-400 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 shrink-0">
+                        Budget: {req.budgetDisplay}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 text-slate-300">
+                      <p><strong className="text-white">Buyer:</strong> {req.buyerName}</p>
+                      <p><strong className="text-white">Preferred Location:</strong> {req.preferredLocation} • Min Vintage: {req.minCompanyAgeYears} Years</p>
+                      <p className="text-slate-400 italic bg-slate-950 p-3 rounded-xl border border-slate-800 mt-1.5">
+                        "{req.specificRequirements}"
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+                      <span className="text-[11px] text-slate-400">Posted {req.postedAt}</span>
+                      <button
+                        onClick={() => setSellerSubTab('INBOX')}
+                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center space-x-1"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>Respond via Platform</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -847,6 +1158,30 @@ export default function DashboardPage() {
           {networkTab === 'SIGNALS' && <MarketSignals />}
         </div>
       </div>
+
+      {/* Floating Compare Banner */}
+      {comparedCompanies.length > 0 && (
+        <div className="fixed bottom-16 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-40 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-4">
+          <span className="text-xs font-bold text-emerald-400">{comparedCompanies.length} Companies Selected</span>
+          <button
+            onClick={() => setIsCompareModalOpen(true)}
+            className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+          >
+            Compare Now
+          </button>
+          <button onClick={clearComparedCompanies} className="text-slate-400 hover:text-white text-xs">Clear</button>
+        </div>
+      )}
+
+      {/* Role Action & Detail Modals */}
+      <JobDetailsModal job={selectedJob} onClose={() => setSelectedJob(null)} />
+      <PostJobModal isOpen={isPostJobOpen} onClose={() => setIsPostJobOpen(false)} />
+      <MiniCvModal profile={selectedProfile} onClose={() => setSelectedProfile(null)} onInviteToJob={handleInviteCandidate} />
+      <CompanyDetailsModal company={selectedCompany} onClose={() => setSelectedCompany(null)} onEnquire={setEnquiryCompany} />
+      <CompanyEnquiryModal company={enquiryCompany} onClose={() => setEnquiryCompany(null)} />
+      <CompanyCompareModal companies={comparedCompanies} isOpen={isCompareModalOpen} onClose={() => setIsCompareModalOpen(false)} />
+      <SellCompanyWizard isOpen={isSellWizardOpen} onClose={() => setIsSellWizardOpen(false)} />
+      <BuyRequestModal isOpen={isBuyRequestOpen} onClose={() => setIsBuyRequestOpen(false)} />
 
     </div>
   );

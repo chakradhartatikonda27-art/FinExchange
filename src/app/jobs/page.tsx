@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { JobCard } from '../../components/JobCard';
 import { JobDetailsModal } from '../../components/JobDetailsModal';
+import { PostJobModal } from '../../components/PostJobModal';
 import { JobListing } from '../../types';
-import { Search, Briefcase } from 'lucide-react';
+import { Search, Briefcase, PlusCircle } from 'lucide-react';
 
 export default function JobsPage() {
   const { jobs } = useApp();
@@ -15,6 +16,16 @@ export default function JobsPage() {
   const [qualFilter, setQualFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'JOB' | 'INTERNSHIP'>('ALL');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'post') {
+        setIsPostJobOpen(true);
+      }
+    }
+  }, []);
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch = 
@@ -39,9 +50,18 @@ export default function JobsPage() {
           <h1 className="text-2xl font-bold text-slate-900">Job Marketplace</h1>
           <p className="text-xs text-slate-500">Find CA, CS, CMA & Finance roles and articleships</p>
         </div>
-        <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-          {filteredJobs.length} Jobs Available
-        </span>
+        <div className="flex items-center space-x-2">
+          <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+            {filteredJobs.length} Jobs Available
+          </span>
+          <button
+            onClick={() => setIsPostJobOpen(true)}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Post Job</span>
+          </button>
+        </div>
       </div>
 
       {/* Clean Filter Controls */}
@@ -125,10 +145,15 @@ export default function JobsPage() {
         </div>
       )}
 
-      {/* Modal */}
+      {/* Modals */}
       <JobDetailsModal
         job={selectedJob}
         onClose={() => setSelectedJob(null)}
+      />
+
+      <PostJobModal
+        isOpen={isPostJobOpen}
+        onClose={() => setIsPostJobOpen(false)}
       />
 
     </div>
