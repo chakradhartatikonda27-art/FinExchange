@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { 
   User, 
+  DemoAccount,
   UserRole, 
   WorkspaceRole, 
   SubscriptionTier, 
@@ -23,6 +24,7 @@ import {
 } from '../types';
 import { 
   INITIAL_USER, 
+  DEMO_ACCOUNTS,
   SEED_JOBS, 
   SEED_COMPANIES, 
   SEED_BUY_REQUESTS, 
@@ -34,9 +36,25 @@ import {
 } from '../lib/seedData';
 import { sanitizeJobListing, sanitizeCompanyListing } from '../lib/accessControl';
 
+interface RegisterPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  companyName?: string;
+  icaiNumber?: string;
+  selectedWorkspaces: WorkspaceRole[];
+}
+
 interface AppContextType {
   currentUser: User;
+  isAuthenticated: boolean;
+  demoAccounts: DemoAccount[];
   activeWorkspace: WorkspaceRole;
+  loginWithCredentials: (email: string, password: string) => { success: boolean; error?: string; user?: User };
+  loginWithDemoRole: (accountId: string) => User | null;
+  registerAccount: (payload: RegisterPayload) => { success: boolean; error?: string; user?: User };
+  logout: () => void;
   switchRole: (role: UserRole) => void;
   switchWorkspace: (workspace: WorkspaceRole) => void;
   switchSubscriptionTier: (tier: SubscriptionTier) => void;
@@ -81,9 +99,46 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const AUTH_SESSION_KEY = 'finexchange_auth_session_v1';
+const REGISTERED_ACCOUNTS_KEY = 'finexchange_accounts_v1';
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User>(INITIAL_USER);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [accounts, setAccounts] = useState<DemoAccount[]>(DEMO_ACCOUNTS);
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceRole>('CANDIDATE');
+
+  useEffect(() => {
+    try {
+      const savedAccounts = localStorage.getItem(REGISTERED_ACCOUNTS_KEY);
+      if (savedAccounts) {
+        const parsed = JSON.parse(savedAccounts) as DemoAccount[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setAccounts(parsed);
+        }
+      }
+
+      const savedSession = localStorage.getItem(AUTH_SESSION_KEY);
+      if (savedSession) {
+        const parsedSession = JSON.parse(savedSession) as { isAuthenticated: boolean; user?: User };
+        setIsAuthenticated(parsedSession.isAuthenticated);
+        if (parsedSession.isAuthenticated && parsedSession.user) {
+          setCurrentUser(parsedSession.user);
+          setActiveWorkspace(parsedSession.user.activeWorkspace || parsedSession.user.availableWorkspaces[0] || 'CANDIDATE');
+        }
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }, []);
+
+  const persistSession = (auth: boolean, user: User) => {
+    try {
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ isAuthenticated: auth, user }));
+    } catch {
+      // Ignore storage errors
+    }
+  };
   const [jobs, setJobs] = useState<JobListing[]>(SEED_JOBS);
   const [companies, setCompanies] = useState<CompanyListing[]>(SEED_COMPANIES);
   const [buyRequests, setBuyRequests] = useState<AcquisitionRequest[]>(SEED_BUY_REQUESTS);
@@ -200,27 +255,130 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   ]);
 
+  const loginWithCredentials = (email: string, password: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const matched = accounts.find(
+      acc => acc.email.toLowerCase() === normalizedEmail && acc.password === password
+    );
+
+    if (!matched) {
+      return { success: false, error: 'Invalid email or password. Use Password@123 for any demo role.' };
+    }
+
+    setCurrentUser(matched.user);
+    setActiveWorkspace(matched.user.activeWorkspace);
+    setIsAuthenticated(true);
+    persistSession(true, matched.user);
+    return { success: true, user: matched.user };
+  };
+
+  const loginWithDemoRole = (accountId: string) => {
+    const matched = accounts.find(acc => acc.id === accountId);
+    if (!matched) return null;
+
+    setCurrentUser(matched.user);
+    setActiveWorkspace(matched.user.activeWorkspace);
+    setIsAuthenticated(true);
+    persistSession(true, matched.user);
+    return matched.user;
+  };
+
+  const registerAccount = (payload: RegisterPayload) => {
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    if (!normalizedEmail || !payload.fullName.trim() || !payload.password.trim()) {
+      return { success: false, error: 'Please complete your name, email, and password.' };
+    }
+    if (payload.selectedWorkspaces.length === 0) {
+      return { success: false, error: 'Select at least one role for your account.' };
+    }
+    if (accounts.some(acc => acc.email.toLowerCase() === normalizedEmail)) {
+      return { success: false, error: 'An account with this email already exists. Please sign in instead.' };
+    }
+
+    const primaryWorkspace = payload.selectedWorkspaces[0];
+    const mappedRoles: UserRole[] = payload.selectedWorkspaces.map(w => w as UserRole);
+    const newUser: User = {
+      id: `usr-${Date.now()}`,
+      fullName: payload.fullName.trim(),
+      email: normalizedEmail,
+      phone: payload.phone.trim() || '+91 90000 00000',
+      roles: mappedRoles,
+      activeRole: primaryWorkspace as UserRole,
+      activeWorkspace: primaryWorkspace,
+      availableWorkspaces: payload.selectedWorkspaces,
+      subscriptionTier: 'FREE',
+      entitlements: [],
+      isIdentityVerified: !!payload.icaiNumber?.trim(),
+      icaiNumber: payload.icaiNumber?.trim() || undefined,
+      companyName: payload.companyName?.trim() || undefined,
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+
+    const newDemoAccount: DemoAccount = {
+      id: `custom-${Date.now()}`,
+      roleTitle: payload.selectedWorkspaces.length > 1 ? 'Multi-Role Member' : primaryWorkspace.replace('_', ' '),
+      badge: payload.selectedWorkspaces.length > 1 ? 'MULTI-ROLE' : primaryWorkspace,
+      email: normalizedEmail,
+      password: payload.password,
+      headline: `${newUser.fullName}${newUser.companyName ? ` (${newUser.companyName})` : ''}`,
+      highlights: ['Unified custom identity', `${payload.selectedWorkspaces.length} enabled workspace(s)`],
+      user: newUser
+    };
+
+    const updatedAccounts = [...accounts, newDemoAccount];
+    setAccounts(updatedAccounts);
+    try {
+      localStorage.setItem(REGISTERED_ACCOUNTS_KEY, JSON.stringify(updatedAccounts));
+    } catch {
+      // Ignore storage errors
+    }
+
+    setCurrentUser(newUser);
+    setActiveWorkspace(primaryWorkspace);
+    setIsAuthenticated(true);
+    persistSession(true, newUser);
+    return { success: true, user: newUser };
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+    persistSession(false, currentUser);
+  };
+
   const switchRole = (role: UserRole) => {
-    setCurrentUser(prev => ({
-      ...prev,
-      activeRole: role,
-      roles: prev.roles.includes(role) ? prev.roles : [...prev.roles, role]
-    }));
+    setCurrentUser(prev => {
+      const updated = {
+        ...prev,
+        activeRole: role,
+        roles: prev.roles.includes(role) ? prev.roles : [...prev.roles, role]
+      };
+      persistSession(isAuthenticated, updated);
+      return updated;
+    });
   };
 
   const switchWorkspace = (workspace: WorkspaceRole) => {
+    if (!currentUser.availableWorkspaces.includes(workspace)) return;
     setActiveWorkspace(workspace);
-    setCurrentUser(prev => ({
-      ...prev,
-      activeWorkspace: workspace
-    }));
+    setCurrentUser(prev => {
+      const updated = {
+        ...prev,
+        activeWorkspace: workspace
+      };
+      persistSession(isAuthenticated, updated);
+      return updated;
+    });
   };
 
   const switchSubscriptionTier = (tier: SubscriptionTier) => {
-    setCurrentUser(prev => ({
-      ...prev,
-      subscriptionTier: tier
-    }));
+    setCurrentUser(prev => {
+      const updated = {
+        ...prev,
+        subscriptionTier: tier
+      };
+      persistSession(isAuthenticated, updated);
+      return updated;
+    });
   };
 
   const addJob = (newJobData: Partial<JobListing>): JobListing => {
@@ -514,7 +672,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider
       value={{
         currentUser,
+        isAuthenticated,
+        demoAccounts: accounts,
         activeWorkspace,
+        loginWithCredentials,
+        loginWithDemoRole,
+        registerAccount,
+        logout,
         switchRole,
         switchWorkspace,
         switchSubscriptionTier,

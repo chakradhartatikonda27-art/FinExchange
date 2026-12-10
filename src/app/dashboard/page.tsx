@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
-import { WorkspaceRole } from '../../types';
 import { RecruiterAtsBoard } from '../../components/RecruiterAtsBoard';
 import { CentralInbox } from '../../components/CentralInbox';
 import { MatchCenter } from '../../components/MatchCenter';
@@ -35,13 +35,18 @@ import {
   Hash,
   TrendingUp,
   Target,
-  ListFilter
+  ListFilter,
+  LogIn,
+  KeyRound
 } from 'lucide-react';
 import { matchCompanyWithBuyers, matchJobWithProfessionals } from '../../lib/matchingEngine';
 
 export default function DashboardPage() {
   const { 
     currentUser, 
+    isAuthenticated,
+    demoAccounts,
+    loginWithDemoRole,
     activeWorkspace, 
     switchWorkspace, 
     jobs, 
@@ -89,6 +94,44 @@ export default function DashboardPage() {
   const jobCandidateMatches = jobs.length > 0 && professionals.length > 0 ? matchJobWithProfessionals(jobs[0], professionals) : [];
   const companyBuyerMatches = companies.length > 0 && buyRequests.length > 0 ? matchCompanyWithBuyers(companies[0], buyRequests) : [];
 
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 space-y-6">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center space-y-5">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+            <KeyRound className="w-6 h-6" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-black text-slate-900">Sign In to Access Your Workspace</h1>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              Choose a role account below for instant access, or sign in with your credentials on the login page.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {demoAccounts.map(acc => (
+              <button
+                key={acc.id}
+                onClick={() => loginWithDemoRole(acc.id)}
+                className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-800 transition-colors"
+              >
+                {acc.roleTitle}
+              </button>
+            ))}
+          </div>
+          <div className="pt-2">
+            <Link
+              href="/login"
+              className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Open Full Login &amp; Credentials Page</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20 pt-2 px-4 sm:px-6">
       
@@ -96,45 +139,62 @@ export default function DashboardPage() {
       <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
                 Active Intent: {activeWorkspace.replace('_', ' ')}
               </span>
               {currentUser.isIdentityVerified && (
                 <span className="flex items-center space-x-1 text-xs text-emerald-400 font-semibold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/50">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>ICAI Credential Verified</span>
+                  <span>{currentUser.icaiNumber ? `Verified (${currentUser.icaiNumber})` : 'Credential Verified'}</span>
                 </span>
               )}
+              <Link
+                href="/login"
+                className="text-[11px] font-bold text-slate-300 hover:text-emerald-400 underline underline-offset-2 ml-1"
+              >
+                Switch Role Login
+              </Link>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
-              Personalized Workspace Dashboard
+              Welcome, {currentUser.fullName}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              Showing customized tools, pipelines, and listings adapted specifically for your role.
+              {currentUser.companyName ? `${currentUser.companyName} • ` : ''}
+              Showing tools, pipelines, and listings adapted for your signed-in role.
             </p>
           </div>
 
-          {/* Quick Role / Workspace Tabs inside Banner */}
-          <div className="w-full md:w-auto bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/80 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
-            {(['CANDIDATE', 'RECRUITER', 'PROFESSIONAL', 'COMPANY_BUYER', 'COMPANY_SELLER'] as WorkspaceRole[]).map(ws => (
-              <button
-                key={ws}
-                onClick={() => switchWorkspace(ws)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  activeWorkspace === ws
-                    ? 'bg-emerald-500 text-slate-950 shadow-md scale-105'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
-                }`}
-              >
-                {ws === 'CANDIDATE' && 'Job Seeker'}
-                {ws === 'RECRUITER' && 'Recruiter'}
-                {ws === 'PROFESSIONAL' && 'Professional'}
-                {ws === 'COMPANY_BUYER' && 'Buyer'}
-                {ws === 'COMPANY_SELLER' && 'Seller'}
-              </button>
-            ))}
-          </div>
+          {/* Quick Role / Workspace Tabs inside Banner (only enabled workspaces for this account) */}
+          {currentUser.availableWorkspaces.length > 1 ? (
+            <div className="w-full md:w-auto bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/80 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
+              {currentUser.availableWorkspaces.map(ws => (
+                <button
+                  key={ws}
+                  onClick={() => switchWorkspace(ws)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                    activeWorkspace === ws
+                      ? 'bg-emerald-500 text-slate-950 shadow-md scale-105'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+                  }`}
+                >
+                  {ws === 'CANDIDATE' && 'Job Seeker'}
+                  {ws === 'RECRUITER' && 'Recruiter'}
+                  {ws === 'PROFESSIONAL' && 'Professional'}
+                  {ws === 'COMPANY_BUYER' && 'Buyer'}
+                  {ws === 'COMPANY_SELLER' && 'Seller'}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center space-x-1.5 shrink-0"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Demo Role Logins</span>
+            </Link>
+          )}
         </div>
       </div>
 

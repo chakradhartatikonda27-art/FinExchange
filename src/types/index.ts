@@ -105,6 +105,17 @@ export interface User {
   createdAt: string;
 }
 
+export interface DemoAccount {
+  id: string;
+  roleTitle: string;
+  badge: string;
+  email: string;
+  password: string;
+  headline: string;
+  highlights: string[];
+  user: User;
+}
+
 export type ListingCategory = 
   | 'JOB' 
   | 'INTERNSHIP' 

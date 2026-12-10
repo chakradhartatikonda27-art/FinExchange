@@ -1,4 +1,4 @@
-import { JobListing, CompanyListing, ProfessionalProfile, AcquisitionRequest, User, CommunityQuestion, TopicChannel, MarketSignalItem, ProfessionalServiceRequirement } from '../types';
+import { JobListing, CompanyListing, ProfessionalProfile, AcquisitionRequest, User, DemoAccount, CommunityQuestion, TopicChannel, MarketSignalItem, ProfessionalServiceRequirement } from '../types';
 
 export const INITIAL_USER: User = {
   id: 'usr-001',
@@ -16,6 +16,141 @@ export const INITIAL_USER: User = {
   companyName: 'Sharma & Associates CA Firm',
   createdAt: '2024-01-15'
 };
+
+export const DEMO_ACCOUNTS: DemoAccount[] = [
+  {
+    id: 'demo-candidate',
+    roleTitle: 'Job Seeker',
+    badge: 'CANDIDATE',
+    email: 'candidate@finexchange.in',
+    password: 'Password@123',
+    headline: 'Karthik Raja (Qualified CMA / Candidate)',
+    highlights: ['Search & apply to CA/CMA/CS jobs', 'Track application stages & recruiter messages', 'Manage saved jobs & alert preferences'],
+    user: {
+      id: 'usr-999',
+      fullName: 'Karthik Raja',
+      email: 'candidate@finexchange.in',
+      phone: '+91 91234 56789',
+      roles: ['CANDIDATE', 'CMA'],
+      activeRole: 'CANDIDATE',
+      activeWorkspace: 'CANDIDATE',
+      availableWorkspaces: ['CANDIDATE'],
+      subscriptionTier: 'FREE',
+      entitlements: [],
+      isIdentityVerified: true,
+      icaiNumber: 'ICMAI-INT-77214',
+      companyName: 'Open to Opportunities',
+      createdAt: '2025-02-10'
+    }
+  },
+  {
+    id: 'demo-recruiter',
+    roleTitle: 'Recruiter / Employer',
+    badge: 'RECRUITER',
+    email: 'recruiter@finexchange.in',
+    password: 'Password@123',
+    headline: 'Meera Iyer (Talent Lead, Solenis GSS India)',
+    highlights: ['Post jobs & industrial articleships', 'Manage Kanban ATS candidate pipeline', 'Discover & invite verified CA/CS/CMA talent'],
+    user: {
+      id: 'usr-002',
+      fullName: 'Meera Iyer',
+      email: 'recruiter@finexchange.in',
+      phone: '+91 99801 44556',
+      roles: ['RECRUITER', 'EMPLOYER', 'HR'],
+      activeRole: 'RECRUITER',
+      activeWorkspace: 'RECRUITER',
+      availableWorkspaces: ['RECRUITER'],
+      subscriptionTier: 'PRO_RECRUITER',
+      entitlements: ['ACCESS_CANDIDATE_DATABASE', 'FEATURE_LISTING'],
+      isIdentityVerified: true,
+      companyName: 'Solenis GSS India Pvt Ltd',
+      createdAt: '2024-06-20'
+    }
+  },
+  {
+    id: 'demo-professional',
+    roleTitle: 'Professional (CA / CS / CMA)',
+    badge: 'PROFESSIONAL',
+    email: 'professional@finexchange.in',
+    password: 'Password@123',
+    headline: 'CS Priya Venkatesh (Practicing CS, FCS)',
+    highlights: ['Showcase Mini-CV & practice credentials', 'Respond to retainership & Virtual CFO mandates', 'Participate in technical Q&A & topic channels'],
+    user: {
+      id: 'usr-010',
+      fullName: 'CS Priya Venkatesh',
+      email: 'professional@finexchange.in',
+      phone: '+91 98401 22990',
+      roles: ['PROFESSIONAL', 'CS'],
+      activeRole: 'PROFESSIONAL',
+      activeWorkspace: 'PROFESSIONAL',
+      availableWorkspaces: ['PROFESSIONAL'],
+      subscriptionTier: 'FREE',
+      entitlements: [],
+      isIdentityVerified: true,
+      icaiNumber: 'ICSI-F-10294',
+      companyName: 'PV Secretarial Consultants',
+      createdAt: '2024-03-11'
+    }
+  },
+  {
+    id: 'demo-buyer',
+    roleTitle: 'Company Buyer (M&A)',
+    badge: 'COMPANY_BUYER',
+    email: 'buyer@finexchange.in',
+    password: 'Password@123',
+    headline: 'Anand Varma (Angel Investor & Acquirer)',
+    highlights: ['Browse & compare registered companies for sale', 'Submit confidential enquiries & LOI term sheets', 'Post "Companies Wanted" acquisition mandates'],
+    user: {
+      id: 'usr-008',
+      fullName: 'Anand Varma',
+      email: 'buyer@finexchange.in',
+      phone: '+91 98765 43210',
+      roles: ['COMPANY_BUYER'],
+      activeRole: 'COMPANY_BUYER',
+      activeWorkspace: 'COMPANY_BUYER',
+      availableWorkspaces: ['COMPANY_BUYER'],
+      subscriptionTier: 'PRO_BUYER',
+      entitlements: ['VIEW_DIRECT_CONTACT', 'ACCESS_SECURE_DOCUMENT_VAULT', 'PRIORITY_INBOX_ACCESS'],
+      isIdentityVerified: true,
+      companyName: 'Capital Partner Holdings',
+      createdAt: '2024-08-05'
+    }
+  },
+  {
+    id: 'demo-seller',
+    roleTitle: 'Company Seller',
+    badge: 'COMPANY_SELLER',
+    email: 'seller@finexchange.in',
+    password: 'Password@123',
+    headline: 'Vikram Desai (Director, MedCore Pharma)',
+    highlights: ['List Pvt Ltd / LLP entity with privacy controls', 'Review buyer enquiries & LOI valuations', 'Grant expiring NDA vault access to ROC & GST docs'],
+    user: {
+      id: 'usr-006',
+      fullName: 'Vikram Desai',
+      email: 'seller@finexchange.in',
+      phone: '+91 97690 88123',
+      roles: ['COMPANY_SELLER'],
+      activeRole: 'COMPANY_SELLER',
+      activeWorkspace: 'COMPANY_SELLER',
+      availableWorkspaces: ['COMPANY_SELLER'],
+      subscriptionTier: 'VERIFIED_SELLER',
+      entitlements: ['FEATURE_LISTING', 'PRIORITY_INBOX_ACCESS'],
+      isIdentityVerified: true,
+      companyName: 'MedCore Healthcare Pvt Ltd',
+      createdAt: '2024-05-18'
+    }
+  },
+  {
+    id: 'demo-multi-role',
+    roleTitle: 'Multi-Role CA Firm Owner (All 5 Roles)',
+    badge: 'ALL ROLES',
+    email: 'rajesh.sharma@ca-assoc.in',
+    password: 'Password@123',
+    headline: 'CA Rajesh Sharma (Sharma & Associates)',
+    highlights: ['One unified identity across all 5 workspaces', 'Switch live between Job Seeker, Recruiter, Professional, Buyer & Seller', 'Full ICAI credential & deal advisory workflows'],
+    user: INITIAL_USER
+  }
+];
 
 export const SEED_JOBS: JobListing[] = [
   {
