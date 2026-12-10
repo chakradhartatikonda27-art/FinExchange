@@ -22,7 +22,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
             <span className="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-white text-base">+</span>
             <div>
               <h3 className="text-base font-bold text-white">Create Listing</h3>
-              <p className="text-xs text-slate-300">Select what you want to post on FinExchange</p>
+              <p className="text-xs text-slate-300">Select what you want to post on Tax Destinations</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white">

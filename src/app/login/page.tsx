@@ -180,7 +180,7 @@ export default function LoginPage() {
               <span>Unified Platform Access</span>
             </span>
             <h1 className="text-2xl font-black text-slate-900 pt-1">
-              {mode === 'SIGN_IN' ? 'Sign In to FinExchange' : 'Create Unified Account'}
+              {mode === 'SIGN_IN' ? 'Sign In to Tax Destinations' : 'Create Unified Account'}
             </h1>
             <p className="text-xs text-slate-500">
               {mode === 'SIGN_IN'
@@ -236,7 +236,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="e.g. recruiter@finexchange.in"
+                    placeholder="e.g. recruiter@taxdestinations.in"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none text-base sm:text-xs font-medium"
                   />
                 </div>

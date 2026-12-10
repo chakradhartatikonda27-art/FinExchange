@@ -99,8 +99,8 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const AUTH_SESSION_KEY = 'finexchange_auth_session_v1';
-const REGISTERED_ACCOUNTS_KEY = 'finexchange_accounts_v1';
+const AUTH_SESSION_KEY = 'taxdestinations_auth_session_v1';
+const REGISTERED_ACCOUNTS_KEY = 'taxdestinations_accounts_v1';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User>(INITIAL_USER);
@@ -395,7 +395,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       salaryDisplay: newJobData.salaryDisplay || 'Salary Negotiable',
       location: newJobData.location || 'Location not specified',
       workMode: newJobData.workMode || 'On-site',
-      description: newJobData.description || 'Job requirements posted via FinExchange platform.',
+      description: newJobData.description || 'Job requirements posted via Tax Destinations platform.',
       responsibilities: newJobData.responsibilities || ['Manage financial & audit deliverables.'],
       requirements: newJobData.requirements || ['Relevant accounting or audit experience.'],
       skills: newJobData.skills || ['Finance', 'Accounting'],
@@ -536,7 +536,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       applicantPhone: currentUser.phone,
       qualification: currentUser.roles.includes('CA') ? 'CA' : 'Finance Professional',
       experienceYears: 5,
-      coverNote: coverNote || 'Applying via FinExchange platform.',
+      coverNote: coverNote || 'Applying via Tax Destinations platform.',
       appliedAt: 'Just now',
       stage: 'APPLIED',
       status: 'SUBMITTED'

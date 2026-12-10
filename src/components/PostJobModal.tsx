@@ -54,7 +54,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({ isOpen, onClose }) =
       salaryDisplay: salaryDisplay.trim() || 'Competitive Compensation',
       location: location.trim() || 'Hyderabad',
       skills: skillsText.split(',').map(s => s.trim()).filter(Boolean),
-      description: description.trim() || `Hiring ${title.trim()} for ${department}. Apply directly on FinExchange.`,
+      description: description.trim() || `Hiring ${title.trim()} for ${department}. Apply directly on Tax Destinations.`,
       isAiGenerated: false
     });
 

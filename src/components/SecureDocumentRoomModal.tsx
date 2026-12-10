@@ -216,7 +216,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                   ) : (
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 flex items-center space-x-2">
                       <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>{doc.maskedAccessNotice || '🔐 Confidential document URL masked by FinExchange Security Layer.'}</span>
+                      <span>{doc.maskedAccessNotice || '🔐 Confidential document URL masked by Tax Destinations Security Layer.'}</span>
                     </div>
                   )}
                 </div>
@@ -245,7 +245,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                   className="mt-0.5 rounded border-slate-700 text-emerald-500 focus:ring-emerald-500 bg-slate-800"
                 />
                 <span className="text-xs text-slate-200">
-                  I agree to maintain strict confidentiality of all financial, ROC, and GST disclosures associated with <strong className="text-white">{company.listingTitle}</strong> and will not distribute materials outside FinExchange.
+                  I agree to maintain strict confidentiality of all financial, ROC, and GST disclosures associated with <strong className="text-white">{company.listingTitle}</strong> and will not distribute materials outside Tax Destinations.
                 </span>
               </label>
 

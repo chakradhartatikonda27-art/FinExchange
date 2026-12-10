@@ -90,10 +90,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           {/* Brand Logo */}
           <Link href="/" className="flex items-center space-x-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center font-black text-white text-sm shadow-xs group-hover:bg-slate-800 transition-colors">
-              FE
+              TD
             </div>
             <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
-              FinExchange
+              Tax Destinations
             </span>
           </Link>
 

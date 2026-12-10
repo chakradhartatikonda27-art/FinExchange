@@ -43,12 +43,12 @@ export function sanitizeJobListing(job: JobListing, user: User): JobListing {
   // Mask sensitive fields for public free tier viewers
   return {
     ...job,
-    posterName: job.posterName ? `${job.posterName.split(' ')[0]} (Verified HR)` : 'FinExchange Hiring Manager',
+    posterName: job.posterName ? `${job.posterName.split(' ')[0]} (Verified HR)` : 'Tax Destinations Hiring Manager',
     posterEmail: undefined, // Stripped from API response
     posterPhone: undefined, // Stripped from API response
     rawWhatsappSource: undefined, // Redacted raw contact phone text
     isContactMasked: true,
-    contactMaskNotice: '🛡️ Recruiter direct contact protected by FinExchange Privacy Engine. Use platform messaging or click [Apply Now].'
+    contactMaskNotice: '🛡️ Recruiter direct contact protected by Tax Destinations Privacy Engine. Use platform messaging or click [Apply Now].'
   };
 }
 
@@ -73,7 +73,7 @@ export function sanitizeCompanyListing(
     sanitized.sellerPhone = undefined; // Stripped
     sanitized.rawWhatsappSource = undefined; // Redacted raw phone text
     sanitized.isSellerContactMasked = true;
-    sanitized.sellerContactMaskNotice = '🛡️ Seller contact details are protected under PLATFORM_ONLY privacy. Inquire securely via FinExchange platform messaging.';
+    sanitized.sellerContactMaskNotice = '🛡️ Seller contact details are protected under PLATFORM_ONLY privacy. Inquire securely via Tax Destinations platform messaging.';
   } else {
     sanitized.isSellerContactMasked = false;
   }
@@ -108,7 +108,7 @@ export function generateExpiringSignedUrl(docId: string, userId: string, company
   const randomToken = Math.random().toString(36).substring(2, 10).toUpperCase();
 
   return {
-    url: `https://vault.finexchange.in/secure-docs/${docId}?token=${randomToken}&expires=${expiresAt.getTime()}&audited_user=${userId}`,
+    url: `https://vault.taxdestinations.in/secure-docs/${docId}?token=${randomToken}&expires=${expiresAt.getTime()}&audited_user=${userId}`,
     expiresAtFormatted: `${timestampStr} IST (15 Min Expiring)`,
     auditLogNotice: `🔒 Expiring URL issued for ${userTokenMask(userId)} on ${companyTitle}. Access logged at ${now.toLocaleTimeString()}.`
   };

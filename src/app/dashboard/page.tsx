@@ -141,7 +141,7 @@ export default function DashboardPage() {
   );
 
   const handleInviteCandidate = (p: ProfessionalProfile) => {
-    setInviteToast(`Invitation sent to ${p.name} via FinExchange platform inbox.`);
+    setInviteToast(`Invitation sent to ${p.name} via Tax Destinations platform inbox.`);
     setTimeout(() => setInviteToast(null), 3000);
   };
 

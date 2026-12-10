@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <title>FinExchange — One stop Destination for Talent &amp; Corporate Acquisitions</title>
+        <title>Tax Destinations — One stop Destination for Talent &amp; Corporate Acquisitions</title>
         <meta name="description" content="One stop Destination for Talent &amp; Corporate Acquisitions — finance jobs, verified professionals, and corporate acquisitions." />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
