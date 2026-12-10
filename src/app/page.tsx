@@ -45,10 +45,6 @@ export default function HomePage() {
       <section className="text-center space-y-6 py-6 sm:py-10">
         
         <div className="space-y-4">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200 shadow-xs">
-            CA • CS • CMA • Accounting • Audit • Tax • Finance • Corporate
-          </span>
-
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
             Jobs, Professionals & Companies — <br className="hidden sm:inline" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-emerald-800">
