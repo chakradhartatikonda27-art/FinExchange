@@ -57,7 +57,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base md:text-lg text-slate-700 font-bold max-w-3xl mx-auto">
-            A professional marketplace built for CA, CS, CMA, accounting, audit, tax, finance and corporate professionals.
+            A professional marketplace built for CA, CS, CMA, finance professionals, investors &amp; deal advisors, merchant bankers.
           </p>
 
           <p className="text-xs sm:text-sm text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed">
