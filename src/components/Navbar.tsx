@@ -75,13 +75,58 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/jobs', label: 'Jobs' },
-    { href: '/companies', label: 'Companies' },
-    { href: '/directory', label: 'Professionals' },
-    { href: '/dashboard', label: 'Dashboard' },
-  ];
+  const getNavLinks = () => {
+    if (!isAuthenticated) {
+      return [
+        { href: '/', label: 'Home' },
+        { href: '/jobs', label: 'Jobs' },
+        { href: '/companies', label: 'Companies' },
+        { href: '/directory', label: 'Professionals' },
+      ];
+    }
+
+    switch (activeWorkspace) {
+      case 'CANDIDATE':
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/jobs', label: 'Jobs' },
+          { href: '/dashboard', label: 'My Workspace' },
+        ];
+      case 'RECRUITER':
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/directory', label: 'Candidate Profiles' },
+          { href: '/jobs', label: 'Jobs' },
+          { href: '/dashboard', label: 'Recruiter Workspace' },
+        ];
+      case 'PROFESSIONAL':
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/jobs', label: 'Opportunities' },
+          { href: '/directory', label: 'Directory' },
+          { href: '/dashboard', label: 'My Workspace' },
+        ];
+      case 'COMPANY_BUYER':
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/companies', label: 'Companies' },
+          { href: '/dashboard', label: 'Buyer Workspace' },
+        ];
+      case 'COMPANY_SELLER':
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/companies', label: 'Buyer Mandates' },
+          { href: '/dashboard', label: 'Seller Workspace' },
+        ];
+      default:
+        return [
+          { href: '/', label: 'Home' },
+          { href: '/dashboard', label: 'Workspace' },
+        ];
+    }
+  };
+
+  const navLinks = getNavLinks();
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
@@ -222,15 +267,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
               </Link>
             )}
 
-            {/* Primary AI Action Button */}
-            <button
-              onClick={onOpenCreateModal}
-              className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
-              title="Create Listing or Paste WhatsApp Post with AI"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-200 animate-pulse shrink-0" />
-              <span>AI Post</span>
-            </button>
+            {/* Primary AI Action Button (hidden for Candidate-only login so workspace stays focused) */}
+            {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
+              <button
+                onClick={onOpenCreateModal}
+                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
+                title="Create Listing or Paste WhatsApp Post with AI"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-200 animate-pulse shrink-0" />
+                <span>AI Post</span>
+              </button>
+            )}
 
           </div>
 

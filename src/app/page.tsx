@@ -16,10 +16,10 @@ import { CompanyCompareModal } from '../components/CompanyCompareModal';
 import { SmartSearchModal } from '../components/SmartSearchModal';
 import { QuickPostModal } from '../components/QuickPostModal';
 import { JobListing, CompanyListing, ProfessionalProfile } from '../types';
-import { Search, Sparkles, Briefcase, Building2, Users, ArrowRight, TrendingUp, ShieldCheck, CheckCircle2, HelpCircle, MessageSquare, Zap, Hash, UserCheck } from 'lucide-react';
+import { Search, Sparkles, Briefcase, Building2, Users, ArrowRight, TrendingUp, ShieldCheck, CheckCircle2, HelpCircle, MessageSquare, Zap, Hash, UserCheck, LogIn, PlusCircle } from 'lucide-react';
 
 export default function HomePage() {
-  const { jobs, companies, professionals, buyRequests, serviceRequirements, communityQuestions, marketSignals, comparedCompanyIds, clearComparedCompanies } = useApp();
+  const { isAuthenticated, currentUser, jobs, companies, professionals, buyRequests, serviceRequirements, communityQuestions, marketSignals, comparedCompanyIds, clearComparedCompanies } = useApp();
 
   const [activeFeedTab, setActiveFeedTab] = useState<'ALL' | 'JOBS' | 'COMPANIES' | 'PROFESSIONALS'>('ALL');
 
@@ -123,6 +123,56 @@ export default function HomePage() {
               {tag}
             </button>
           ))}
+        </div>
+
+        {/* Role Logins Bar: Separate Sign-In Entry for Every Role */}
+        <div className="max-w-4xl mx-auto pt-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                  Separate Role Logins
+                </span>
+                <h2 className="text-sm font-extrabold text-slate-900 mt-1">
+                  {isAuthenticated
+                    ? `Signed in as ${currentUser.fullName} (${currentUser.activeWorkspace.replace('_', ' ')})`
+                    : 'Choose Your Role Login to View Only Relevant Data'}
+                </h2>
+              </div>
+              <Link
+                href={isAuthenticated ? '/dashboard' : '/login'}
+                className="text-xs font-extrabold text-emerald-700 hover:underline flex items-center space-x-1 shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{isAuthenticated ? 'Go to My Workspace →' : 'Open Login Page →'}</span>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {[
+                { role: 'CANDIDATE', label: 'Job Seeker', sub: 'Jobs & Apply', icon: Briefcase },
+                { role: 'RECRUITER', label: 'Recruiter', sub: 'Talent & Post Jobs', icon: PlusCircle },
+                { role: 'PROFESSIONAL', label: 'Professional', sub: 'Mini-CV & Services', icon: UserCheck },
+                { role: 'COMPANY_BUYER', label: 'Company Buyer', sub: 'Company Details', icon: Building2 },
+                { role: 'COMPANY_SELLER', label: 'Company Seller', sub: 'Sell & Buyer Needs', icon: TrendingUp },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.role}
+                    href={`/login?role=${item.role}`}
+                    className="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50 hover:border-emerald-400 transition-all text-left group"
+                  >
+                    <div className="flex items-center space-x-1.5 text-xs font-extrabold text-slate-900 group-hover:text-emerald-800">
+                      <Icon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    <span className="block text-[10px] text-slate-500 mt-0.5 truncate">{item.sub}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
       </section>

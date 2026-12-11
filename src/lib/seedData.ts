@@ -139,16 +139,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
       companyName: 'MedCore Healthcare Pvt Ltd',
       createdAt: '2024-05-18'
     }
-  },
-  {
-    id: 'demo-multi-role',
-    roleTitle: 'Multi-Role CA Firm Owner (All 5 Roles)',
-    badge: 'ALL ROLES',
-    email: 'rajesh.sharma@ca-assoc.in',
-    password: 'Password@123',
-    headline: 'CA Rajesh Sharma (Sharma & Associates)',
-    highlights: ['One unified identity across all 5 workspaces', 'Switch live between Job Seeker, Recruiter, Professional, Buyer & Seller', 'Full ICAI credential & deal advisory workflows'],
-    user: INITIAL_USER
   }
 ];
 

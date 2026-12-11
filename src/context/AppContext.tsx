@@ -99,12 +99,24 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const AUTH_SESSION_KEY = 'taxdestinations_auth_session_v1';
-const REGISTERED_ACCOUNTS_KEY = 'taxdestinations_accounts_v1';
+const AUTH_SESSION_KEY = 'taxdestinations_auth_session_v2';
+const REGISTERED_ACCOUNTS_KEY = 'taxdestinations_accounts_v2';
+
+const PUBLIC_GUEST_USER: User = {
+  ...INITIAL_USER,
+  id: 'guest-visitor',
+  fullName: 'Guest Visitor',
+  email: 'guest@taxdestinations.in',
+  roles: [],
+  availableWorkspaces: [],
+  subscriptionTier: 'FREE',
+  entitlements: [],
+  isIdentityVerified: false
+};
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<User>(INITIAL_USER);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [currentUser, setCurrentUser] = useState<User>(PUBLIC_GUEST_USER);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [accounts, setAccounts] = useState<DemoAccount[]>(DEMO_ACCOUNTS);
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceRole>('CANDIDATE');
 
@@ -195,6 +207,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       proposedPrice: '₹24.5 Lakhs',
       message: 'We are interested in acquiring this IT entity for immediate IT bidding. Please grant ROC document vault access.',
       submittedAt: 'Yesterday',
+      status: 'PENDING'
+    },
+    {
+      id: 'enq-202',
+      companyId: 'comp-sale-02',
+      companyTitle: 'Clean Shell Pharma & Healthcare Pvt Ltd Company',
+      buyerId: 'usr-008',
+      buyerName: 'Anand Varma (Angel Investor)',
+      buyerEmail: 'anand.v@capitalpartner.in',
+      buyerPhone: '+91 98765 43210',
+      proposedPrice: '₹11.5 Lakhs',
+      message: 'Seeking clean pharma Pvt Ltd shell with drug distribution code. Requesting NDA vault documents.',
+      submittedAt: '3 hours ago',
       status: 'PENDING'
     }
   ]);
@@ -342,7 +367,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const logout = () => {
     setIsAuthenticated(false);
-    persistSession(false, currentUser);
+    setCurrentUser(PUBLIC_GUEST_USER);
+    persistSession(false, PUBLIC_GUEST_USER);
   };
 
   const switchRole = (role: UserRole) => {

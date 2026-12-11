@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import { WorkspaceRole } from '../../types';
@@ -65,6 +65,23 @@ export default function LoginPage() {
   const [companyName, setCompanyName] = useState('');
   const [icaiNumber, setIcaiNumber] = useState('');
   const [selectedRoles, setSelectedRoles] = useState<WorkspaceRole[]>(['CANDIDATE']);
+  const [highlightedRole, setHighlightedRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const roleParam = params.get('role')?.toUpperCase();
+      if (roleParam) {
+        const matched = demoAccounts.find(acc => acc.badge === roleParam || acc.user.activeWorkspace === roleParam);
+        if (matched) {
+          setMode('SIGN_IN');
+          setEmail(matched.email);
+          setPassword(matched.password);
+          setHighlightedRole(matched.id);
+        }
+      }
+    }
+  }, [demoAccounts]);
 
   const handleSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -397,16 +414,16 @@ export default function LoginPage() {
           )}
         </div>
 
-        {/* RIGHT COLUMN: Role Logins Directory (All 5 Roles + Multi-Role Owner) */}
+        {/* RIGHT COLUMN: Separate Role Logins Directory */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-900 flex items-center space-x-2">
                 <Layers className="w-5 h-5 text-emerald-600" />
-                <span>Role Logins (All Platform Roles)</span>
+                <span>Separate Role Logins</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Sign in with any role credentials below or use 1-Click Login to preview role-specific dashboards and permissions.
+                Each login opens only that person&apos;s dedicated workspace and data — nothing is mixed across roles.
               </p>
             </div>
           </div>
@@ -414,11 +431,12 @@ export default function LoginPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {demoAccounts.map(acc => {
               const isCurrent = isAuthenticated && currentUser.email.toLowerCase() === acc.email.toLowerCase();
+              const isHighlighted = highlightedRole === acc.id;
               return (
                 <div
                   key={acc.id}
                   className={`bg-white rounded-2xl border p-5 space-y-3 transition-all flex flex-col justify-between ${
-                    isCurrent ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md' : 'border-slate-200 shadow-2xs hover:border-slate-300'
+                    isCurrent || isHighlighted ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md' : 'border-slate-200 shadow-2xs hover:border-slate-300'
                   }`}
                 >
                   <div className="space-y-2.5">

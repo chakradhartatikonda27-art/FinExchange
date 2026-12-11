@@ -6,11 +6,8 @@ import { useApp } from '../../context/AppContext';
 import { JobListing, CompanyListing, ProfessionalProfile } from '../../types';
 import { RecruiterAtsBoard } from '../../components/RecruiterAtsBoard';
 import { CentralInbox } from '../../components/CentralInbox';
-import { MatchCenter } from '../../components/MatchCenter';
-import { RequirementsBoard } from '../../components/RequirementsBoard';
 import { CommunityQuestions } from '../../components/CommunityQuestions';
 import { TopicChannels } from '../../components/TopicChannels';
-import { MarketSignals } from '../../components/MarketSignals';
 import { JobCard } from '../../components/JobCard';
 import { JobDetailsModal } from '../../components/JobDetailsModal';
 import { PostJobModal } from '../../components/PostJobModal';
@@ -43,11 +40,6 @@ import {
   Filter,
   Zap,
   Sparkles,
-  HelpCircle,
-  Hash,
-  TrendingUp,
-  Target,
-  ListFilter,
   LogIn,
   KeyRound
 } from 'lucide-react';
@@ -59,6 +51,7 @@ export default function DashboardPage() {
     isAuthenticated,
     demoAccounts,
     loginWithDemoRole,
+    logout,
     activeWorkspace, 
     switchWorkspace, 
     jobs, 
@@ -67,6 +60,7 @@ export default function DashboardPage() {
     enquiries, 
     termSheets,
     buyRequests, 
+    serviceRequirements,
     professionals,
     savedJobIds, 
     savedCompanyIds, 
@@ -78,10 +72,9 @@ export default function DashboardPage() {
 
   const [candidateSubTab, setCandidateSubTab] = useState<'ALL_JOBS' | 'APPLICATIONS' | 'SAVED_JOBS' | 'INBOX'>('ALL_JOBS');
   const [recruiterSubTab, setRecruiterSubTab] = useState<'CANDIDATE_PROFILES' | 'ATS_BOARD' | 'POSTED_JOBS' | 'INBOX'>('CANDIDATE_PROFILES');
-  const [professionalSubTab, setProfessionalSubTab] = useState<'MINI_CV' | 'INVITATIONS' | 'INBOX'>('MINI_CV');
+  const [professionalSubTab, setProfessionalSubTab] = useState<'MINI_CV' | 'SERVICES' | 'INVITATIONS' | 'COMMUNITY_QA' | 'TOPICS' | 'INBOX'>('MINI_CV');
   const [buyerSubTab, setBuyerSubTab] = useState<'ALL_COMPANIES' | 'ENQUIRIES' | 'SAVED_COMPANIES' | 'BUY_MANDATES' | 'INBOX'>('ALL_COMPANIES');
   const [sellerSubTab, setSellerSubTab] = useState<'MY_LISTINGS' | 'BUYER_REQUIREMENTS' | 'BUYER_BIDS' | 'ADMIN_VERIFICATION' | 'INBOX'>('MY_LISTINGS');
-  const [networkTab, setNetworkTab] = useState<'MATCH_CENTER' | 'REQUIREMENTS' | 'COMMUNITY_QA' | 'TOPICS' | 'SIGNALS'>('MATCH_CENTER');
 
   // Role-specific interactive filters & modals
   const [jobSearch, setJobSearch] = useState('');
@@ -101,24 +94,26 @@ export default function DashboardPage() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('networkTab') || params.get('tab');
-      if (tabParam && ['MATCH_CENTER', 'REQUIREMENTS', 'COMMUNITY_QA', 'TOPICS', 'SIGNALS'].includes(tabParam.toUpperCase())) {
-        setNetworkTab(tabParam.toUpperCase() as any);
-        setTimeout(() => {
-          const hubEl = document.getElementById('network-hub');
-          if (hubEl) hubEl.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      } else if (window.location.hash === '#network-hub') {
-        setTimeout(() => {
-          const hubEl = document.getElementById('network-hub');
-          if (hubEl) hubEl.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+      if (tabParam?.toUpperCase() === 'REQUIREMENTS' && activeWorkspace === 'COMPANY_SELLER') {
+        setSellerSubTab('BUYER_REQUIREMENTS');
+      } else if (tabParam?.toUpperCase() === 'COMMUNITY_QA' && activeWorkspace === 'PROFESSIONAL') {
+        setProfessionalSubTab('COMMUNITY_QA');
       }
     }
-  }, []);
+  }, [activeWorkspace]);
 
   const savedJobs = jobs.filter(j => savedJobIds.includes(j.id));
   const savedCompanies = companies.filter(c => savedCompanyIds.includes(c.id));
   const comparedCompanies = companies.filter(c => comparedCompanyIds.includes(c.id));
+
+  // Role-scoped data slices (strict separation so roles never mix unrelated items)
+  const myApplications = applications.filter(a => a.applicantId === currentUser.id);
+  const myEnquiries = enquiries.filter(e => e.buyerId === currentUser.id);
+  const myTermSheets = termSheets.filter(l => l.buyerId === currentUser.id);
+  const myBuyRequests = buyRequests.filter(r => r.buyerId === currentUser.id);
+  const mySellerCompanies = companies.filter(c => c.sellerId === currentUser.id);
+  const sellerInboundEnquiries = enquiries.filter(e => mySellerCompanies.some(c => c.id === e.companyId));
+  const myProfessionalProfile = professionals.find(p => p.userId === currentUser.id);
 
   const filteredDashboardJobs = jobs.filter(j =>
     j.title.toLowerCase().includes(jobSearch.toLowerCase()) ||
@@ -241,18 +236,26 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : (
-            <Link
-              href="/login"
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center space-x-1.5 shrink-0"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Demo Role Logins</span>
-            </Link>
+            <div className="flex items-center space-x-2 shrink-0">
+              <Link
+                href="/login"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center space-x-1.5"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Switch Role</span>
+              </Link>
+              <button
+                onClick={logout}
+                className="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-800/70"
+              >
+                Sign Out
+              </button>
+            </div>
           )}
         </div>
       </div>
 
-      {/* ⚡ AI Smart Match Summary Feed Banner */}
+      {/* ⚡ Role-Specific AI Smart Match Banner */}
       <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border border-emerald-800/60 rounded-3xl p-5 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-start space-x-3.5">
           <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
@@ -261,24 +264,30 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950 px-2 py-0.5 rounded">
-                ⚡ 2-Way AI Match Feed Active
+                ⚡ Role-Matched Insights
               </span>
-              <span className="text-xs text-slate-400">Sector, Budget & Qualification Scored</span>
+              <span className="text-xs text-slate-400">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
             </div>
             <h3 className="text-sm font-bold text-white mt-1">
-              {activeWorkspace === 'CANDIDATE' || activeWorkspace === 'PROFESSIONAL'
-                ? `⚡ ${jobCandidateMatches[0]?.matchScore || 95}% AI Profile Match with Top Industry Recruiters`
-                : `⚡ ${companyBuyerMatches[0]?.matchScore || 92}% AI Mandate Overlap Found for Active Listings`}
+              {activeWorkspace === 'CANDIDATE' && `⚡ ${jobs.length} Open Jobs & Articleships Available to Apply`}
+              {activeWorkspace === 'RECRUITER' && `⚡ ${jobCandidateMatches[0]?.matchScore || 95}% AI Match with ${professionals.length} Verified Candidates`}
+              {activeWorkspace === 'PROFESSIONAL' && `⚡ ${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
+              {activeWorkspace === 'COMPANY_BUYER' && `⚡ ${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
+              {activeWorkspace === 'COMPANY_SELLER' && `⚡ ${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
             </h3>
             <p className="text-xs text-slate-300 mt-0.5">
-              {companyBuyerMatches[0]?.matchReasons.slice(0, 2).join(' • ') || 'Verified Sector, Budget Range & Verification Status Match'}
+              {activeWorkspace === 'CANDIDATE' && 'Apply directly, track interview stages, and message recruiters.'}
+              {activeWorkspace === 'RECRUITER' && 'Review candidate Mini-CVs, post new openings, and advance applicants.'}
+              {activeWorkspace === 'PROFESSIONAL' && 'Respond to retainership invitations and technical peer discussions.'}
+              {activeWorkspace === 'COMPANY_BUYER' && (companyBuyerMatches[0]?.matchReasons.slice(0, 2).join(' • ') || 'Inspect company ROC/GST compliance, financials & NDA vaults.')}
+              {activeWorkspace === 'COMPANY_SELLER' && 'Manage your entities for sale, inspect buyer mandates & grant NDA vault access.'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center space-x-2 shrink-0">
           <span className="text-xs text-emerald-400 font-extrabold bg-emerald-950 px-3 py-1.5 rounded-xl border border-emerald-800">
-            ⚡ High Match Score Active
+            ⚡ Isolated Role View
           </span>
         </div>
       </div>
@@ -295,7 +304,7 @@ export default function DashboardPage() {
                 <Briefcase className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-2xl font-black text-slate-900">{applications.length}</span>
+                <span className="text-2xl font-black text-slate-900">{myApplications.length}</span>
                 <span className="block text-xs text-slate-500 font-medium">Applications Sent</span>
               </div>
             </div>
@@ -338,7 +347,7 @@ export default function DashboardPage() {
                 candidateSubTab === 'APPLICATIONS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              My Job Applications ({applications.length})
+              My Job Applications ({myApplications.length})
             </button>
 
             <button
@@ -395,29 +404,33 @@ export default function DashboardPage() {
 
           {candidateSubTab === 'APPLICATIONS' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Submitted Job & Articleship Applications</h3>
-              <div className="space-y-3">
-                {applications.map(app => (
-                  <div key={app.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div>
-                      <span className="font-extrabold text-slate-900 text-sm block">{app.jobTitle}</span>
-                      <span className="text-xs text-slate-500 block">{app.companyName} • Applied {app.appliedAt}</span>
-                      {app.coverNote && (
-                        <p className="text-xs text-slate-600 mt-1 italic">"{app.coverNote}"</p>
-                      )}
+              <h3 className="text-sm font-extrabold text-slate-900">Submitted Job &amp; Articleship Applications</h3>
+              {myApplications.length === 0 ? (
+                <p className="text-xs text-slate-500">You have not applied to any jobs yet. Browse the All Jobs tab to apply.</p>
+              ) : (
+                <div className="space-y-3">
+                  {myApplications.map(app => (
+                    <div key={app.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                      <div>
+                        <span className="font-extrabold text-slate-900 text-sm block">{app.jobTitle}</span>
+                        <span className="text-xs text-slate-500 block">{app.companyName} • Applied {app.appliedAt}</span>
+                        {app.coverNote && (
+                          <p className="text-xs text-slate-600 mt-1 italic">"{app.coverNote}"</p>
+                        )}
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                          app.stage === 'SHORTLISTED' ? 'bg-emerald-100 text-emerald-800' :
+                          app.stage === 'INTERVIEW' ? 'bg-blue-100 text-blue-800' :
+                          app.stage === 'SELECTED' ? 'bg-purple-100 text-purple-800' : 'bg-slate-200 text-slate-700'
+                        }`}>
+                          Stage: {app.stage}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
-                        app.stage === 'SHORTLISTED' ? 'bg-emerald-100 text-emerald-800' :
-                        app.stage === 'INTERVIEW' ? 'bg-blue-100 text-blue-800' :
-                        app.stage === 'SELECTED' ? 'bg-purple-100 text-purple-800' : 'bg-slate-200 text-slate-700'
-                      }`}>
-                        Stage: {app.stage}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -447,7 +460,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {candidateSubTab === 'INBOX' && <CentralInbox />}
+          {candidateSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
         </div>
       )}
 
@@ -580,7 +593,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {recruiterSubTab === 'INBOX' && <CentralInbox />}
+          {recruiterSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
         </div>
       )}
 
@@ -600,12 +613,39 @@ export default function DashboardPage() {
             </button>
 
             <button
+              onClick={() => setProfessionalSubTab('SERVICES')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                professionalSubTab === 'SERVICES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Service Mandates ({serviceRequirements.length})
+            </button>
+
+            <button
               onClick={() => setProfessionalSubTab('INVITATIONS')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
                 professionalSubTab === 'INVITATIONS' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Inbound Hire Invitations (2)
+              Inbound Invitations
+            </button>
+
+            <button
+              onClick={() => setProfessionalSubTab('COMMUNITY_QA')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                professionalSubTab === 'COMMUNITY_QA' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Technical Q&amp;A
+            </button>
+
+            <button
+              onClick={() => setProfessionalSubTab('TOPICS')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
+                professionalSubTab === 'TOPICS' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Topic Channels
             </button>
 
             <button
@@ -623,10 +663,12 @@ export default function DashboardPage() {
               <div className="flex justify-between items-start">
                 <div>
                   <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">
-                    Chartered Accountant Profile
+                    {myProfessionalProfile?.title || 'Verified Finance & Compliance Professional'}
                   </span>
                   <h2 className="text-xl font-black text-slate-900 mt-2">{currentUser.fullName}</h2>
-                  <p className="text-xs text-slate-500">{currentUser.companyName} • ICAI Registration: {currentUser.icaiNumber}</p>
+                  <p className="text-xs text-slate-500">
+                    {currentUser.companyName} {currentUser.icaiNumber ? `• Membership ID: ${currentUser.icaiNumber}` : ''}
+                  </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center space-x-1">
                   <ShieldCheck className="w-4 h-4" />
@@ -636,9 +678,9 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                  <h4 className="font-extrabold text-slate-900">Key Expertise & Skills</h4>
+                  <h4 className="font-extrabold text-slate-900">Key Expertise &amp; Skills</h4>
                   <div className="flex flex-wrap gap-1.5">
-                    {['Statutory Audit', 'GST Litigation', 'Corporate Tax Planning', 'Virtual CFO Services', 'IFRS Compliance'].map(s => (
+                    {(myProfessionalProfile?.skills || ['ROC Filings', 'Companies Act 2013', 'SEBI Compliance', 'Secretarial Audit', 'Mergers']).map(s => (
                       <span key={s} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700">
                         {s}
                       </span>
@@ -647,34 +689,61 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                  <h4 className="font-extrabold text-slate-900">Availability & Retainership</h4>
-                  <p className="text-slate-600">Available for Part-Time Advisory & Virtual CFO Retainerships (Hyderabad / Remote).</p>
+                  <h4 className="font-extrabold text-slate-900">Availability &amp; Retainership</h4>
+                  <p className="text-slate-600">
+                    {myProfessionalProfile?.bio || 'Available for Part-Time Advisory, Secretarial Audits, & Virtual CFO Retainerships.'}
+                  </p>
                   <span className="inline-block text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
-                    ✓ Open to Direct Contact
+                    ✓ Open to Platform Enquiries
                   </span>
                 </div>
               </div>
             </div>
           )}
 
+          {professionalSubTab === 'SERVICES' && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+              <h3 className="text-sm font-extrabold text-slate-900">Active Professional Service Mandates</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {serviceRequirements.map(srv => (
+                  <div key={srv.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
+                    <div className="flex justify-between items-start">
+                      <span className="font-extrabold text-slate-900 text-sm">{srv.serviceType}</span>
+                      <span className="font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        {srv.budgetDisplay}
+                      </span>
+                    </div>
+                    <p className="text-slate-600">{srv.industry} • {srv.location}</p>
+                    <p className="text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">{srv.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {professionalSubTab === 'INVITATIONS' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Recruiter & Client Direct Invitations</h3>
+              <h3 className="text-sm font-extrabold text-slate-900">Recruiter &amp; Client Direct Invitations</h3>
               <div className="space-y-3">
                 <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
                   <div>
-                    <span className="font-bold text-slate-900 block">Solenis GSS India - Virtual CFO Retainership</span>
-                    <span className="text-slate-500">Inbound request for monthly GST review & internal control audit.</span>
+                    <span className="font-bold text-slate-900 block">Solenis GSS India - Secretarial &amp; Compliance Retainership</span>
+                    <span className="text-slate-500">Inbound request for quarterly board compliance &amp; FEMA advisory.</span>
                   </div>
-                  <button className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">
-                    View Details
+                  <button
+                    onClick={() => setProfessionalSubTab('INBOX')}
+                    className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold"
+                  >
+                    Respond
                   </button>
                 </div>
               </div>
             </div>
           )}
 
-          {professionalSubTab === 'INBOX' && <CentralInbox />}
+          {professionalSubTab === 'COMMUNITY_QA' && <CommunityQuestions />}
+          {professionalSubTab === 'TOPICS' && <TopicChannels />}
+          {professionalSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
         </div>
       )}
 
@@ -700,7 +769,7 @@ export default function DashboardPage() {
                   buyerSubTab === 'ENQUIRIES' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                My Enquiries &amp; Bids ({enquiries.length})
+                My Enquiries &amp; Bids ({myEnquiries.length})
               </button>
 
               <button
@@ -718,7 +787,7 @@ export default function DashboardPage() {
                   buyerSubTab === 'BUY_MANDATES' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                My Mandates ({buyRequests.length})
+                My Mandates ({myBuyRequests.length})
               </button>
 
               <button
@@ -774,9 +843,9 @@ export default function DashboardPage() {
 
           {buyerSubTab === 'ENQUIRIES' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Acquisition Enquiries & Document Access Requests</h3>
+              <h3 className="text-sm font-extrabold text-slate-900">My Acquisition Enquiries &amp; Document Access Requests</h3>
               <div className="space-y-3">
-                {enquiries.map(enq => (
+                {myEnquiries.map(enq => (
                   <div key={enq.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
                       <span className="font-extrabold text-slate-900 text-sm block">{enq.companyTitle}</span>
@@ -794,9 +863,9 @@ export default function DashboardPage() {
               <div className="pt-4 border-t border-slate-200 space-y-3">
                 <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
                   <FileText className="w-4 h-4 text-emerald-600" />
-                  <span>Submitted Non-Binding LOI Term Sheets ({termSheets.length})</span>
+                  <span>Submitted Non-Binding LOI Term Sheets ({myTermSheets.length})</span>
                 </h4>
-                {termSheets.map(loi => (
+                {myTermSheets.map(loi => (
                   <div key={loi.id} className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
                       <span className="font-extrabold text-emerald-400 text-sm block">{loi.companyTitle}</span>
@@ -834,8 +903,8 @@ export default function DashboardPage() {
 
           {buyerSubTab === 'BUY_MANDATES' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Published Buyer Requirements</h3>
-              {buyRequests.map(req => (
+              <h3 className="text-sm font-extrabold text-slate-900">My Published Acquisition Mandates</h3>
+              {myBuyRequests.map(req => (
                 <div key={req.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1">
                   <span className="font-bold text-slate-900 text-sm block">{req.preferredIndustry} Company Wanted</span>
                   <span className="text-slate-500">Budget Range: {req.budgetDisplay} | Preferred City: {req.preferredLocation}</span>
@@ -845,7 +914,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {buyerSubTab === 'INBOX' && <CentralInbox />}
+          {buyerSubTab === 'INBOX' && <CentralInbox scope="COMPANIES" />}
         </div>
       )}
 
@@ -862,7 +931,7 @@ export default function DashboardPage() {
                   sellerSubTab === 'MY_LISTINGS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                My Entities for Sale ({companies.length})
+                My Entities for Sale ({mySellerCompanies.length})
               </button>
 
               <button
@@ -880,7 +949,7 @@ export default function DashboardPage() {
                   sellerSubTab === 'BUYER_BIDS' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                Buyer Bids &amp; NDA ({enquiries.length})
+                Buyer Bids &amp; NDA ({sellerInboundEnquiries.length})
               </button>
 
               <button
@@ -927,7 +996,7 @@ export default function DashboardPage() {
                 </button>
               </div>
               <div className="space-y-3">
-                {companies.map(comp => (
+                {mySellerCompanies.map(comp => (
                   <div key={comp.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
                       <span className="font-extrabold text-slate-900 text-sm block">{comp.listingTitle}</span>
@@ -1005,7 +1074,7 @@ export default function DashboardPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
               <h3 className="text-sm font-extrabold text-slate-900">Inbound Buyer Bids & Document Vault Requests</h3>
               <div className="space-y-3">
-                {enquiries.map(enq => (
+                {sellerInboundEnquiries.map(enq => (
                   <div key={enq.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
                       <span className="font-extrabold text-slate-900 block">{enq.buyerName} ({enq.buyerPhone})</span>
@@ -1037,9 +1106,9 @@ export default function DashboardPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
               <div className="flex items-center space-x-2">
                 <ShieldCheck className="w-5 h-5 text-amber-600" />
-                <h3 className="text-sm font-extrabold text-slate-900">Admin ROC & GST Verification Queue</h3>
+                <h3 className="text-sm font-extrabold text-slate-900">My Entity ROC &amp; GST Verification Status</h3>
               </div>
-              {companies.map(comp => (
+              {mySellerCompanies.map(comp => (
                 <div key={comp.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
                   <div>
                     <span className="font-bold text-slate-900 block">{comp.listingTitle}</span>
@@ -1062,102 +1131,9 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {sellerSubTab === 'INBOX' && <CentralInbox />}
+          {sellerSubTab === 'INBOX' && <CentralInbox scope="COMPANIES" />}
         </div>
       )}
-
-      {/* -------------------------------------------------------------
-          PROFESSIONAL OPPORTUNITY NETWORK ADD-ON HUB
-      ------------------------------------------------------------- */}
-      <div id="network-hub" className="pt-8 border-t border-slate-200 space-y-6 scroll-mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="bg-indigo-600 text-white text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
-                Add-on Module
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Professional Opportunity Network
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Structured requirements, 2-way AI matching, technical Q&A, topic channels, and privacy-safe market signals.
-            </p>
-          </div>
-
-          {/* Sub-tab pills */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl overflow-x-auto no-scrollbar touch-pan-x">
-            <button
-              onClick={() => setNetworkTab('MATCH_CENTER')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                networkTab === 'MATCH_CENTER'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              }`}
-            >
-              <Target className="w-3.5 h-3.5" />
-              <span>Match Center</span>
-            </button>
-
-            <button
-              onClick={() => setNetworkTab('REQUIREMENTS')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                networkTab === 'REQUIREMENTS'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              }`}
-            >
-              <ListFilter className="w-3.5 h-3.5" />
-              <span>Requirements Board</span>
-            </button>
-
-            <button
-              onClick={() => setNetworkTab('COMMUNITY_QA')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                networkTab === 'COMMUNITY_QA'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              }`}
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Ask the Network</span>
-            </button>
-
-            <button
-              onClick={() => setNetworkTab('TOPICS')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                networkTab === 'TOPICS'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              }`}
-            >
-              <Hash className="w-3.5 h-3.5" />
-              <span>Topic Channels</span>
-            </button>
-
-            <button
-              onClick={() => setNetworkTab('SIGNALS')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                networkTab === 'SIGNALS'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Market Signals</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Content */}
-        <div className="transition-all">
-          {networkTab === 'MATCH_CENTER' && <MatchCenter />}
-          {networkTab === 'REQUIREMENTS' && <RequirementsBoard />}
-          {networkTab === 'COMMUNITY_QA' && <CommunityQuestions />}
-          {networkTab === 'TOPICS' && <TopicChannels />}
-          {networkTab === 'SIGNALS' && <MarketSignals />}
-        </div>
-      </div>
 
       {/* Floating Compare Banner */}
       {comparedCompanies.length > 0 && (
