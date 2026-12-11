@@ -50,7 +50,7 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
         {/* Header */}
         <div className="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <Building2 className="w-5 h-5 text-emerald-400" />
+            <Building2 className="w-5 h-5 text-sky-300" />
             <div>
               <h3 className="text-base font-bold text-white">Sell / List Company for Acquisition</h3>
               <p className="text-xs text-slate-300">Step {step} of 4: Confidential Verification Wizard</p>
@@ -64,7 +64,7 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
         {/* Wizard Progress Bar */}
         <div className="bg-slate-100 h-1.5 w-full">
           <div
-            className="bg-emerald-600 h-1.5 transition-all duration-300"
+            className="bg-blue-600 h-1.5 transition-all duration-300"
             style={{ width: `${(step / 4) * 100}%` }}
           />
         </div>
@@ -164,7 +164,7 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
                   id="gst"
                   checked={gstRegistered}
                   onChange={(e) => setGstRegistered(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="gst" className="text-xs font-bold text-slate-700">GST Registration Active & Filings Current</label>
               </div>
@@ -203,9 +203,9 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-navy-900">Step 4: Preview & Verification Submission</h4>
 
-              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs text-emerald-800 space-y-1">
+              <div className="bg-blue-50 border border-blue-200 p-4 rounded-xl text-xs text-blue-800 space-y-1">
                 <p className="font-bold flex items-center space-x-1">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <ShieldCheck className="w-4 h-4 text-blue-600" />
                   <span>Ready for Verification Review</span>
                 </p>
                 <p>Listing: <strong>{incorporationYear} Registered {companyType} ({registeredCity})</strong></p>
@@ -213,7 +213,7 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
               </div>
 
               <div className="bg-slate-50 p-3 rounded-lg text-[11px] text-slate-600 flex items-center space-x-2">
-                <FileCheck className="w-4 h-4 text-emerald-600" />
+                <FileCheck className="w-4 h-4 text-blue-600" />
                 <span>Our CA admin compliance team will verify CIN/PAN & ROC filings before granting verified status.</span>
               </div>
             </div>
@@ -242,7 +242,7 @@ export const SellCompanyWizard: React.FC<SellCompanyWizardProps> = ({ isOpen, on
             ) : (
               <button
                 onClick={handleFinish}
-                className="px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1 shadow-md shadow-emerald-600/30"
+                className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 shadow-md shadow-blue-600/30"
               >
                 <Check className="w-4 h-4" />
                 <span>Submit Listing</span>

@@ -13,17 +13,17 @@ export const MatchCenter: React.FC = () => {
   const companyMatches = companies.length > 0 && buyRequests.length > 0 ? matchCompanyWithBuyers(companies[0], buyRequests) : [];
 
   return (
-    <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl space-y-6">
+    <div className="bg-gradient-to-br from-blue-900 via-blue-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 border border-blue-800 shadow-xl space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-blue-800 pb-4">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0">
-            <Zap className="w-5 h-5 text-emerald-400 animate-pulse" />
+          <div className="w-10 h-10 rounded-2xl bg-blue-600/20 text-sky-300 border border-blue-500/40 flex items-center justify-center shrink-0">
+            <Zap className="w-5 h-5 text-sky-300 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white px-2 py-0.5 rounded">
                 Match Center
               </span>
               <span className="text-xs text-slate-300 font-medium">Personalized for {activeWorkspace.replace('_', ' ')}</span>
@@ -32,7 +32,7 @@ export const MatchCenter: React.FC = () => {
           </div>
         </div>
 
-        <span className="text-xs text-emerald-400 font-extrabold bg-emerald-950/80 px-3 py-1.5 rounded-xl border border-emerald-800/80 shrink-0">
+        <span className="text-xs text-sky-300 font-extrabold bg-blue-950/80 px-3 py-1.5 rounded-xl border border-blue-700/80 shrink-0">
           ⚡ Live 2-Way Scoring
         </span>
       </div>
@@ -41,16 +41,16 @@ export const MatchCenter: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         
         {/* Card 1: Jobs & Hiring Matches */}
-        <div className="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 space-y-3 flex flex-col justify-between hover:border-emerald-500/60 transition-all">
+        <div className="bg-blue-800/90 p-5 rounded-2xl border border-blue-700 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Job Marketplace</span>
-              <span className="bg-emerald-500/20 text-emerald-300 font-extrabold px-2 py-0.5 rounded text-[10px]">
+              <span className="bg-blue-600/20 text-sky-200 font-extrabold px-2 py-0.5 rounded text-[10px]">
                 {jobs.length} Active
               </span>
             </div>
             <h3 className="font-extrabold text-white text-sm flex items-center space-x-1.5">
-              <Briefcase className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Briefcase className="w-4 h-4 text-sky-300 shrink-0" />
               <span>Matching Job Opportunities</span>
             </h3>
             <p className="text-slate-300 text-[11px] leading-relaxed">
@@ -62,7 +62,7 @@ export const MatchCenter: React.FC = () => {
 
           <Link
             href="/jobs"
-            className="pt-2 text-emerald-400 font-extrabold hover:underline flex items-center justify-between"
+            className="pt-2 text-sky-300 font-extrabold hover:underline flex items-center justify-between"
           >
             <span>View Matching Jobs</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -70,7 +70,7 @@ export const MatchCenter: React.FC = () => {
         </div>
 
         {/* Card 2: Company Acquisition Matches */}
-        <div className="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 space-y-3 flex flex-col justify-between hover:border-emerald-500/60 transition-all">
+        <div className="bg-blue-800/90 p-5 rounded-2xl border border-blue-700 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">M&A Acquisition</span>
@@ -99,7 +99,7 @@ export const MatchCenter: React.FC = () => {
         </div>
 
         {/* Card 3: Professional Services & Retainerships */}
-        <div className="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 space-y-3 flex flex-col justify-between hover:border-emerald-500/60 transition-all">
+        <div className="bg-blue-800/90 p-5 rounded-2xl border border-blue-700 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Service Retainerships</span>

@@ -43,7 +43,7 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
         
         <div className="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <Building2 className="w-5 h-5 text-emerald-400" />
+            <Building2 className="w-5 h-5 text-sky-300" />
             <div>
               <h3 className="text-base font-bold text-white">Post Acquisition Requirement</h3>
               <p className="text-xs text-slate-300">Target company buy parameters</p>
@@ -57,8 +57,8 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           
           {isSuccess && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl flex items-center space-x-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+            <div className="bg-blue-50 border border-blue-300 text-blue-800 p-3.5 rounded-xl flex items-center space-x-3">
+              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
               <p className="text-xs font-bold">Acquisition Requirement Posted to Seller Registry!</p>
             </div>
           )}

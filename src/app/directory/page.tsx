@@ -41,7 +41,7 @@ export default function DirectoryPage() {
     <div className="max-w-6xl mx-auto space-y-6 pb-16 pt-2">
       
       {inviteSentName && (
-        <div className="bg-emerald-600 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between text-xs font-extrabold animate-in fade-in slide-in-from-top-2">
+        <div className="bg-blue-600 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between text-xs font-extrabold animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 text-white" />
             <span>Job Invitation Sent to {inviteSentName} via Platform Intermediary Inbox</span>
@@ -57,7 +57,7 @@ export default function DirectoryPage() {
           <p className="text-xs text-slate-500">Identity & credential verified Chartered Accountants, CMAs, CSs & CFOs</p>
         </div>
 
-        <div className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+        <div className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
           {filteredProfessionals.length} Verified Profiles
         </div>
       </div>
@@ -83,7 +83,7 @@ export default function DirectoryPage() {
               id="avail"
               checked={onlyAvailable}
               onChange={(e) => setOnlyAvailable(e.target.checked)}
-              className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
             />
             <label htmlFor="avail" className="text-xs font-bold text-slate-700 cursor-pointer">
               Available for Opportunities Only
@@ -99,7 +99,7 @@ export default function DirectoryPage() {
               key={role}
               onClick={() => setQualFilter(role)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shrink-0 touch-manipulation ${
-                qualFilter === role ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                qualFilter === role ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
               {role === 'ALL' ? 'All Roles' : role}

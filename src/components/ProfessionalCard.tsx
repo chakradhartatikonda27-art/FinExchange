@@ -24,7 +24,7 @@ export const ProfessionalCard: React.FC<ProfessionalCardProps> = ({ profile, onC
             <div className="flex items-center space-x-1.5">
               <h3 className="text-base font-bold text-navy-900 truncate">{profile.name}</h3>
               {profile.isVerified && (
-                <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0" />
               )}
             </div>
 
@@ -69,7 +69,7 @@ export const ProfessionalCard: React.FC<ProfessionalCardProps> = ({ profile, onC
 
       {/* Contact Trigger */}
       <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-        <span className="text-xs font-semibold text-emerald-700">
+        <span className="text-xs font-semibold text-blue-700">
           {profile.expectedSalaryDisplay || 'Available for Hiring / Retainership'}
         </span>
 

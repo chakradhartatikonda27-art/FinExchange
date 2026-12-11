@@ -30,7 +30,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
             <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
               job.category === 'INTERNSHIP' 
                 ? 'bg-amber-100 text-amber-800 border border-amber-200' 
-                : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : 'bg-blue-100 text-blue-800 border border-blue-200'
             }`}>
               {job.category}
             </span>
@@ -40,8 +40,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
             </span>
 
             {topMatch && (
-              <span className="text-[10px] font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-full shadow-xs flex items-center space-x-0.5">
-                <Zap className="w-3 h-3 text-emerald-200 fill-emerald-200" />
+              <span className="text-[10px] font-extrabold text-white bg-blue-600 px-2 py-0.5 rounded-full shadow-xs flex items-center space-x-0.5">
+                <Zap className="w-3 h-3 text-blue-100 fill-blue-100" />
                 <span>⚡ {topMatch.matchScore}% Match</span>
               </span>
             )}
@@ -52,16 +52,16 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
               e.stopPropagation();
               toggleSaveJob(job.id);
             }}
-            className="text-slate-400 hover:text-emerald-600 p-1 rounded-md transition-colors"
+            className="text-slate-400 hover:text-blue-600 p-1 rounded-md transition-colors"
           >
-            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-emerald-600 text-emerald-600' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-blue-600 text-blue-600' : ''}`} />
           </button>
         </div>
 
         {/* Job Title & Company */}
         <h3
           onClick={() => onSelect(job)}
-          className="text-base font-bold text-slate-900 group-hover:text-emerald-700 cursor-pointer transition-colors line-clamp-1"
+          className="text-base font-bold text-slate-900 group-hover:text-blue-700 cursor-pointer transition-colors line-clamp-1"
         >
           {job.title}
         </h3>
@@ -69,7 +69,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
         <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-600 mt-1">
           <span>{job.companyName}</span>
           {job.verificationStatus === 'VERIFIED' && (
-            <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0" />
           )}
         </div>
 
@@ -96,7 +96,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
           </div>
           <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
             <div 
-              className={`h-full rounded-full ${quality.score >= 80 ? 'bg-emerald-500' : 'bg-amber-500'}`} 
+              className={`h-full rounded-full ${quality.score >= 80 ? 'bg-blue-600' : 'bg-amber-500'}`} 
               style={{ width: `${quality.score}%` }} 
             />
           </div>
@@ -106,7 +106,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
         <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-semibold block">Salary / Stipend</span>
-            <span className="text-sm font-bold text-emerald-700">{job.salaryDisplay}</span>
+            <span className="text-sm font-bold text-blue-700">{job.salaryDisplay}</span>
           </div>
 
           <span className="text-[11px] text-slate-400 flex items-center space-x-1">
@@ -127,7 +127,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
 
         <button
           onClick={() => onApply(job)}
-          className="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors"
+          className="py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-colors"
         >
           Apply Now
         </button>

@@ -136,7 +136,7 @@ export default function LoginPage() {
   const getRoleBadgeStyle = (badge: string) => {
     switch (badge) {
       case 'CANDIDATE':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'RECRUITER':
         return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'PROFESSIONAL':
@@ -146,7 +146,7 @@ export default function LoginPage() {
       case 'COMPANY_SELLER':
         return 'bg-rose-50 text-rose-700 border-rose-200';
       default:
-        return 'bg-slate-900 text-emerald-400 border-slate-800';
+        return 'bg-blue-900 text-sky-300 border-blue-800';
     }
   };
 
@@ -154,13 +154,13 @@ export default function LoginPage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-20 pt-2">
       {/* Current Session Banner */}
       {isAuthenticated && (
-        <div className="bg-slate-900 text-white rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md border border-slate-800">
+        <div className="bg-blue-900 text-white rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md border border-blue-800">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-sky-300" />
             </div>
             <div>
-              <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+              <p className="text-xs font-bold text-sky-300 uppercase tracking-wider">
                 Currently Signed In ({currentUser.activeWorkspace.replace('_', ' ')})
               </p>
               <p className="text-sm font-extrabold text-white">
@@ -172,13 +172,13 @@ export default function LoginPage() {
           <div className="flex items-center space-x-2 w-full sm:w-auto">
             <button
               onClick={() => router.push('/dashboard')}
-              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
             >
               Go to Workspace
             </button>
             <button
               onClick={logout}
-              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors"
+              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-slate-200 text-xs font-bold border border-blue-700 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -196,7 +196,7 @@ export default function LoginPage() {
               <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-slate-200 shrink-0">
                 <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
               </div>
-              <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+              <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Unified Platform Access</span>
               </span>
@@ -259,7 +259,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="e.g. recruiter@taxdestinations.in"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none text-base sm:text-xs font-medium"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-base sm:text-xs font-medium"
                   />
                 </div>
               </div>
@@ -274,7 +274,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Enter password (Demo: Password@123)"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none text-base sm:text-xs font-medium"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-base sm:text-xs font-medium"
                   />
                   <button
                     type="button"
@@ -289,7 +289,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
+                className="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
               >
                 <span>Sign In to Workspace</span>
                 <ArrowRight className="w-4 h-4" />
@@ -384,12 +384,12 @@ export default function LoginPage() {
                         onClick={() => toggleRoleSelection(opt.role)}
                         className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
                           isChecked
-                            ? 'bg-emerald-50/70 border-emerald-400 text-slate-900'
+                            ? 'bg-blue-50/70 border-blue-400 text-slate-900'
                             : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                         }`}
                       >
                         <div className="flex items-center space-x-2.5">
-                          <Icon className={`w-4 h-4 shrink-0 ${isChecked ? 'text-emerald-600' : 'text-slate-400'}`} />
+                          <Icon className={`w-4 h-4 shrink-0 ${isChecked ? 'text-blue-600' : 'text-slate-400'}`} />
                           <div>
                             <span className="block text-xs font-bold">{opt.title}</span>
                             <span className="block text-[10px] text-slate-500">{opt.subtitle}</span>
@@ -397,7 +397,7 @@ export default function LoginPage() {
                         </div>
                         <div
                           className={`w-4 h-4 rounded flex items-center justify-center border ${
-                            isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'
+                            isChecked ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 bg-white'
                           }`}
                         >
                           {isChecked && <CheckCircle2 className="w-3 h-3" />}
@@ -410,7 +410,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
+                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
               >
                 <span>Create Account &amp; Enter Workspace</span>
                 <ArrowRight className="w-4 h-4" />
@@ -424,7 +424,7 @@ export default function LoginPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-900 flex items-center space-x-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
+                <Layers className="w-5 h-5 text-blue-600" />
                 <span>Separate Role Logins</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -441,7 +441,7 @@ export default function LoginPage() {
                 <div
                   key={acc.id}
                   className={`bg-white rounded-2xl border p-5 space-y-3 transition-all flex flex-col justify-between ${
-                    isCurrent || isHighlighted ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md' : 'border-slate-200 shadow-2xs hover:border-slate-300'
+                    isCurrent || isHighlighted ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md' : 'border-slate-200 shadow-2xs hover:border-slate-300'
                   }`}
                 >
                   <div className="space-y-2.5">
@@ -450,7 +450,7 @@ export default function LoginPage() {
                         {acc.badge}
                       </span>
                       {isCurrent && (
-                        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                        <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                           Active Session
                         </span>
                       )}
@@ -476,7 +476,7 @@ export default function LoginPage() {
                     <ul className="space-y-1 text-[11px] text-slate-600">
                       {acc.highlights.map((item, idx) => (
                         <li key={idx} className="flex items-start space-x-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -494,7 +494,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickLogin(acc.id)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-2xs transition-all"
+                      className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-2xs transition-all"
                     >
                       <LogIn className="w-3.5 h-3.5" />
                       <span>1-Click Sign In</span>

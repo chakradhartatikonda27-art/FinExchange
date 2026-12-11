@@ -37,7 +37,7 @@ export const CompanyEnquiryModal: React.FC<CompanyEnquiryModalProps> = ({ compan
         {/* Header */}
         <div className="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <Building2 className="w-5 h-5 text-emerald-400" />
+            <Building2 className="w-5 h-5 text-sky-300" />
             <div>
               <h3 className="text-base font-bold text-white">Acquisition Enquiry</h3>
               <p className="text-xs text-slate-300 line-clamp-1">{company.listingTitle}</p>
@@ -52,8 +52,8 @@ export const CompanyEnquiryModal: React.FC<CompanyEnquiryModalProps> = ({ compan
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           
           {isSuccess && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl flex items-center space-x-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+            <div className="bg-blue-50 border border-blue-300 text-blue-800 p-3.5 rounded-xl flex items-center space-x-3">
+              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
               <div className="text-xs">
                 <p className="font-bold">Enquiry Sent to Verified Seller!</p>
                 <p>The seller will review your valuation proposal and grant access to ROC documents.</p>
@@ -64,7 +64,7 @@ export const CompanyEnquiryModal: React.FC<CompanyEnquiryModalProps> = ({ compan
           <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center text-xs">
             <div>
               <span className="text-slate-500 block">Asking Valuation</span>
-              <span className="font-extrabold text-emerald-700 text-sm">{company.askingPriceDisplay}</span>
+              <span className="font-extrabold text-blue-700 text-sm">{company.askingPriceDisplay}</span>
             </div>
             <div className="text-right">
               <span className="text-slate-500 block font-medium">Incorporation</span>
@@ -96,7 +96,7 @@ export const CompanyEnquiryModal: React.FC<CompanyEnquiryModalProps> = ({ compan
           </div>
 
           <div className="bg-slate-100 p-3 rounded-lg text-[11px] text-slate-600 flex items-start space-x-2">
-            <Lock className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <Lock className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <span>Confidentiality Guarantee: Sensitive ROC, MOA/AOA, and GST documents remain encrypted until the seller accepts your enquiry.</span>
           </div>
 
@@ -110,7 +110,7 @@ export const CompanyEnquiryModal: React.FC<CompanyEnquiryModalProps> = ({ compan
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-emerald-600/20"
+              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-blue-600/20"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Submit Controlled Enquiry</span>

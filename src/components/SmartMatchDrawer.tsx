@@ -49,19 +49,19 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex justify-end bg-blue-950/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="bg-white text-slate-900 w-full max-w-lg h-full overflow-hidden shadow-2xl border-l border-slate-200 flex flex-col animate-in slide-in-from-right duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-slate-900 text-white p-6 flex justify-between items-start border-b border-slate-800">
+        <div className="bg-blue-900 text-white p-6 flex justify-between items-start border-b border-blue-800">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-black">
-              <Zap className="w-5 h-5 text-emerald-400 animate-pulse" />
+            <div className="w-10 h-10 rounded-2xl bg-blue-600/20 text-sky-300 border border-blue-500/30 flex items-center justify-center font-black">
+              <Zap className="w-5 h-5 text-sky-300 animate-pulse" />
             </div>
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-300 block">
                 AI Two-Way Match Engine
               </span>
               <h2 className="text-base font-extrabold text-white mt-0.5">
@@ -72,7 +72,7 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-blue-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -87,7 +87,7 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
             </span>
           </div>
 
-          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">
+          <span className="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[10px]">
             {type === 'COMPANY' ? `${companyMatches.length} Matches` : `${jobMatches.length} Candidates`}
           </span>
         </div>
@@ -105,7 +105,7 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                 companyMatches.map(({ buyerRequest, matchScore, matchReasons }) => (
                   <div 
                     key={buyerRequest.id}
-                    className="bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 p-4 shadow-2xs transition-all space-y-3"
+                    className="bg-white rounded-2xl border border-slate-200 hover:border-blue-500 p-4 shadow-2xs transition-all space-y-3"
                   >
                     <div className="flex justify-between items-start">
                       <div>
@@ -113,7 +113,7 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                         <span className="text-[11px] text-slate-500">Target: {buyerRequest.preferredIndustry} • Budget: {buyerRequest.budgetDisplay}</span>
                       </div>
 
-                      <span className="px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-xs">
+                      <span className="px-3 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs shadow-xs">
                         ⚡ {matchScore}% Match
                       </span>
                     </div>
@@ -130,8 +130,8 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                         onClick={() => handleAction(buyerRequest.id)}
                         className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all ${
                           actionSuccessId === buyerRequest.id
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-blue-900 hover:bg-blue-800 text-white'
                         }`}
                       >
                         {actionSuccessId === buyerRequest.id ? (
@@ -163,11 +163,11 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                 jobMatches.map(({ candidate, matchScore, matchReasons }) => (
                   <div 
                     key={candidate.id}
-                    className="bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 p-4 shadow-2xs transition-all space-y-3"
+                    className="bg-white rounded-2xl border border-slate-200 hover:border-blue-500 p-4 shadow-2xs transition-all space-y-3"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex items-center space-x-2.5">
-                        <div className="w-10 h-10 rounded-full bg-emerald-600 text-white font-black flex items-center justify-center text-xs">
+                        <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xs">
                           {candidate.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                         </div>
                         <div>
@@ -176,7 +176,7 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                         </div>
                       </div>
 
-                      <span className="px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-xs">
+                      <span className="px-3 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs shadow-xs">
                         ⚡ {matchScore}% Match
                       </span>
                     </div>
@@ -201,8 +201,8 @@ export const SmartMatchDrawer: React.FC<SmartMatchDrawerProps> = ({
                         onClick={() => handleAction(candidate.id)}
                         className={`px-4 py-1.5 rounded-xl font-bold text-xs flex items-center space-x-1 transition-all ${
                           actionSuccessId === candidate.id
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
                         }`}
                       >
                         {actionSuccessId === candidate.id ? (

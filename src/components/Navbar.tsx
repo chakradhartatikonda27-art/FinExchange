@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                 className="w-full h-full object-cover scale-105"
               />
             </div>
-            <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
+            <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-blue-700 transition-colors">
               Tax Destinations
             </span>
           </Link>
@@ -212,10 +212,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                           }`}
                         >
                           <div className="flex items-center space-x-2">
-                            <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-emerald-600' : 'text-slate-400'}`} />
+                            <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`} />
                             <span>{cfg.label}</span>
                           </div>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
                         </button>
                       );
                     })}
@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                           <Shield className="w-3.5 h-3.5 text-slate-400" />
                           <span>Privacy View:</span>
                         </span>
-                        <span className="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">
+                        <span className="font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded text-[10px]">
                           {currentUser.subscriptionTier === 'FREE' ? 'Masked' : 'Unmasked'}
                         </span>
                       </button>
@@ -241,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                       <Link
                         href="/login"
                         onClick={() => setIsDropdownOpen(false)}
-                        className="w-full py-1.5 text-[11px] font-bold text-slate-700 hover:text-emerald-700 flex items-center space-x-1.5"
+                        className="w-full py-1.5 text-[11px] font-bold text-slate-700 hover:text-blue-700 flex items-center space-x-1.5"
                       >
                         <KeyRound className="w-3.5 h-3.5 text-slate-400" />
                         <span>Role Logins / Switch Account</span>
@@ -266,7 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                 href="/login"
                 className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition-all shadow-2xs"
               >
-                <LogIn className="w-3.5 h-3.5 text-emerald-600" />
+                <LogIn className="w-3.5 h-3.5 text-blue-600" />
                 <span>Sign In</span>
               </Link>
             )}
@@ -275,10 +275,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
               <button
                 onClick={onOpenCreateModal}
-                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
+                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
                 title="Create Listing or Paste WhatsApp Post with AI"
               >
-                <Sparkles className="w-3.5 h-3.5 text-emerald-200 animate-pulse shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-blue-100 animate-pulse shrink-0" />
                 <span>AI Post</span>
               </button>
             )}

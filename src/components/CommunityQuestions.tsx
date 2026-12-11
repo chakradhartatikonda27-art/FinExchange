@@ -71,9 +71,9 @@ export const CommunityQuestions: React.FC = () => {
 
         <button
           onClick={() => setIsQuestionModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all touch-manipulation"
+          className="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all touch-manipulation"
         >
-          <HelpCircle className="w-4 h-4 text-emerald-400" />
+          <HelpCircle className="w-4 h-4 text-sky-300" />
           <span>Ask Professional Question</span>
         </button>
       </div>
@@ -85,7 +85,7 @@ export const CommunityQuestions: React.FC = () => {
             key={cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-              selectedCategory === cat ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              selectedCategory === cat ? 'bg-blue-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {cat === 'ALL' ? 'All Topics' : cat}
@@ -105,7 +105,7 @@ export const CommunityQuestions: React.FC = () => {
             >
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded">
                     {q.category}
                   </span>
                   <span className="text-slate-500 text-[11px]">Asked by <strong>{q.authorName}</strong> ({q.authorRole}) • {q.createdAt}</span>
@@ -133,8 +133,8 @@ export const CommunityQuestions: React.FC = () => {
                       <div key={ans.id} className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
                         <div className="flex justify-between items-center text-[11px]">
                           <span className="font-bold text-slate-900">{ans.authorName} <span className="text-slate-500 font-normal">({ans.authorRole})</span></span>
-                          <span className="text-emerald-700 font-bold flex items-center space-x-1 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            <ThumbsUp className="w-3 h-3 text-emerald-600" />
+                          <span className="text-blue-700 font-bold flex items-center space-x-1 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                            <ThumbsUp className="w-3 h-3 text-blue-600" />
                             <span>{ans.upvotes} Upvotes</span>
                           </span>
                         </div>
@@ -154,7 +154,7 @@ export const CommunityQuestions: React.FC = () => {
                     />
                     <button
                       onClick={() => handleSubmitAnswer(q.id)}
-                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1"
+                      className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Respond</span>
@@ -166,7 +166,7 @@ export const CommunityQuestions: React.FC = () => {
               <div className="pt-1 flex justify-end">
                 <button
                   onClick={() => setActiveQuestionId(isExpanded ? null : q.id)}
-                  className="text-xs font-bold text-emerald-700 hover:underline"
+                  className="text-xs font-bold text-blue-700 hover:underline"
                 >
                   {isExpanded ? 'Hide Thread ↑' : `View ${q.answersCount} Answers & Respond ↓`}
                 </button>
@@ -179,11 +179,11 @@ export const CommunityQuestions: React.FC = () => {
 
       {/* Ask Question Modal */}
       {isQuestionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden my-6">
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <HelpCircle className="w-5 h-5 text-emerald-400" />
+                <HelpCircle className="w-5 h-5 text-sky-300" />
                 <h3 className="text-sm font-bold text-white">Ask the Professional Network</h3>
               </div>
               <button onClick={() => setIsQuestionModalOpen(false)} className="text-slate-400 hover:text-white">
@@ -193,8 +193,8 @@ export const CommunityQuestions: React.FC = () => {
 
             <form onSubmit={handleCreateQuestion} className="p-6 space-y-4 text-xs">
               {isSuccess && (
-                <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="bg-blue-50 border border-blue-300 text-blue-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-blue-600" />
                   <span>Question Posted to Network Thread!</span>
                 </div>
               )}
@@ -252,7 +252,7 @@ export const CommunityQuestions: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center space-x-1.5 shadow-md"
+                  className="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold flex items-center space-x-1.5 shadow-md"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Post Question</span>

@@ -54,13 +54,13 @@ export default function CompaniesPage() {
             onClick={() => setIsBuyRequestOpen(true)}
             className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center space-x-1.5 transition-colors border border-slate-200"
           >
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <TrendingUp className="w-4 h-4 text-blue-600" />
             <span>Post Buy Requirement</span>
           </button>
 
           <button
             onClick={() => setIsSellWizardOpen(true)}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
           >
             <PlusCircle className="w-4 h-4" />
             <span>List Company for Sale</span>
@@ -116,7 +116,7 @@ export default function CompaniesPage() {
           </div>
           <button
             onClick={() => setIsBuyRequestOpen(true)}
-            className="text-xs font-bold text-emerald-600 hover:underline"
+            className="text-xs font-bold text-blue-600 hover:underline"
           >
             + Post Requirement
           </button>
@@ -127,7 +127,7 @@ export default function CompaniesPage() {
             <div key={req.id} className="bg-white p-4 rounded-xl border border-slate-200 text-xs space-y-1">
               <div className="flex justify-between font-bold text-slate-900">
                 <span>{req.preferredIndustry} Entity Wanted</span>
-                <span className="text-emerald-700">{req.budgetDisplay}</span>
+                <span className="text-blue-700">{req.budgetDisplay}</span>
               </div>
               <p className="text-slate-600">Location: {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Years</p>
               <p className="text-slate-500 italic">"{req.specificRequirements}"</p>

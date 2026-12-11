@@ -99,14 +99,14 @@ Interested candidates DM cv.`);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-sm p-4 overflow-y-auto">
       <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-4xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-emerald-400 animate-spin" />
+            <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-400/40 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-sky-300 animate-spin" />
             </div>
             <div>
               <h3 className="text-base font-bold text-white">Convert WhatsApp Post to Structured Listing</h3>
@@ -122,11 +122,11 @@ Interested candidates DM cv.`);
         <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
 
           {isPublishedSuccess && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-4 rounded-2xl flex items-center space-x-3">
-              <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />
+            <div className="bg-blue-50 border border-blue-300 text-blue-800 p-4 rounded-2xl flex items-center space-x-3">
+              <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0" />
               <div>
                 <p className="font-bold text-sm">Listing Verified & Published!</p>
-                <p className="text-xs text-emerald-700">Converted raw WhatsApp post into live searchable marketplace listing.</p>
+                <p className="text-xs text-blue-700">Converted raw WhatsApp post into live searchable marketplace listing.</p>
               </div>
             </div>
           )}
@@ -144,7 +144,7 @@ Domain: FP and A cost department.
 Requirement: qualified CMA and fresher.
 Salary: 30k to 35k.
 Interested candidates DM cv.`)}
-                  className="text-xs text-emerald-600 font-bold hover:underline"
+                  className="text-xs text-blue-600 font-bold hover:underline"
                 >
                   Load Solenis GSS Example
                 </button>
@@ -155,18 +155,18 @@ Interested candidates DM cv.`)}
                 onChange={(e) => setRawText(e.target.value)}
                 rows={6}
                 placeholder="Paste message here e.g.: Internship in Solenis GSS India Pvt Ltd... Domain FP&A... Salary 30k to 35k..."
-                className="w-full p-4 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-xs font-mono bg-slate-50 text-slate-900"
+                className="w-full p-4 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs font-mono bg-slate-50 text-slate-900"
               />
 
               <div className="flex items-center justify-between bg-slate-100 p-3.5 rounded-xl text-xs text-slate-600">
                 <div className="flex items-center space-x-2">
-                  <ShieldAlert className="w-4 h-4 text-emerald-600" />
+                  <ShieldAlert className="w-4 h-4 text-blue-600" />
                   <span>Human confirmation required before publishing.</span>
                 </div>
                 <button
                   onClick={handleParseText}
                   disabled={isProcessing || !rawText.trim()}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-2 transition-all shadow-md shadow-emerald-600/20"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-2 transition-all shadow-md shadow-blue-600/20"
                 >
                   {isProcessing ? (
                     <>
@@ -189,7 +189,7 @@ Interested candidates DM cv.`)}
               <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">AI Identification Breakdown</span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs uppercase">
+                  <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs uppercase">
                     {parsedPayload.category}
                   </span>
                 </div>
@@ -197,10 +197,10 @@ Interested candidates DM cv.`)}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                   {parsedPayload.fieldChecks.map((chk, idx) => (
                     <div key={idx} className={`p-2 rounded-xl border text-xs font-semibold flex items-center space-x-1.5 ${
-                      chk.isIdentified ? 'bg-white border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+                      chk.isIdentified ? 'bg-white border-blue-300 text-blue-800' : 'bg-amber-50 border-amber-200 text-amber-800'
                     }`}>
                       {chk.isIdentified ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
                       ) : (
                         <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
                       )}
@@ -316,7 +316,7 @@ Interested candidates DM cv.`)}
                   </button>
                   <button
                     onClick={handlePublish}
-                    className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md shadow-emerald-600/30"
+                    className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md shadow-blue-600/30"
                   >
                     <Check className="w-4 h-4" />
                     <span>Confirm & Publish Listing</span>

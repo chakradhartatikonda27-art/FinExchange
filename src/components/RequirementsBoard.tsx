@@ -45,7 +45,7 @@ export const RequirementsBoard: React.FC = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-900 text-emerald-400 px-2.5 py-0.5 rounded">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-900 text-sky-300 px-2.5 py-0.5 rounded">
               First-Class Objects
             </span>
             <span className="text-xs text-slate-500 font-semibold">Acquisition & Service Demands</span>
@@ -56,7 +56,7 @@ export const RequirementsBoard: React.FC = () => {
         <div className="flex items-center space-x-2 w-full sm:w-auto">
           <button
             onClick={() => setIsModalOpen(true)}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm transition-all touch-manipulation"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm transition-all touch-manipulation"
           >
             <Plus className="w-4 h-4" />
             <span>+ Post Service Requirement</span>
@@ -78,7 +78,7 @@ export const RequirementsBoard: React.FC = () => {
         <button
           onClick={() => setFilterType('COMPANIES_WANTED')}
           className={`px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-            filterType === 'COMPANIES_WANTED' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+            filterType === 'COMPANIES_WANTED' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           Companies Wanted ({buyRequests.length})
@@ -87,7 +87,7 @@ export const RequirementsBoard: React.FC = () => {
         <button
           onClick={() => setFilterType('SERVICES_NEEDED')}
           className={`px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-            filterType === 'SERVICES_NEEDED' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900'
+            filterType === 'SERVICES_NEEDED' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           Professional Services Needed ({serviceRequirements.length})
@@ -100,16 +100,16 @@ export const RequirementsBoard: React.FC = () => {
         {/* Company Acquisition Requirements (Companies Wanted) */}
         {(filterType === 'ALL' || filterType === 'COMPANIES_WANTED') && (
           buyRequests.map(req => (
-            <div key={req.id} className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-3 shadow-sm">
+            <div key={req.id} className="bg-blue-900 text-white p-5 rounded-2xl border border-blue-800 space-y-3 shadow-sm">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-blue-800 px-2 py-0.5 rounded border border-blue-700">
                     Company Acquisition Requirement
                   </span>
                   <h3 className="font-extrabold text-white text-sm mt-1.5">{req.preferredIndustry} Company Wanted</h3>
                 </div>
 
-                <span className="text-xs font-extrabold text-emerald-400 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                <span className="text-xs font-extrabold text-sky-300 bg-blue-800 px-2.5 py-1 rounded-lg border border-blue-700">
                   {req.budgetDisplay}
                 </span>
               </div>
@@ -117,12 +117,12 @@ export const RequirementsBoard: React.FC = () => {
               <div className="text-xs text-slate-300 space-y-1">
                 <p><strong className="text-white">Buyer:</strong> {req.buyerName}</p>
                 <p><strong className="text-white">Target Location:</strong> {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Yrs</p>
-                <p className="text-slate-400 italic bg-slate-950 p-2.5 rounded-xl border border-slate-800 mt-1">"{req.specificRequirements}"</p>
+                <p className="text-slate-400 italic bg-blue-950 p-2.5 rounded-xl border border-blue-800 mt-1">"{req.specificRequirements}"</p>
               </div>
 
-              <div className="pt-1 flex items-center justify-between text-[11px] border-t border-slate-800">
+              <div className="pt-1 flex items-center justify-between text-[11px] border-t border-blue-800">
                 <span className="text-slate-400">Posted {req.postedAt}</span>
-                <span className="text-emerald-400 font-bold flex items-center space-x-1">
+                <span className="text-sky-300 font-bold flex items-center space-x-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Matches Active Seller Listings</span>
                 </span>
@@ -134,16 +134,16 @@ export const RequirementsBoard: React.FC = () => {
         {/* Professional Service Requirements */}
         {(filterType === 'ALL' || filterType === 'SERVICES_NEEDED') && (
           serviceRequirements.map(srv => (
-            <div key={srv.id} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 shadow-2xs hover:border-emerald-500 transition-colors">
+            <div key={srv.id} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 shadow-2xs hover:border-blue-500 transition-colors">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-blue-100 px-2 py-0.5 rounded">
                     Professional Service Need
                   </span>
                   <h3 className="font-extrabold text-slate-900 text-sm mt-1.5">{srv.serviceType} Requirement</h3>
                 </div>
 
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                <span className="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
                   {srv.budgetDisplay}
                 </span>
               </div>
@@ -156,8 +156,8 @@ export const RequirementsBoard: React.FC = () => {
 
               <div className="pt-1 flex items-center justify-between text-[11px] border-t border-slate-100">
                 <span className="text-slate-400">Posted {srv.postedAt}</span>
-                <span className="text-emerald-700 font-bold flex items-center space-x-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-blue-700 font-bold flex items-center space-x-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                   <span>Intermediary Privacy Protected</span>
                 </span>
               </div>
@@ -169,11 +169,11 @@ export const RequirementsBoard: React.FC = () => {
 
       {/* Post Service Requirement Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden my-6">
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <Sparkles className="w-5 h-5 text-emerald-400" />
+                <Sparkles className="w-5 h-5 text-sky-300" />
                 <h3 className="text-sm font-bold text-white">Post Professional Service Requirement</h3>
               </div>
               <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
@@ -183,8 +183,8 @@ export const RequirementsBoard: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
               {isPosted && (
-                <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="bg-blue-50 border border-blue-300 text-blue-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-blue-600" />
                   <span>Service Requirement Published to Network!</span>
                 </div>
               )}
@@ -262,7 +262,7 @@ export const RequirementsBoard: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center space-x-1.5 shadow-md shadow-emerald-600/20"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center space-x-1.5 shadow-md shadow-blue-600/20"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Publish Requirement</span>

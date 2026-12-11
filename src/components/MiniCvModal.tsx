@@ -28,17 +28,17 @@ export const MiniCvModal: React.FC<MiniCvModalProps> = ({ profile, onClose, onIn
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-200">
           
           {/* Header Banner */}
-          <div className="bg-slate-900 text-white p-6 relative">
+          <div className="bg-blue-900 text-white p-6 relative">
             <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg">
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-start space-x-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xl flex-shrink-0 shadow-lg border-2 border-white">
+              <div className="w-16 h-16 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center text-xl flex-shrink-0 shadow-lg border-2 border-white">
                 {profile.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
               </div>
 
@@ -46,13 +46,13 @@ export const MiniCvModal: React.FC<MiniCvModalProps> = ({ profile, onClose, onIn
                 <div className="flex items-center space-x-2">
                   <h2 className="text-xl font-bold text-white">{profile.name}</h2>
                   {profile.isVerified && (
-                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                    <ShieldCheck className="w-5 h-5 text-sky-300" />
                   )}
                 </div>
-                <p className="text-xs font-semibold text-emerald-400">{profile.title}</p>
+                <p className="text-xs font-semibold text-sky-300">{profile.title}</p>
                 
                 <div className="flex items-center space-x-2 pt-1">
-                  <span className="text-[10px] font-bold bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded border border-slate-700">
+                  <span className="text-[10px] font-bold bg-blue-800 text-slate-300 px-2.5 py-0.5 rounded border border-blue-700">
                     {profile.membershipNumber || profile.primaryQualification}
                   </span>
                   <span className="text-xs text-slate-300 flex items-center space-x-1">
@@ -65,22 +65,22 @@ export const MiniCvModal: React.FC<MiniCvModalProps> = ({ profile, onClose, onIn
           </div>
 
           {/* Verification Check Matrix */}
-          <div className="bg-emerald-50 px-6 py-2.5 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-800">
+          <div className="bg-blue-50 px-6 py-2.5 border-b border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-blue-800">
             <div className="flex items-center space-x-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600" />
               <span>Identity Verified</span>
             </div>
 
             <button
               onClick={() => setIsIcaiModalOpen(true)}
-              className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[11px] shadow-xs hover:bg-emerald-800 transition-colors"
+              className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-700 text-white font-extrabold text-[11px] shadow-xs hover:bg-blue-800 transition-colors"
             >
-              <Award className="w-3.5 h-3.5 text-emerald-200" />
+              <Award className="w-3.5 h-3.5 text-blue-100" />
               <span>View Verified ICAI Credential Card</span>
             </button>
 
             <div className="flex items-center space-x-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600" />
               <span>Available for Hire</span>
             </div>
           </div>
@@ -163,7 +163,7 @@ export const MiniCvModal: React.FC<MiniCvModalProps> = ({ profile, onClose, onIn
                 onClick={handleContact}
                 className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center space-x-1 transition-all ${
                   isContactSent
-                    ? 'bg-emerald-600 text-white border border-emerald-600'
+                    ? 'bg-blue-600 text-white border border-blue-600'
                     : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
                 }`}
               >
@@ -185,7 +185,7 @@ export const MiniCvModal: React.FC<MiniCvModalProps> = ({ profile, onClose, onIn
                   onClose();
                   onInviteToJob(profile);
                 }}
-                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1 shadow-md shadow-emerald-600/20"
+                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 shadow-md shadow-blue-600/20"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Invite to Job / Retainership</span>

@@ -23,13 +23,13 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/70 backdrop-blur-sm p-4 pt-16 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-blue-950/70 backdrop-blur-sm p-4 pt-16 overflow-y-auto">
       <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl border border-slate-200 overflow-hidden my-4 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Search Header */}
         <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-emerald-600 animate-pulse" />
+            <Sparkles className="w-5 h-5 text-blue-600 animate-pulse" />
             <span className="text-sm font-bold text-slate-900">Smart Natural Language Search</span>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-900 p-1 rounded-lg">
@@ -41,8 +41,8 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
         <div className="p-6 space-y-5">
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">What are you looking for?</label>
-            <div className="bg-white rounded-2xl border-2 border-emerald-500 p-2 flex items-center space-x-3 shadow-md">
-              <Search className="w-5 h-5 text-emerald-600 ml-2 flex-shrink-0" />
+            <div className="bg-white rounded-2xl border-2 border-blue-500 p-2 flex items-center space-x-3 shadow-md">
+              <Search className="w-5 h-5 text-blue-600 ml-2 flex-shrink-0" />
               <input
                 type="text"
                 value={queryText}
@@ -61,11 +61,11 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
 
           {/* AI Extracted Filter Pills */}
           {parsed.detectedTags.length > 0 && (
-            <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl space-y-1.5">
-              <span className="text-[11px] font-bold text-emerald-800 block">AI Detected Query Filters:</span>
+            <div className="bg-blue-50 border border-blue-200 p-3 rounded-xl space-y-1.5">
+              <span className="text-[11px] font-bold text-blue-800 block">AI Detected Query Filters:</span>
               <div className="flex flex-wrap gap-1.5">
                 {parsed.detectedTags.map((tag, idx) => (
-                  <span key={idx} className="text-xs font-semibold bg-white text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span key={idx} className="text-xs font-semibold bg-white text-blue-800 border border-blue-300 px-2.5 py-0.5 rounded-full shadow-xs">
                     ✓ {tag}
                   </span>
                 ))}
@@ -94,25 +94,25 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
             <div className="flex items-center space-x-1">
               <button
                 onClick={() => setActiveTab('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'ALL' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'ALL' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 All Scope
               </button>
               <button
                 onClick={() => setActiveTab('JOBS')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'JOBS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'JOBS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 Jobs
               </button>
               <button
                 onClick={() => setActiveTab('COMPANIES')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'COMPANIES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'COMPANIES' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 Companies
               </button>
               <button
                 onClick={() => setActiveTab('PROFESSIONALS')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'PROFESSIONALS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${activeTab === 'PROFESSIONALS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 Professionals
               </button>
@@ -127,7 +127,7 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
                   : `/jobs?q=${encodeURIComponent(queryText)}`
               }
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md"
             >
               <span>Execute Smart Search</span>
               <ArrowRight className="w-4 h-4" />

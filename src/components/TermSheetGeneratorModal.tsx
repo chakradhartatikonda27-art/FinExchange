@@ -49,20 +49,20 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-blue-950/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-slate-900 text-white p-6 flex justify-between items-start">
+        <div className="bg-blue-900 text-white p-6 flex justify-between items-start">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold">
-              <FileText className="w-5 h-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-2xl bg-blue-600/20 text-sky-300 border border-blue-500/30 flex items-center justify-center font-bold">
+              <FileText className="w-5 h-5 text-sky-300" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider">
                   M&A Non-Binding Term Sheet
                 </span>
                 <span className="text-xs text-slate-300 font-semibold">Standard LOI Builder</span>
@@ -75,7 +75,7 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-blue-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,11 +85,11 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
         <form onSubmit={handleSubmitLOI} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto text-xs">
 
           {isSubmitted && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 p-4 rounded-2xl flex items-center space-x-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="bg-blue-50 border border-blue-300 text-blue-900 p-4 rounded-2xl flex items-center space-x-3">
+              <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
                 <span className="font-extrabold text-sm block">Term Sheet / LOI Transmitted!</span>
-                <span className="text-xs text-emerald-700">Submitted directly to Seller Dashboard for review.</span>
+                <span className="text-xs text-blue-700">Submitted directly to Seller Dashboard for review.</span>
               </div>
             </div>
           )}
@@ -102,7 +102,7 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
             </div>
             <div className="text-right">
               <span className="text-[10px] text-slate-500 uppercase font-bold block">Target Entity</span>
-              <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
+              <span className="text-xs font-bold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-lg">
                 {company.companyType} ({company.registeredCity})
               </span>
             </div>
@@ -118,7 +118,7 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
                 type="number"
                 value={proposedValuation}
                 onChange={(e) => setProposedValuation(Number(e.target.value))}
-                className="w-full p-2.5 rounded-xl border border-slate-300 font-extrabold text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                className="w-full p-2.5 rounded-xl border border-slate-300 font-extrabold text-slate-900 focus:ring-2 focus:ring-blue-500"
                 step="50000"
               />
               <span className="text-[10px] text-slate-500 block">
@@ -194,9 +194,9 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
           </div>
 
           {/* Legal Notice */}
-          <div className="bg-slate-900 text-white p-4 rounded-2xl space-y-1">
-            <span className="font-extrabold text-emerald-400 block flex items-center space-x-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <div className="bg-blue-900 text-white p-4 rounded-2xl space-y-1">
+            <span className="font-extrabold text-sky-300 block flex items-center space-x-1.5">
+              <ShieldCheck className="w-4 h-4 text-sky-300" />
               <span>Standard Non-Binding LOI Protocol</span>
             </span>
             <p className="text-[11px] text-slate-300 leading-relaxed">
@@ -216,7 +216,7 @@ export const TermSheetGeneratorModal: React.FC<TermSheetGeneratorModalProps> = (
 
             <button
               type="submit"
-              className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center space-x-2 shadow-md shadow-emerald-600/20"
+              className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center space-x-2 shadow-md shadow-blue-600/20"
             >
               <Send className="w-4 h-4" />
               <span>Submit LOI Term Sheet to Seller</span>

@@ -79,13 +79,13 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-blue-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-slate-900 text-white p-6 flex justify-between items-start">
+        <div className="bg-blue-900 text-white p-6 flex justify-between items-start">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold">
               <Lock className="w-5 h-5" />
@@ -105,7 +105,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-blue-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -114,7 +114,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
         {/* Security Banner */}
         <div className="bg-slate-50 px-6 py-3 border-b border-slate-200 flex items-center justify-between text-xs">
           <div className="flex items-center space-x-2 text-slate-700">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-blue-600" />
             <span className="font-semibold">Watermarked & Time-Stamped Access Logging Enabled</span>
           </div>
           <span className="text-slate-400 text-[10px] font-mono">ENCRYPTED 256-BIT</span>
@@ -135,11 +135,11 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
               </p>
             </div>
           ) : (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs flex items-center space-x-3 text-emerald-900">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs flex items-center space-x-3 text-blue-900">
+              <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
                 <span className="font-extrabold block text-sm">Vault Access Authorized</span>
-                <span className="text-emerald-700">
+                <span className="text-blue-700">
                   {isSeller ? 'You are the verified owner of this listing.' : 'Seller has approved your NDA request for confidential document review.'}
                 </span>
               </div>
@@ -184,19 +184,19 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                       {!signedInfo ? (
                         <button
                           onClick={() => handleGenerateLink(doc)}
-                          className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all shadow-xs"
+                          className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs transition-all shadow-xs"
                         >
                           <KeyRound className="w-3.5 h-3.5 text-amber-400" />
                           <span>Generate 15-Min Expiring Signed Access URL</span>
                         </button>
                       ) : (
-                        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-xs">
+                        <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-xs">
                           <div className="flex items-center justify-between">
-                            <span className="font-extrabold text-emerald-900 flex items-center space-x-1">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span className="font-extrabold text-blue-900 flex items-center space-x-1">
+                              <CheckCircle2 className="w-4 h-4 text-blue-600" />
                               <span>Expiring Signed Link Active</span>
                             </span>
-                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200 px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold text-blue-800 bg-blue-200 px-2 py-0.5 rounded-full">
                               Expires in 15 Min
                             </span>
                           </div>
@@ -204,7 +204,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                             href={signedInfo.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-1.5 font-bold text-emerald-700 underline text-xs mt-1 hover:text-emerald-900"
+                            className="inline-flex items-center space-x-1.5 font-bold text-blue-700 underline text-xs mt-1 hover:text-blue-900"
                           >
                             <span>Open Watermarked Document Preview</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
 
           {/* NDA Agreement Submission Form (if not approved) */}
           {!canAccessVaultDirectly && (
-            <div className="bg-slate-900 text-white rounded-2xl p-5 space-y-4 shadow-lg border border-slate-800">
+            <div className="bg-blue-900 text-white rounded-2xl p-5 space-y-4 shadow-lg border border-blue-800">
               <div>
                 <h4 className="text-xs font-extrabold text-white flex items-center space-x-2">
                   <ShieldCheck className="w-4 h-4 text-amber-400" />
@@ -242,7 +242,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                   type="checkbox"
                   checked={agreedToNda}
                   onChange={(e) => setAgreedToNda(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-700 text-emerald-500 focus:ring-emerald-500 bg-slate-800"
+                  className="mt-0.5 rounded border-blue-700 text-blue-600 focus:ring-blue-500 bg-blue-800"
                 />
                 <span className="text-xs text-slate-200">
                   I agree to maintain strict confidentiality of all financial, ROC, and GST disclosures associated with <strong className="text-white">{company.listingTitle}</strong> and will not distribute materials outside Tax Destinations.
@@ -255,7 +255,7 @@ export const SecureDocumentRoomModal: React.FC<SecureDocumentRoomModalProps> = (
                 className={`w-full py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center space-x-2 ${
                   agreedToNda
                     ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md'
-                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    : 'bg-blue-800 text-slate-500 cursor-not-allowed'
                 }`}
               >
                 <Lock className="w-4 h-4" />

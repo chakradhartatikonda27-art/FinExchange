@@ -10,9 +10,9 @@ export const RecruiterAtsBoard: React.FC = () => {
 
   const stages: { stage: ApplicationStage; title: string; color: string }[] = [
     { stage: 'APPLIED', title: 'Applied', color: 'border-slate-200 bg-slate-50/50' },
-    { stage: 'SHORTLISTED', title: 'Shortlisted', color: 'border-emerald-200 bg-emerald-50/30' },
+    { stage: 'SHORTLISTED', title: 'Shortlisted', color: 'border-blue-200 bg-blue-50/30' },
     { stage: 'INTERVIEW', title: 'Interview', color: 'border-blue-200 bg-blue-50/30' },
-    { stage: 'SELECTED', title: 'Selected / Hired', color: 'border-emerald-300 bg-emerald-50/60' },
+    { stage: 'SELECTED', title: 'Selected / Hired', color: 'border-blue-300 bg-blue-50/60' },
     { stage: 'REJECTED', title: 'Rejected', color: 'border-red-200 bg-red-50/20' }
   ];
 
@@ -23,7 +23,7 @@ export const RecruiterAtsBoard: React.FC = () => {
           <h3 className="text-sm font-bold text-slate-900">Recruiter ATS Candidate Pipeline</h3>
           <p className="text-xs text-slate-500">Manage candidate hiring workflow stages</p>
         </div>
-        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+        <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
           {applications.length} Total Applicants
         </span>
       </div>
@@ -40,7 +40,7 @@ export const RecruiterAtsBoard: React.FC = () => {
                 <div className="flex items-center justify-between border-b border-slate-200/80 pb-2 mb-2">
                   <span className="text-xs font-extrabold text-slate-900">{title}</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    stageApps.length > 0 ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-200 text-slate-600 border-slate-300'
+                    stageApps.length > 0 ? 'bg-blue-900 text-white border-slate-900' : 'bg-slate-200 text-slate-600 border-slate-300'
                   }`}>
                     {stageApps.length}
                   </span>
@@ -53,9 +53,9 @@ export const RecruiterAtsBoard: React.FC = () => {
                       <div>
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-900 line-clamp-1">{app.applicantName}</span>
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded inline-block mt-1">
+                        <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded inline-block mt-1">
                           {app.qualification}
                         </span>
                       </div>
@@ -71,7 +71,7 @@ export const RecruiterAtsBoard: React.FC = () => {
                         {stage === 'APPLIED' && (
                           <button
                             onClick={() => updateApplicationStage(app.id, 'SHORTLISTED')}
-                            className="w-full py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition-colors"
+                            className="w-full py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] transition-colors"
                           >
                             Shortlist Candidate
                           </button>
@@ -87,7 +87,7 @@ export const RecruiterAtsBoard: React.FC = () => {
                         {stage === 'INTERVIEW' && (
                           <button
                             onClick={() => updateApplicationStage(app.id, 'SELECTED')}
-                            className="w-full py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] transition-colors"
+                            className="w-full py-1 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-[10px] transition-colors"
                           >
                             Mark Selected
                           </button>

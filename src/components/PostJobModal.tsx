@@ -68,11 +68,11 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({ isOpen, onClose }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-xl border border-slate-200 overflow-hidden my-6">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Briefcase className="w-5 h-5 text-emerald-400" />
+            <Briefcase className="w-5 h-5 text-sky-300" />
             <h3 className="text-sm font-bold text-white">Post New Job / Articleship</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white">
@@ -82,8 +82,8 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({ isOpen, onClose }) =
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {isSuccess && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="bg-blue-50 border border-blue-300 text-blue-800 p-3 rounded-xl flex items-center space-x-2 font-bold">
+              <CheckCircle2 className="w-4 h-4 text-blue-600" />
               <span>Job Published Live to Marketplace &amp; Candidate Feeds!</span>
             </div>
           )}
@@ -221,7 +221,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({ isOpen, onClose }) =
                     onClick={() => toggleQual(q)}
                     className={`px-3 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                       selected
-                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        ? 'bg-blue-600 text-white border-blue-600'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -263,7 +263,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({ isOpen, onClose }) =
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center space-x-1.5 shadow-sm"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center space-x-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Publish Job</span>

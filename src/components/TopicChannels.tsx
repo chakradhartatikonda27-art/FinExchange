@@ -9,17 +9,17 @@ export const TopicChannels: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-900 to-indigo-950 p-4 rounded-xl text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-blue-900 to-blue-950 p-4 rounded-xl text-white">
         <div>
           <div className="flex items-center gap-2">
-            <Hash className="w-5 h-5 text-indigo-400" />
+            <Hash className="w-5 h-5 text-sky-300" />
             <h2 className="text-lg font-bold">Professional Topic Channels</h2>
           </div>
           <p className="text-xs text-slate-300 mt-1">
             Follow specialized channels to personalize your opportunity alerts and technical Q&A feeds.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 px-3 py-1.5 rounded-lg shrink-0">
+        <div className="flex items-center gap-2 text-xs bg-blue-500/20 text-blue-100 border border-blue-500/30 px-3 py-1.5 rounded-lg shrink-0">
           <Sparkles className="w-4 h-4 text-amber-400" />
           <span>{topics.filter(t => t.isFollowing).length} Subscribed</span>
         </div>
@@ -31,7 +31,7 @@ export const TopicChannels: React.FC = () => {
             key={topic.id}
             className={`p-4 rounded-xl border transition-all ${
               topic.isFollowing
-                ? 'bg-indigo-50/60 border-indigo-200 shadow-sm'
+                ? 'bg-blue-50/60 border-blue-200 shadow-sm'
                 : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
             }`}
           >
@@ -48,7 +48,7 @@ export const TopicChannels: React.FC = () => {
                 onClick={() => toggleFollowTopic(topic.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 ${
                   topic.isFollowing
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
+                    ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                 }`}
               >
@@ -72,7 +72,7 @@ export const TopicChannels: React.FC = () => {
                 <span>{topic.followersCount.toLocaleString('en-IN')} professionals following</span>
               </div>
               {topic.isFollowing && (
-                <span className="text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
                   Alerts active
                 </span>
               )}

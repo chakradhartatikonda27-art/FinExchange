@@ -60,7 +60,7 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
       <div className="w-full md:w-80 border-r border-slate-200 bg-slate-50 p-4 space-y-4">
         
         <div className="flex items-center space-x-2">
-          <MessageSquare className="w-5 h-5 text-emerald-600" />
+          <MessageSquare className="w-5 h-5 text-blue-600" />
           <h3 className="font-bold text-slate-900 text-sm">
             {scope === 'JOBS' ? 'Career & Hiring Messages' : scope === 'COMPANIES' ? 'Deal & NDA Messages' : 'Communication Inbox'}
           </h3>
@@ -71,13 +71,13 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
           <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 text-xs">
             <button
               onClick={() => setActiveTab('ENQUIRIES')}
-              className={`flex-1 py-1.5 rounded-lg font-bold transition-colors ${activeTab === 'ENQUIRIES' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+              className={`flex-1 py-1.5 rounded-lg font-bold transition-colors ${activeTab === 'ENQUIRIES' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
             >
               Company Bids ({visibleEnquiries.length})
             </button>
             <button
               onClick={() => setActiveTab('APPLICATIONS')}
-              className={`flex-1 py-1.5 rounded-lg font-bold transition-colors ${activeTab === 'APPLICATIONS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+              className={`flex-1 py-1.5 rounded-lg font-bold transition-colors ${activeTab === 'APPLICATIONS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
             >
               Applications ({visibleApplications.length})
             </button>
@@ -93,11 +93,11 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                   key={enq.id}
                   onClick={() => setSelectedEnquiryId(enq.id)}
                   className={`p-3 rounded-2xl border cursor-pointer transition-all text-xs ${
-                    (selectedEnquiry?.id === enq.id) ? 'bg-emerald-50 border-emerald-300 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-100'
+                    (selectedEnquiry?.id === enq.id) ? 'bg-blue-50 border-blue-300 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   <div className="flex items-center space-x-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    <Building2 className="w-3 h-3 text-emerald-600" />
+                    <Building2 className="w-3 h-3 text-blue-600" />
                     <span className="truncate">Regarding: {enq.companyTitle}</span>
                   </div>
                   <p className="font-bold text-slate-900 line-clamp-1">{enq.buyerName}</p>
@@ -115,11 +115,11 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                   key={app.id}
                   onClick={() => setSelectedAppId(app.id)}
                   className={`p-3 rounded-2xl border cursor-pointer transition-all text-xs space-y-1 ${
-                    (selectedApp?.id === app.id) ? 'bg-emerald-50 border-emerald-300 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-100'
+                    (selectedApp?.id === app.id) ? 'bg-blue-50 border-blue-300 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   <div className="flex items-center space-x-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    <Briefcase className="w-3 h-3 text-emerald-600" />
+                    <Briefcase className="w-3 h-3 text-blue-600" />
                     <span className="truncate">{app.jobTitle}</span>
                   </div>
                   <p className="font-bold text-slate-900">{app.applicantName}</p>
@@ -142,7 +142,7 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
             <div className="space-y-4">
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex justify-between items-start text-xs">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
                     Acquisition Enquiry Thread
                   </span>
                   <h4 className="text-sm font-bold text-slate-900 mt-1">{selectedEnquiry.companyTitle}</h4>
@@ -150,16 +150,16 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-extrabold text-emerald-700 block">{selectedEnquiry.proposedPrice}</span>
+                  <span className="text-xs font-extrabold text-blue-700 block">{selectedEnquiry.proposedPrice}</span>
                   {activeWorkspace === 'COMPANY_SELLER' && (
                     unlockedNdaIds.includes(selectedEnquiry.companyId) || selectedEnquiry.status === 'DOCUMENT_ACCESS_GRANTED' ? (
-                      <span className="mt-1 inline-block px-3 py-1 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">
+                      <span className="mt-1 inline-block px-3 py-1 rounded bg-blue-100 text-blue-800 font-extrabold text-[10px]">
                         ✓ NDA Vault Unlocked
                       </span>
                     ) : (
                       <button
                         onClick={() => handleUnlockNda(selectedEnquiry.companyId)}
-                        className="mt-1 px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px]"
+                        className="mt-1 px-3 py-1 rounded bg-blue-900 hover:bg-blue-800 text-white font-bold text-[10px]"
                       >
                         Unlock NDA Vault
                       </button>
@@ -169,15 +169,15 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
               </div>
 
               <div className="space-y-3 max-h-[240px] overflow-y-auto">
-                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl max-w-xl text-xs space-y-1">
+                <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl max-w-xl text-xs space-y-1">
                   <p className="font-bold text-slate-900">{selectedEnquiry.buyerName}</p>
                   <p className="text-slate-800 leading-relaxed">{selectedEnquiry.message}</p>
                   <span className="text-[10px] text-slate-400 block pt-1">{selectedEnquiry.submittedAt}</span>
                 </div>
 
                 {(threadMessages[selectedEnquiry.id] || []).map((msg, idx) => (
-                  <div key={idx} className="bg-slate-900 text-white p-4 rounded-2xl max-w-xl text-xs space-y-1 ml-auto">
-                    <p className="font-bold text-emerald-400">{msg.sender}</p>
+                  <div key={idx} className="bg-blue-900 text-white p-4 rounded-2xl max-w-xl text-xs space-y-1 ml-auto">
+                    <p className="font-bold text-sky-300">{msg.sender}</p>
                     <p className="text-slate-200 leading-relaxed">{msg.text}</p>
                     <span className="text-[10px] text-slate-400 block pt-1">{msg.time}</span>
                   </div>
@@ -191,11 +191,11 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                 value={replyMessage}
                 onChange={(e) => setReplyMessage(e.target.value)}
                 placeholder="Type platform message reply..."
-                className="flex-1 p-3 rounded-xl border border-slate-300 text-base sm:text-xs font-medium focus:ring-2 focus:ring-emerald-500"
+                className="flex-1 p-3 rounded-xl border border-slate-300 text-base sm:text-xs font-medium focus:ring-2 focus:ring-blue-500"
               />
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1 shadow-sm"
+                className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 shadow-sm"
               >
                 <span>Send</span>
                 <Send className="w-4 h-4" />
@@ -215,7 +215,7 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                     {selectedApp.companyName} • Applicant: {selectedApp.applicantName}
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-slate-900 text-white font-bold text-[10px]">
+                <span className="px-2.5 py-1 rounded-full bg-blue-900 text-white font-bold text-[10px]">
                   Stage: {selectedApp.stage}
                 </span>
               </div>
@@ -230,8 +230,8 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                 </div>
 
                 {(threadMessages[selectedApp.id] || []).map((msg, idx) => (
-                  <div key={idx} className="bg-slate-900 text-white p-4 rounded-2xl max-w-xl text-xs space-y-1 ml-auto">
-                    <p className="font-bold text-emerald-400">{msg.sender}</p>
+                  <div key={idx} className="bg-blue-900 text-white p-4 rounded-2xl max-w-xl text-xs space-y-1 ml-auto">
+                    <p className="font-bold text-sky-300">{msg.sender}</p>
                     <p className="text-slate-200 leading-relaxed">{msg.text}</p>
                     <span className="text-[10px] text-slate-400 block pt-1">{msg.time}</span>
                   </div>
@@ -245,11 +245,11 @@ export const CentralInbox: React.FC<CentralInboxProps> = ({ scope = 'ALL' }) => 
                 value={replyMessage}
                 onChange={(e) => setReplyMessage(e.target.value)}
                 placeholder="Send a message..."
-                className="flex-1 p-3 rounded-xl border border-slate-300 text-base sm:text-xs font-medium focus:ring-2 focus:ring-emerald-500"
+                className="flex-1 p-3 rounded-xl border border-slate-300 text-base sm:text-xs font-medium focus:ring-2 focus:ring-blue-500"
               />
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1 shadow-sm"
+                className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 shadow-sm"
               >
                 <span>Send</span>
                 <Send className="w-4 h-4" />

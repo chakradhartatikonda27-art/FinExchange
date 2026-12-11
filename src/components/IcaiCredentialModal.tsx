@@ -25,19 +25,19 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-blue-950/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="bg-slate-900 text-white p-5 flex justify-between items-center border-b border-slate-800">
+        <div className="bg-blue-900 text-white p-5 flex justify-between items-center border-b border-blue-800">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-black">
-              <Award className="w-5 h-5 text-emerald-400" />
+            <div className="w-9 h-9 rounded-xl bg-blue-600/20 text-sky-300 border border-blue-500/30 flex items-center justify-center font-black">
+              <Award className="w-5 h-5 text-sky-300" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 block">
                 Official Credential Verification
               </span>
               <h3 className="text-sm font-extrabold text-white">ICAI / ICSI Membership Card</h3>
@@ -46,7 +46,7 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-blue-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -55,7 +55,7 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
         {/* Digital Membership Card Design */}
         <div className="p-6 space-y-6">
           
-          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white rounded-2xl p-6 shadow-xl border border-slate-700/80 space-y-5 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-blue-900 via-blue-800 to-slate-950 text-white rounded-2xl p-6 shadow-xl border border-blue-700/80 space-y-5 relative overflow-hidden">
             {/* Background Watermark Crest */}
             <div className="absolute -right-6 -bottom-6 opacity-10 text-white pointer-events-none">
               <ShieldCheck className="w-48 h-48" />
@@ -64,12 +64,12 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
             {/* Card Header */}
             <div className="flex justify-between items-start">
               <div>
-                <span className="text-[9px] font-extrabold text-emerald-400 uppercase tracking-widest block">
+                <span className="text-[9px] font-extrabold text-sky-300 uppercase tracking-widest block">
                   The Institute of Chartered Accountants of India
                 </span>
                 <span className="text-xs text-slate-300 font-semibold">Peer Reviewed Professional Practicing Member</span>
               </div>
-              <span className="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold text-[10px]">
+              <span className="px-2.5 py-1 rounded bg-blue-600/20 border border-blue-500/40 text-sky-200 font-extrabold text-[10px]">
                 {icaiDetails.membershipType} MEMBER
               </span>
             </div>
@@ -77,7 +77,7 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
             {/* Member Profile Details */}
             <div className="pt-2">
               <h4 className="text-xl font-black text-white tracking-tight">{user.fullName}</h4>
-              <p className="text-xs text-emerald-400 font-bold mt-0.5">Membership No: {icaiDetails.membershipNumber}</p>
+              <p className="text-xs text-sky-300 font-bold mt-0.5">Membership No: {icaiDetails.membershipNumber}</p>
               {icaiDetails.firmName && (
                 <p className="text-xs text-slate-300 mt-1 flex items-center space-x-1">
                   <Building className="w-3.5 h-3.5 text-slate-400" />
@@ -87,16 +87,16 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
             </div>
 
             {/* Verification Status Badges */}
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/60 text-[11px]">
-              <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/80 flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-blue-700/60 text-[11px]">
+              <div className="bg-blue-800/80 p-2.5 rounded-xl border border-blue-700/80 flex items-center space-x-2">
+                <CheckCircle2 className="w-4 h-4 text-sky-300 shrink-0" />
                 <div>
                   <span className="text-slate-400 text-[9px] block">Certificate of Practice</span>
-                  <span className="font-bold text-emerald-300">Active Practicing</span>
+                  <span className="font-bold text-sky-200">Active Practicing</span>
                 </div>
               </div>
 
-              <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/80 flex items-center space-x-2">
+              <div className="bg-blue-800/80 p-2.5 rounded-xl border border-blue-700/80 flex items-center space-x-2">
                 <FileCheck className="w-4 h-4 text-purple-400 shrink-0" />
                 <div>
                   <span className="text-slate-400 text-[9px] block">Peer Review Board</span>
@@ -120,7 +120,7 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
           {/* Institutional Trust Note */}
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-1">
             <div className="flex items-center space-x-1.5 font-extrabold text-slate-900">
-              <Globe className="w-4 h-4 text-emerald-600" />
+              <Globe className="w-4 h-4 text-blue-600" />
               <span>Verified Institutional Governance</span>
             </div>
             <p className="text-slate-600 text-[11px]">
@@ -130,7 +130,7 @@ export const IcaiCredentialModal: React.FC<IcaiCredentialModalProps> = ({ user, 
 
           <button
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+            className="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs transition-colors"
           >
             Close Credential Modal
           </button>
