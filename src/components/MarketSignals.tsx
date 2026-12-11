@@ -35,18 +35,18 @@ export const MarketSignals: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-blue-900 via-blue-800 to-blue-950 p-4 rounded-xl text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-blue-50 border border-blue-200 p-4 rounded-xl text-slate-900">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-sky-300" />
-            <h2 className="text-lg font-bold">Privacy-Safe Market Signals & Trends</h2>
+            <TrendingUp className="w-5 h-5 text-blue-600" />
+            <h2 className="text-lg font-bold text-slate-900">Privacy-Safe Market Signals &amp; Trends</h2>
           </div>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Aggregated intelligence on hiring velocity, company deal demand, and professional service retainers.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-xs bg-blue-600/20 text-blue-100 border border-blue-500/30 px-3 py-1.5 rounded-lg shrink-0">
-          <ShieldCheck className="w-4 h-4 text-sky-300" />
+        <div className="flex items-center gap-1.5 text-xs bg-white text-blue-700 font-bold border border-blue-200 px-3 py-1.5 rounded-lg shrink-0">
+          <ShieldCheck className="w-4 h-4 text-blue-600" />
           <span>100% Anonymized Intelligence</span>
         </div>
       </div>

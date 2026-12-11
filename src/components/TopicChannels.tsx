@@ -9,18 +9,18 @@ export const TopicChannels: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-blue-900 to-blue-950 p-4 rounded-xl text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-blue-50 border border-blue-200 p-4 rounded-xl text-slate-900">
         <div>
           <div className="flex items-center gap-2">
-            <Hash className="w-5 h-5 text-sky-300" />
-            <h2 className="text-lg font-bold">Professional Topic Channels</h2>
+            <Hash className="w-5 h-5 text-blue-600" />
+            <h2 className="text-lg font-bold text-slate-900">Professional Topic Channels</h2>
           </div>
-          <p className="text-xs text-slate-300 mt-1">
-            Follow specialized channels to personalize your opportunity alerts and technical Q&A feeds.
+          <p className="text-xs text-slate-600 mt-1">
+            Follow specialized channels to personalize your opportunity alerts and technical Q&amp;A feeds.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs bg-blue-500/20 text-blue-100 border border-blue-500/30 px-3 py-1.5 rounded-lg shrink-0">
-          <Sparkles className="w-4 h-4 text-amber-400" />
+        <div className="flex items-center gap-2 text-xs bg-white text-blue-700 font-bold border border-blue-200 px-3 py-1.5 rounded-lg shrink-0">
+          <Sparkles className="w-4 h-4 text-blue-600" />
           <span>{topics.filter(t => t.isFollowing).length} Subscribed</span>
         </div>
       </div>

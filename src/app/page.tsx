@@ -180,17 +180,17 @@ export default function HomePage() {
       {/* ==========================================
           2. WHAT IS THIS PLATFORM?
          ========================================== */}
-      <section className="bg-blue-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4 border border-blue-800">
+      <section className="bg-gradient-to-br from-blue-50 via-white to-blue-50/60 text-slate-900 rounded-3xl p-8 sm:p-12 shadow-sm space-y-4 border-2 border-blue-200">
         <div className="max-w-3xl space-y-3">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-sky-300 bg-blue-800 px-3 py-1 rounded-full border border-blue-700">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 bg-white px-3 py-1 rounded-full border border-blue-200 shadow-2xs inline-block">
             Ecosystem Overview
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold">One Platform for Jobs, Talent & Business Opportunities</h2>
-          <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
-            This platform brings together the <strong className="text-white font-bold">finance, accounting, audit, taxation and corporate ecosystem</strong> in one searchable and organized marketplace.
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">One Platform for Jobs, Talent &amp; Business Opportunities</h2>
+          <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+            This platform brings together the <strong className="text-blue-900 font-bold">finance, accounting, audit, taxation and corporate ecosystem</strong> in one searchable and organized marketplace.
           </p>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Whether you are looking for a job, hiring a professional, buying or selling a company, or sharing a business opportunity, you can <strong className="text-sky-300 font-bold">discover, connect and manage everything from one place.</strong>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Whether you are looking for a job, hiring a professional, buying or selling a company, or sharing a business opportunity, you can <strong className="text-blue-700 font-bold">discover, connect and manage everything from one place.</strong>
           </p>
         </div>
       </section>
@@ -474,18 +474,18 @@ export default function HomePage() {
       {/* ==========================================
           6. BUYERS LOOKING FOR COMPANIES
          ========================================== */}
-      <section className="bg-blue-900 text-white rounded-3xl p-6 sm:p-8 space-y-4 border border-blue-800">
-        <div className="flex justify-between items-center border-b border-blue-800 pb-3">
+      <section className="bg-blue-50/90 text-slate-900 rounded-3xl p-6 sm:p-8 space-y-5 border border-blue-200 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-200/80 pb-4">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-300 bg-blue-800 px-2.5 py-0.5 rounded border border-blue-700">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 bg-white px-2.5 py-0.5 rounded border border-blue-200 inline-block">
               Two-Sided Acquisition Marketplace
             </span>
-            <h2 className="text-xl font-bold text-white mt-1">Buyers Looking for Companies (Company Wanted)</h2>
-            <p className="text-xs text-slate-400">Sellers can view active buyer acquisition criteria and budget demand</p>
+            <h2 className="text-xl font-extrabold text-slate-900 mt-1.5">Buyers Looking for Companies (Company Wanted)</h2>
+            <p className="text-xs text-slate-600">Sellers can view active buyer acquisition criteria and budget demand</p>
           </div>
           <button
             onClick={() => setIsBuyRequestOpen(true)}
-            className="text-xs text-sky-300 font-bold hover:underline"
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs self-start sm:self-auto transition-colors"
           >
             + Post Requirement
           </button>
@@ -493,16 +493,16 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {buyRequests.map(req => (
-            <div key={req.id} className="bg-blue-800 p-4 rounded-2xl border border-blue-700 space-y-2 text-xs">
-              <div className="flex justify-between items-start">
-                <span className="font-bold text-sky-300 text-sm">{req.preferredIndustry} Entity Wanted</span>
-                <span className="text-xs font-bold text-white bg-blue-900 px-2.5 py-1 rounded-lg border border-blue-700">
+            <div key={req.id} className="bg-white p-5 rounded-2xl border border-blue-100 shadow-xs space-y-2.5 text-xs">
+              <div className="flex justify-between items-start gap-2">
+                <span className="font-extrabold text-slate-900 text-sm">{req.preferredIndustry} Entity Wanted</span>
+                <span className="text-xs font-extrabold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">
                   Budget: {req.budgetDisplay}
                 </span>
               </div>
-              <p className="text-slate-300 font-medium">Buyer: {req.buyerName}</p>
-              <p className="text-slate-400">Target Location: {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Yrs</p>
-              <p className="text-slate-400 italic bg-blue-900/60 p-2.5 rounded-xl border border-blue-700">"{req.specificRequirements}"</p>
+              <p className="text-slate-800 font-semibold">Buyer: {req.buyerName}</p>
+              <p className="text-slate-600">Target Location: <strong className="text-slate-800">{req.preferredLocation}</strong> • Min Age: <strong className="text-slate-800">{req.minCompanyAgeYears} Yrs</strong></p>
+              <p className="text-slate-700 italic bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">"{req.specificRequirements}"</p>
             </div>
           ))}
         </div>
@@ -511,25 +511,25 @@ export default function HomePage() {
       {/* ==========================================
           7. PROFESSIONAL OPPORTUNITY NETWORK & DEMANDS
          ========================================== */}
-      <section className="bg-gradient-to-br from-blue-950 via-blue-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 space-y-6 border border-blue-800/60 shadow-xl">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-blue-800/60 pb-4">
+      <section className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 space-y-6 border border-blue-200 shadow-sm">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-blue-100 pb-4">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500 text-white px-2.5 py-0.5 rounded">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-600 text-white px-2.5 py-0.5 rounded">
                 Opportunity Network
               </span>
-              <span className="text-xs text-sky-200 font-semibold">Demands, Q&A & Market Signals</span>
+              <span className="text-xs text-blue-700 font-bold">Demands, Q&amp;A &amp; Market Signals</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white mt-1">Professional Opportunity Network</h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Structured hiring & service requirements, technical peer discussions, and privacy-safe intelligence.
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">Professional Opportunity Network</h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Structured hiring &amp; service requirements, technical peer discussions, and privacy-safe intelligence.
             </p>
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
             <Link
-              href="/dashboard#network-hub"
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
+              href="/login?role=PROFESSIONAL"
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-xs"
             >
               <span>Open Network Hub</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -540,34 +540,34 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           
           {/* Card 1: Service Requirements */}
-          <div className="bg-blue-800/80 p-5 rounded-2xl border border-blue-700/80 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
+          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-sky-200 uppercase tracking-wider bg-blue-950/80 px-2 py-0.5 rounded border border-blue-700/50">
+                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
                   Services Needed
                 </span>
-                <span className="text-xs text-slate-400 font-bold">{serviceRequirements.length} Active</span>
+                <span className="text-xs text-slate-600 font-bold">{serviceRequirements.length} Active</span>
               </div>
-              <h3 className="text-sm font-bold text-white flex items-center space-x-1.5">
-                <UserCheck className="w-4 h-4 text-sky-300 shrink-0" />
+              <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
+                <UserCheck className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Professional Demands</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {serviceRequirements.slice(0, 2).map(req => (
-                  <div key={req.id} className="p-2.5 bg-blue-900/80 rounded-xl border border-blue-700 space-y-1">
-                    <div className="flex justify-between items-center text-[11px]">
-                      <span className="font-bold text-slate-200">{req.serviceType}</span>
-                      <span className="text-sky-300 font-extrabold">{req.budgetDisplay}</span>
+                  <div key={req.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                    <div className="flex justify-between items-center text-[11px] gap-2">
+                      <span className="font-bold text-slate-900">{req.serviceType}</span>
+                      <span className="text-blue-700 font-extrabold shrink-0">{req.budgetDisplay}</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 line-clamp-1">{req.description}</p>
+                    <p className="text-[11px] text-slate-600 line-clamp-1">{req.description}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <Link
-              href="/dashboard?networkTab=REQUIREMENTS#network-hub"
-              className="text-xs font-bold text-sky-300 hover:underline flex items-center justify-between pt-2 border-t border-blue-700/60"
+              href="/login?role=PROFESSIONAL"
+              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
             >
               <span>Explore Requirements</span>
               <ArrowRight className="w-3 h-3" />
@@ -575,69 +575,69 @@ export default function HomePage() {
           </div>
 
           {/* Card 2: Ask the Network Q&A */}
-          <div className="bg-blue-800/80 p-5 rounded-2xl border border-blue-700/80 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
+          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-sky-200 uppercase tracking-wider bg-blue-950/80 px-2 py-0.5 rounded border border-blue-700/50">
+                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
                   Ask the Network
                 </span>
-                <span className="text-xs text-slate-400 font-bold">{communityQuestions.length} Threads</span>
+                <span className="text-xs text-slate-600 font-bold">{communityQuestions.length} Threads</span>
               </div>
-              <h3 className="text-sm font-bold text-white flex items-center space-x-1.5">
-                <HelpCircle className="w-4 h-4 text-sky-300 shrink-0" />
+              <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
+                <HelpCircle className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Technical Peer Discussions</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {communityQuestions.slice(0, 2).map(q => (
-                  <div key={q.id} className="p-2.5 bg-blue-900/80 rounded-xl border border-blue-700 space-y-1">
+                  <div key={q.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
                     <div className="flex justify-between items-center text-[10px]">
-                      <span className="font-extrabold text-sky-300">{q.category}</span>
-                      <span className="text-slate-400">{q.answersCount} answers</span>
+                      <span className="font-extrabold text-blue-700">{q.category}</span>
+                      <span className="text-slate-500 font-semibold">{q.answersCount} answers</span>
                     </div>
-                    <p className="text-[11px] font-semibold text-slate-200 line-clamp-1">{q.title}</p>
+                    <p className="text-[11px] font-bold text-slate-900 line-clamp-1">{q.title}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <Link
-              href="/dashboard?networkTab=COMMUNITY_QA#network-hub"
-              className="text-xs font-bold text-sky-300 hover:underline flex items-center justify-between pt-2 border-t border-blue-700/60"
+              href="/login?role=PROFESSIONAL"
+              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
             >
-              <span>View Q&A Threads</span>
+              <span>View Q&amp;A Threads</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
           {/* Card 3: Market Signals & Trends */}
-          <div className="bg-blue-800/80 p-5 rounded-2xl border border-blue-700/80 space-y-3 flex flex-col justify-between hover:border-blue-500/60 transition-all">
+          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800/50">
+                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
                   Market Signals
                 </span>
-                <span className="text-xs text-slate-400 font-bold">{marketSignals.length} Reports</span>
+                <span className="text-xs text-slate-600 font-bold">{marketSignals.length} Reports</span>
               </div>
-              <h3 className="text-sm font-bold text-white flex items-center space-x-1.5">
-                <TrendingUp className="w-4 h-4 text-amber-400 shrink-0" />
+              <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
+                <TrendingUp className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Market Intelligence</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {marketSignals.slice(0, 2).map(sig => (
-                  <div key={sig.id} className="p-2.5 bg-blue-900/80 rounded-xl border border-blue-700 space-y-1">
-                    <div className="flex justify-between items-center text-[11px]">
-                      <span className="font-bold text-slate-200">{sig.region}</span>
-                      <span className="text-amber-400 font-extrabold">{sig.metric3}</span>
+                  <div key={sig.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                    <div className="flex justify-between items-center text-[11px] gap-2">
+                      <span className="font-bold text-slate-900">{sig.region}</span>
+                      <span className="text-blue-700 font-extrabold text-right">{sig.metric3}</span>
                     </div>
-                    <p className="text-[10px] text-slate-400">{sig.title}</p>
+                    <p className="text-[11px] text-slate-600">{sig.title}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <Link
-              href="/dashboard?networkTab=SIGNALS#network-hub"
-              className="text-xs font-bold text-amber-400 hover:underline flex items-center justify-between pt-2 border-t border-blue-700/60"
+              href="/login?role=COMPANY_BUYER"
+              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
             >
               <span>Inspect Market Signals</span>
               <ArrowRight className="w-3 h-3" />
@@ -736,38 +736,38 @@ export default function HomePage() {
       </section>
 
       {/* ==========================================
-          9. FROM WHATSAPP TO STRUCTURED OPPORTUNITIES (PLACED AT LAST POSITION)
+          9. FROM WHATSAPP TO STRUCTURED OPPORTUNITIES
          ========================================== */}
-      <section className="bg-gradient-to-r from-blue-700 to-blue-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-6">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-3xl p-8 sm:p-12 shadow-lg space-y-6">
         <div className="max-w-3xl space-y-3">
-          <span className="inline-block bg-white/20 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full backdrop-blur-sm">
+          <span className="inline-block bg-white text-blue-700 text-[11px] font-extrabold uppercase px-3 py-1 rounded-full shadow-xs">
             Core Innovation
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold">Turn WhatsApp Posts Into Searchable Listings</h2>
-          <p className="text-sm text-blue-100 leading-relaxed">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Turn WhatsApp Posts Into Searchable Listings</h2>
+          <p className="text-sm text-blue-50 leading-relaxed">
             Jobs, internships, company sale opportunities and professional requirements are often shared through WhatsApp groups and channels.
           </p>
           <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-            But important information can quickly get buried among hundreds of messages. Our platform transforms these <strong className="text-white font-bold">unstructured WhatsApp posts into organized, searchable and actionable listings.</strong>
+            Instead of letting key opportunities get buried in chats, Tax Destinations transforms <strong className="text-white font-bold">unstructured WhatsApp posts into organized, searchable and actionable listings.</strong>
           </p>
         </div>
 
         {/* Workflow Diagram Banner */}
-        <div className="bg-white/10 p-4 sm:p-6 rounded-2xl border border-white/20 flex flex-col sm:flex-row items-center justify-around gap-3 text-xs font-extrabold text-white text-center">
-          <div className="px-3 py-1.5 rounded-xl bg-white/20">WhatsApp Post</div>
-          <ArrowRight className="w-4 h-4 text-sky-200 hidden sm:block" />
-          <div className="px-3 py-1.5 rounded-xl bg-white/20">AI Extraction</div>
-          <ArrowRight className="w-4 h-4 text-sky-200 hidden sm:block" />
-          <div className="px-3 py-1.5 rounded-xl bg-white/20">Review & Edit</div>
-          <ArrowRight className="w-4 h-4 text-sky-200 hidden sm:block" />
-          <div className="px-3 py-1.5 rounded-xl bg-blue-600 text-white shadow-md">Publish Searchable Listing</div>
+        <div className="bg-white/95 p-4 sm:p-5 rounded-2xl border border-blue-200 flex flex-col sm:flex-row items-center justify-around gap-3 text-xs font-extrabold text-slate-800 text-center shadow-sm">
+          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">WhatsApp Post</div>
+          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
+          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">AI Extraction</div>
+          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
+          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">Review &amp; Edit</div>
+          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
+          <div className="px-4 py-2 rounded-xl bg-blue-600 text-white shadow-sm">Publish Searchable Listing</div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
           <span className="text-sm font-extrabold text-white">Simply paste your WhatsApp post. No need to manually rewrite.</span>
           <button
             onClick={() => setIsQuickPostOpen(true)}
-            className="px-6 py-3.5 rounded-2xl bg-white text-blue-950 font-extrabold text-sm hover:bg-blue-50 transition-all shadow-lg flex items-center space-x-2 flex-shrink-0"
+            className="px-6 py-3.5 rounded-2xl bg-white text-blue-700 font-extrabold text-sm hover:bg-blue-50 transition-all shadow-md flex items-center space-x-2 flex-shrink-0"
           >
             <Sparkles className="w-4 h-4 text-blue-600 animate-pulse" />
             <span>Paste WhatsApp Post</span>
@@ -778,18 +778,18 @@ export default function HomePage() {
       {/* ==========================================
           10. FINAL CTA SECTION
          ========================================== */}
-      <section className="bg-blue-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 shadow-xl border border-blue-800">
+      <section className="bg-gradient-to-br from-blue-50 via-white to-blue-50 text-slate-900 rounded-3xl p-8 sm:p-12 text-center space-y-6 shadow-sm border-2 border-blue-200">
         <div className="max-w-2xl mx-auto space-y-3">
-          <h2 className="text-2xl sm:text-4xl font-extrabold">Your Next Opportunity Starts Here</h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
-            Whether you're looking for your next career opportunity, hiring talent, exploring a business acquisition, or listing a company for sale — everything starts here.
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900">Your Next Opportunity Starts Here</h2>
+          <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+            Whether you&apos;re looking for your next career opportunity, hiring talent, exploring a business acquisition, or listing a company for sale — everything starts here.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/jobs"
-            className="px-6 py-3.5 rounded-2xl bg-white text-slate-950 font-extrabold text-sm hover:bg-slate-100 transition-all shadow-md"
+            className="px-6 py-3.5 rounded-2xl bg-white text-blue-700 border-2 border-blue-200 font-extrabold text-sm hover:bg-blue-50 transition-all shadow-xs"
           >
             Explore Jobs
           </Link>
@@ -801,7 +801,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="pt-4 border-t border-blue-800 text-xs font-bold text-sky-300">
+        <div className="pt-4 border-t border-blue-200/80 text-xs font-bold text-blue-700">
           Find Opportunities. Hire Talent. Discover Businesses.
         </div>
       </section>

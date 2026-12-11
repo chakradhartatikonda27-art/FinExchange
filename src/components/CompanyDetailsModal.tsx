@@ -186,24 +186,24 @@ export const CompanyDetailsModal: React.FC<CompanyDetailsModalProps> = ({ compan
             </div>
 
             {/* NDA Vault Document Access */}
-            <div className="bg-blue-900 text-white p-5 rounded-2xl space-y-3">
+            <div className="bg-blue-50 text-slate-900 p-5 rounded-2xl border border-blue-200 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold flex items-center space-x-1.5 text-sky-300">
-                  <Lock className="w-4 h-4 text-sky-300" />
+                <span className="font-bold flex items-center space-x-1.5 text-blue-900">
+                  <Lock className="w-4 h-4 text-blue-600" />
                   <span>Confidential Document Vault ({company.documentsCount} Uploaded Files)</span>
                 </span>
-                <span className="text-[10px] bg-blue-800 px-2.5 py-0.5 rounded text-slate-300">NDA Protected</span>
+                <span className="text-[10px] bg-white border border-blue-200 px-2.5 py-0.5 rounded font-bold text-blue-700">NDA Protected</span>
               </div>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-slate-600">
                 Certificate of Incorporation (COI), MOA/AOA, GST Certificate, and audited balance sheets are restricted until you submit an NDA request.
               </p>
 
               <button
                 onClick={() => setIsVaultModalOpen(true)}
-                className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center space-x-2"
+                className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors flex items-center justify-center space-x-2 shadow-xs"
               >
                 <Lock className="w-4 h-4" />
-                <span>Open Secure Document Room & NDA Vault</span>
+                <span>Open Secure Document Room &amp; NDA Vault</span>
               </button>
             </div>
 

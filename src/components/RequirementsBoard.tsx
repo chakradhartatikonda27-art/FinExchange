@@ -100,29 +100,29 @@ export const RequirementsBoard: React.FC = () => {
         {/* Company Acquisition Requirements (Companies Wanted) */}
         {(filterType === 'ALL' || filterType === 'COMPANIES_WANTED') && (
           buyRequests.map(req => (
-            <div key={req.id} className="bg-blue-900 text-white p-5 rounded-2xl border border-blue-800 space-y-3 shadow-sm">
-              <div className="flex justify-between items-start">
+            <div key={req.id} className="bg-blue-50/70 text-slate-900 p-5 rounded-2xl border border-blue-200 space-y-3 shadow-2xs">
+              <div className="flex justify-between items-start gap-2">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-blue-800 px-2 py-0.5 rounded border border-blue-700">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
                     Company Acquisition Requirement
                   </span>
-                  <h3 className="font-extrabold text-white text-sm mt-1.5">{req.preferredIndustry} Company Wanted</h3>
+                  <h3 className="font-extrabold text-slate-900 text-sm mt-1.5">{req.preferredIndustry} Company Wanted</h3>
                 </div>
 
-                <span className="text-xs font-extrabold text-sky-300 bg-blue-800 px-2.5 py-1 rounded-lg border border-blue-700">
+                <span className="text-xs font-extrabold text-blue-800 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">
                   {req.budgetDisplay}
                 </span>
               </div>
 
-              <div className="text-xs text-slate-300 space-y-1">
-                <p><strong className="text-white">Buyer:</strong> {req.buyerName}</p>
-                <p><strong className="text-white">Target Location:</strong> {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Yrs</p>
-                <p className="text-slate-400 italic bg-blue-950 p-2.5 rounded-xl border border-blue-800 mt-1">"{req.specificRequirements}"</p>
+              <div className="text-xs text-slate-700 space-y-1">
+                <p><strong className="text-slate-900">Buyer:</strong> {req.buyerName}</p>
+                <p><strong className="text-slate-900">Target Location:</strong> {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Yrs</p>
+                <p className="text-slate-700 italic bg-white p-2.5 rounded-xl border border-blue-100 mt-1">"{req.specificRequirements}"</p>
               </div>
 
-              <div className="pt-1 flex items-center justify-between text-[11px] border-t border-blue-800">
-                <span className="text-slate-400">Posted {req.postedAt}</span>
-                <span className="text-sky-300 font-bold flex items-center space-x-1">
+              <div className="pt-1 flex items-center justify-between text-[11px] border-t border-blue-200">
+                <span className="text-slate-500">Posted {req.postedAt}</span>
+                <span className="text-blue-700 font-bold flex items-center space-x-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Matches Active Seller Listings</span>
                 </span>

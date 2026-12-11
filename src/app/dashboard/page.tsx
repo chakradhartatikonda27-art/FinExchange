@@ -185,22 +185,22 @@ export default function DashboardPage() {
     <div className="max-w-6xl mx-auto space-y-6 pb-20 pt-2 px-4 sm:px-6">
       
       {/* Top Banner & Dynamic Role Switcher Bar */}
-      <div className="bg-blue-900 text-white rounded-3xl p-6 sm:p-8 border border-blue-800 shadow-xl space-y-6">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
-                Active Intent: {activeWorkspace.replace('_', ' ')}
+              <span className="px-3 py-1 rounded-full bg-white text-blue-700 text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                Active Role: {activeWorkspace.replace('_', ' ')}
               </span>
               {currentUser.isIdentityVerified && (
-                <span className="flex items-center space-x-1 text-xs text-sky-300 font-semibold bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-700/50">
-                  <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
+                <span className="flex items-center space-x-1 text-xs text-white font-semibold bg-blue-800/60 px-2.5 py-0.5 rounded-full border border-blue-400/50">
+                  <ShieldCheck className="w-3.5 h-3.5 text-white" />
                   <span>{currentUser.icaiNumber ? `Verified (${currentUser.icaiNumber})` : 'Credential Verified'}</span>
                 </span>
               )}
               <Link
                 href="/login"
-                className="text-[11px] font-bold text-slate-300 hover:text-sky-300 underline underline-offset-2 ml-1"
+                className="text-[11px] font-bold text-blue-100 hover:text-white underline underline-offset-2 ml-1"
               >
                 Switch Role Login
               </Link>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
               Welcome, {currentUser.fullName}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            <p className="text-xs sm:text-sm text-blue-100 mt-1">
               {currentUser.companyName ? `${currentUser.companyName} • ` : ''}
               Showing tools, pipelines, and listings adapted for your signed-in role.
             </p>
@@ -216,15 +216,15 @@ export default function DashboardPage() {
 
           {/* Quick Role / Workspace Tabs inside Banner (only enabled workspaces for this account) */}
           {currentUser.availableWorkspaces.length > 1 ? (
-            <div className="w-full md:w-auto bg-blue-800/80 p-1.5 rounded-2xl border border-blue-700/80 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
+            <div className="w-full md:w-auto bg-blue-800/60 p-1.5 rounded-2xl border border-blue-500/50 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
               {currentUser.availableWorkspaces.map(ws => (
                 <button
                   key={ws}
                   onClick={() => switchWorkspace(ws)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     activeWorkspace === ws
-                      ? 'bg-white text-blue-900 shadow-md scale-105'
-                      : 'text-slate-300 hover:text-white hover:bg-blue-700/60'
+                      ? 'bg-white text-blue-800 shadow-md scale-105'
+                      : 'text-blue-100 hover:text-white hover:bg-blue-700/60'
                   }`}
                 >
                   {ws === 'CANDIDATE' && 'Job Seeker'}
@@ -239,14 +239,14 @@ export default function DashboardPage() {
             <div className="flex items-center space-x-2 shrink-0">
               <Link
                 href="/login"
-                className="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-slate-200 text-xs font-bold border border-blue-700 flex items-center space-x-1.5"
+                className="px-3.5 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-xs flex items-center space-x-1.5"
               >
-                <KeyRound className="w-3.5 h-3.5 text-sky-300" />
+                <KeyRound className="w-3.5 h-3.5 text-blue-600" />
                 <span>Switch Role</span>
               </Link>
               <button
                 onClick={logout}
-                className="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-800/70"
+                className="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold border border-blue-500/60"
               >
                 Sign Out
               </button>
@@ -255,27 +255,27 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ⚡ Role-Specific AI Smart Match Banner */}
-      <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 border border-blue-700/60 rounded-3xl p-5 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* ⚡ Role-Specific AI Smart Match Banner (Crisp White & Ice-Blue Card) */}
+      <div className="bg-white border-2 border-blue-200 rounded-3xl p-5 text-slate-900 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-start space-x-3.5">
-          <div className="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
-            <Zap className="w-5 h-5 text-sky-300 fill-sky-300" />
+          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Zap className="w-5 h-5 text-white fill-white" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-600 text-white px-2 py-0.5 rounded">
                 ⚡ Role-Matched Insights
               </span>
-              <span className="text-xs text-slate-400">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
+              <span className="text-xs text-slate-500 font-medium">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
             </div>
-            <h3 className="text-sm font-bold text-white mt-1">
-              {activeWorkspace === 'CANDIDATE' && `⚡ ${jobs.length} Open Jobs & Articleships Available to Apply`}
-              {activeWorkspace === 'RECRUITER' && `⚡ ${jobCandidateMatches[0]?.matchScore || 95}% AI Match with ${professionals.length} Verified Candidates`}
-              {activeWorkspace === 'PROFESSIONAL' && `⚡ ${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
-              {activeWorkspace === 'COMPANY_BUYER' && `⚡ ${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
-              {activeWorkspace === 'COMPANY_SELLER' && `⚡ ${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
+            <h3 className="text-sm font-extrabold text-slate-900 mt-1">
+              {activeWorkspace === 'CANDIDATE' && `${jobs.length} Open Jobs & Articleships Available to Apply`}
+              {activeWorkspace === 'RECRUITER' && `${jobCandidateMatches[0]?.matchScore || 95}% AI Match with ${professionals.length} Verified Candidates`}
+              {activeWorkspace === 'PROFESSIONAL' && `${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
+              {activeWorkspace === 'COMPANY_BUYER' && `${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
+              {activeWorkspace === 'COMPANY_SELLER' && `${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
             </h3>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {activeWorkspace === 'CANDIDATE' && 'Apply directly, track interview stages, and message recruiters.'}
               {activeWorkspace === 'RECRUITER' && 'Review candidate Mini-CVs, post new openings, and advance applicants.'}
               {activeWorkspace === 'PROFESSIONAL' && 'Respond to retainership invitations and technical peer discussions.'}
@@ -286,8 +286,8 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center space-x-2 shrink-0">
-          <span className="text-xs text-sky-300 font-extrabold bg-blue-950 px-3 py-1.5 rounded-xl border border-blue-700">
-            ⚡ Isolated Role View
+          <span className="text-xs text-blue-700 font-extrabold bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+            ✓ Isolated Role View
           </span>
         </div>
       </div>
@@ -866,13 +866,13 @@ export default function DashboardPage() {
                   <span>Submitted Non-Binding LOI Term Sheets ({myTermSheets.length})</span>
                 </h4>
                 {myTermSheets.map(loi => (
-                  <div key={loi.id} className="p-4 bg-blue-900 text-white rounded-2xl border border-blue-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                  <div key={loi.id} className="p-4 bg-blue-50/70 text-slate-900 rounded-2xl border border-blue-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
-                      <span className="font-extrabold text-sky-300 text-sm block">{loi.companyTitle}</span>
-                      <span className="text-slate-300">Valuation Offer: {loi.proposedValuationDisplay} • Due Diligence: {loi.dueDiligenceDays} Days</span>
-                      <p className="text-slate-400 mt-1">Escrow: {loi.escrowPercent}% • Earnout: {loi.earnoutStructure}</p>
+                      <span className="font-extrabold text-blue-900 text-sm block">{loi.companyTitle}</span>
+                      <span className="text-slate-700">Valuation Offer: {loi.proposedValuationDisplay} • Due Diligence: {loi.dueDiligenceDays} Days</span>
+                      <p className="text-slate-600 mt-1">Escrow: {loi.escrowPercent}% • Earnout: {loi.earnoutStructure}</p>
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-600/20 text-sky-200 border border-blue-500/40">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white">
                       {loi.status}
                     </span>
                   </div>
@@ -1051,29 +1051,29 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {buyRequests.map(req => (
-                  <div key={req.id} className="p-5 bg-blue-900 text-white rounded-2xl border border-blue-800 space-y-3 text-xs">
+                  <div key={req.id} className="p-5 bg-blue-50/70 text-slate-900 rounded-2xl border border-blue-200 space-y-3 text-xs">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-blue-800 px-2 py-0.5 rounded border border-blue-700">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
                           Company Wanted
                         </span>
-                        <h4 className="text-sm font-extrabold text-white mt-1.5">{req.preferredIndustry} Entity</h4>
+                        <h4 className="text-sm font-extrabold text-slate-900 mt-1.5">{req.preferredIndustry} Entity</h4>
                       </div>
-                      <span className="text-xs font-extrabold text-sky-300 bg-blue-800 px-2.5 py-1 rounded-lg border border-blue-700 shrink-0">
+                      <span className="text-xs font-extrabold text-blue-800 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">
                         Budget: {req.budgetDisplay}
                       </span>
                     </div>
 
-                    <div className="space-y-1 text-slate-300">
-                      <p><strong className="text-white">Buyer:</strong> {req.buyerName}</p>
-                      <p><strong className="text-white">Preferred Location:</strong> {req.preferredLocation} • Min Vintage: {req.minCompanyAgeYears} Years</p>
-                      <p className="text-slate-400 italic bg-blue-950 p-3 rounded-xl border border-blue-800 mt-1.5">
+                    <div className="space-y-1 text-slate-700">
+                      <p><strong className="text-slate-900">Buyer:</strong> {req.buyerName}</p>
+                      <p><strong className="text-slate-900">Preferred Location:</strong> {req.preferredLocation} • Min Vintage: {req.minCompanyAgeYears} Years</p>
+                      <p className="text-slate-700 italic bg-white p-3 rounded-xl border border-blue-100 mt-1.5">
                         "{req.specificRequirements}"
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-blue-800 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Posted {req.postedAt}</span>
+                    <div className="pt-2 border-t border-blue-200 flex items-center justify-between">
+                      <span className="text-[11px] text-slate-500">Posted {req.postedAt}</span>
                       <button
                         onClick={() => setSellerSubTab('INBOX')}
                         className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] flex items-center space-x-1"

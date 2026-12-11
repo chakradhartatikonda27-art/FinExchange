@@ -154,17 +154,17 @@ export default function LoginPage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-20 pt-2">
       {/* Current Session Banner */}
       {isAuthenticated && (
-        <div className="bg-blue-900 text-white rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md border border-blue-800">
+        <div className="bg-blue-50 text-slate-900 rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs border border-blue-200">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-sky-300" />
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-xs font-bold text-sky-300 uppercase tracking-wider">
+              <p className="text-xs font-extrabold text-blue-700 uppercase tracking-wider">
                 Currently Signed In ({currentUser.activeWorkspace.replace('_', ' ')})
               </p>
-              <p className="text-sm font-extrabold text-white">
-                {currentUser.fullName} <span className="text-slate-400 font-medium text-xs">({currentUser.email})</span>
+              <p className="text-sm font-extrabold text-slate-900">
+                {currentUser.fullName} <span className="text-slate-600 font-medium text-xs">({currentUser.email})</span>
               </p>
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function LoginPage() {
             </button>
             <button
               onClick={logout}
-              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-slate-200 text-xs font-bold border border-blue-700 transition-colors"
+              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-blue-200 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
