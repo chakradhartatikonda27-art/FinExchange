@@ -138,15 +138,32 @@ export default function LoginPage() {
       case 'CANDIDATE':
         return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'RECRUITER':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'PROFESSIONAL':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-violet-50 text-violet-700 border-violet-200';
       case 'COMPANY_BUYER':
         return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'COMPANY_SELLER':
         return 'bg-rose-50 text-rose-700 border-rose-200';
       default:
-        return 'bg-blue-900 text-sky-300 border-blue-800';
+        return 'bg-slate-100 text-slate-800 border-slate-200';
+    }
+  };
+
+  const getRoleTopBorder = (badge: string) => {
+    switch (badge) {
+      case 'CANDIDATE':
+        return 'border-t-4 border-t-blue-600';
+      case 'RECRUITER':
+        return 'border-t-4 border-t-emerald-500';
+      case 'PROFESSIONAL':
+        return 'border-t-4 border-t-violet-500';
+      case 'COMPANY_BUYER':
+        return 'border-t-4 border-t-amber-500';
+      case 'COMPANY_SELLER':
+        return 'border-t-4 border-t-rose-500';
+      default:
+        return 'border-t-4 border-t-blue-600';
     }
   };
 
@@ -440,7 +457,7 @@ export default function LoginPage() {
               return (
                 <div
                   key={acc.id}
-                  className={`bg-white rounded-2xl border p-5 space-y-3 transition-all flex flex-col justify-between ${
+                  className={`bg-white rounded-2xl border p-5 space-y-3 transition-all flex flex-col justify-between ${getRoleTopBorder(acc.badge)} ${
                     isCurrent || isHighlighted ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md' : 'border-slate-200 shadow-2xs hover:border-slate-300'
                   }`}
                 >
@@ -450,7 +467,7 @@ export default function LoginPage() {
                         {acc.badge}
                       </span>
                       {isCurrent && (
-                        <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                           Active Session
                         </span>
                       )}
@@ -476,7 +493,7 @@ export default function LoginPage() {
                     <ul className="space-y-1 text-[11px] text-slate-600">
                       {acc.highlights.map((item, idx) => (
                         <li key={idx} className="flex items-start space-x-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}

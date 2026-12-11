@@ -255,11 +255,11 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ⚡ Role-Specific AI Smart Match Banner (Crisp White & Ice-Blue Card) */}
-      <div className="bg-white border-2 border-blue-200 rounded-3xl p-5 text-slate-900 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* ⚡ Role-Specific AI Smart Match Banner (Crisp White Card with Amber & Emerald Accents) */}
+      <div className="bg-white border border-slate-200 border-t-4 border-t-amber-500 rounded-3xl p-5 text-slate-900 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-start space-x-3.5">
-          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Zap className="w-5 h-5 text-white fill-white" />
+          <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0 shadow-xs">
+            <Zap className="w-5 h-5 text-amber-600 fill-amber-500" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
@@ -286,7 +286,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center space-x-2 shrink-0">
-          <span className="text-xs text-blue-700 font-extrabold bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+          <span className="text-xs text-emerald-700 font-extrabold bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
             ✓ Isolated Role View
           </span>
         </div>
@@ -310,7 +310,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                 <Bookmark className="w-6 h-6" />
               </div>
               <div>
@@ -320,7 +320,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
                 <Bell className="w-6 h-6" />
               </div>
               <div>
@@ -344,7 +344,7 @@ export default function DashboardPage() {
             <button
               onClick={() => setCandidateSubTab('APPLICATIONS')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                candidateSubTab === 'APPLICATIONS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                candidateSubTab === 'APPLICATIONS' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               My Job Applications ({myApplications.length})
@@ -484,7 +484,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setRecruiterSubTab('CANDIDATE_PROFILES')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'CANDIDATE_PROFILES' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  recruiterSubTab === 'CANDIDATE_PROFILES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 Candidate Profiles ({professionals.length})
@@ -493,7 +493,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setRecruiterSubTab('ATS_BOARD')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'ATS_BOARD' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  recruiterSubTab === 'ATS_BOARD' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 Candidate ATS Pipeline
@@ -502,7 +502,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setRecruiterSubTab('POSTED_JOBS')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'POSTED_JOBS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  recruiterSubTab === 'POSTED_JOBS' ? 'bg-violet-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 Posted Jobs ({jobs.length})
@@ -520,7 +520,7 @@ export default function DashboardPage() {
 
             <button
               onClick={() => setIsPostJobOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Post New Job</span>
@@ -659,10 +659,10 @@ export default function DashboardPage() {
           </div>
 
           {professionalSubTab === 'MINI_CV' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+            <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-violet-500 p-6 space-y-6">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="px-2.5 py-1 rounded bg-blue-100 text-blue-800 text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold uppercase tracking-wider">
                     {myProfessionalProfile?.title || 'Verified Finance & Compliance Professional'}
                   </span>
                   <h2 className="text-xl font-black text-slate-900 mt-2">{currentUser.fullName}</h2>
@@ -670,7 +670,7 @@ export default function DashboardPage() {
                     {currentUser.companyName} {currentUser.icaiNumber ? `• Membership ID: ${currentUser.icaiNumber}` : ''}
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs flex items-center space-x-1">
+                <span className="px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center space-x-1">
                   <ShieldCheck className="w-4 h-4" />
                   <span>Verified Professional</span>
                 </span>
@@ -693,7 +693,7 @@ export default function DashboardPage() {
                   <p className="text-slate-600">
                     {myProfessionalProfile?.bio || 'Available for Part-Time Advisory, Secretarial Audits, & Virtual CFO Retainerships.'}
                   </p>
-                  <span className="inline-block text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-full">
+                  <span className="inline-block text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
                     ✓ Open to Platform Enquiries
                   </span>
                 </div>
@@ -709,7 +709,7 @@ export default function DashboardPage() {
                   <div key={srv.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
                     <div className="flex justify-between items-start">
                       <span className="font-extrabold text-slate-900 text-sm">{srv.serviceType}</span>
-                      <span className="font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+                      <span className="font-extrabold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg border border-violet-200">
                         {srv.budgetDisplay}
                       </span>
                     </div>
@@ -866,13 +866,13 @@ export default function DashboardPage() {
                   <span>Submitted Non-Binding LOI Term Sheets ({myTermSheets.length})</span>
                 </h4>
                 {myTermSheets.map(loi => (
-                  <div key={loi.id} className="p-4 bg-blue-50/70 text-slate-900 rounded-2xl border border-blue-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                  <div key={loi.id} className="p-4 bg-white text-slate-900 rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs shadow-2xs">
                     <div>
-                      <span className="font-extrabold text-blue-900 text-sm block">{loi.companyTitle}</span>
-                      <span className="text-slate-700">Valuation Offer: {loi.proposedValuationDisplay} • Due Diligence: {loi.dueDiligenceDays} Days</span>
+                      <span className="font-extrabold text-slate-900 text-sm block">{loi.companyTitle}</span>
+                      <span className="text-slate-700">Valuation Offer: <strong className="text-amber-700">{loi.proposedValuationDisplay}</strong> • Due Diligence: {loi.dueDiligenceDays} Days</span>
                       <p className="text-slate-600 mt-1">Escrow: {loi.escrowPercent}% • Earnout: {loi.earnoutStructure}</p>
                     </div>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
                       {loi.status}
                     </span>
                   </div>
@@ -928,7 +928,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setSellerSubTab('MY_LISTINGS')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
-                  sellerSubTab === 'MY_LISTINGS' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  sellerSubTab === 'MY_LISTINGS' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 My Entities for Sale ({mySellerCompanies.length})
@@ -937,7 +937,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setSellerSubTab('BUYER_REQUIREMENTS')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
-                  sellerSubTab === 'BUYER_REQUIREMENTS' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  sellerSubTab === 'BUYER_REQUIREMENTS' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 All Buyer Requirements ({buyRequests.length})
@@ -955,7 +955,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => setSellerSubTab('ADMIN_VERIFICATION')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
-                  sellerSubTab === 'ADMIN_VERIFICATION' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  sellerSubTab === 'ADMIN_VERIFICATION' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 ROC Verification
@@ -973,7 +973,7 @@ export default function DashboardPage() {
 
             <button
               onClick={() => setIsSellWizardOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Post My Company</span>
@@ -1051,15 +1051,15 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {buyRequests.map(req => (
-                  <div key={req.id} className="p-5 bg-blue-50/70 text-slate-900 rounded-2xl border border-blue-200 space-y-3 text-xs">
+                  <div key={req.id} className="p-5 bg-white text-slate-900 rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 space-y-3 text-xs shadow-2xs">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                           Company Wanted
                         </span>
                         <h4 className="text-sm font-extrabold text-slate-900 mt-1.5">{req.preferredIndustry} Entity</h4>
                       </div>
-                      <span className="text-xs font-extrabold text-blue-800 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">
+                      <span className="text-xs font-extrabold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
                         Budget: {req.budgetDisplay}
                       </span>
                     </div>
@@ -1067,16 +1067,16 @@ export default function DashboardPage() {
                     <div className="space-y-1 text-slate-700">
                       <p><strong className="text-slate-900">Buyer:</strong> {req.buyerName}</p>
                       <p><strong className="text-slate-900">Preferred Location:</strong> {req.preferredLocation} • Min Vintage: {req.minCompanyAgeYears} Years</p>
-                      <p className="text-slate-700 italic bg-white p-3 rounded-xl border border-blue-100 mt-1.5">
+                      <p className="text-slate-700 italic bg-amber-50/40 p-3 rounded-xl border border-amber-100 mt-1.5">
                         "{req.specificRequirements}"
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-blue-200 flex items-center justify-between">
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
                       <span className="text-[11px] text-slate-500">Posted {req.postedAt}</span>
                       <button
                         onClick={() => setSellerSubTab('INBOX')}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] flex items-center space-x-1"
+                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center space-x-1"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>Respond via Platform</span>

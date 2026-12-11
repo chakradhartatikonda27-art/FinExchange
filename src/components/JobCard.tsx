@@ -21,7 +21,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
   const quality = calculateListingQualityScore(job, 'JOB');
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 hover:border-slate-300 hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between relative group">
+    <div className={`bg-white rounded-xl border border-slate-200 border-t-4 ${job.category === 'INTERNSHIP' ? 'border-t-amber-500' : 'border-t-emerald-500'} p-5 hover:border-blue-300 hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between relative group`}>
       
       <div>
         {/* Top Badges & Save Action */}
@@ -40,8 +40,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
             </span>
 
             {topMatch && (
-              <span className="text-[10px] font-extrabold text-white bg-blue-600 px-2 py-0.5 rounded-full shadow-xs flex items-center space-x-0.5">
-                <Zap className="w-3 h-3 text-blue-100 fill-blue-100" />
+              <span className="text-[10px] font-extrabold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full shadow-2xs flex items-center space-x-0.5">
+                <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
                 <span>⚡ {topMatch.matchScore}% Match</span>
               </span>
             )}
@@ -69,7 +69,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
         <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-600 mt-1">
           <span>{job.companyName}</span>
           {job.verificationStatus === 'VERIFIED' && (
-            <ShieldCheck className="w-4 h-4 text-blue-600 flex-shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
           )}
         </div>
 
@@ -96,7 +96,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
           </div>
           <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
             <div 
-              className={`h-full rounded-full ${quality.score >= 80 ? 'bg-blue-600' : 'bg-amber-500'}`} 
+              className={`h-full rounded-full ${quality.score >= 80 ? 'bg-emerald-500' : 'bg-amber-500'}`} 
               style={{ width: `${quality.score}%` }} 
             />
           </div>
@@ -106,7 +106,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
         <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-semibold block">Salary / Stipend</span>
-            <span className="text-sm font-bold text-blue-700">{job.salaryDisplay}</span>
+            <span className="text-sm font-bold text-emerald-700">{job.salaryDisplay}</span>
           </div>
 
           <span className="text-[11px] text-slate-400 flex items-center space-x-1">

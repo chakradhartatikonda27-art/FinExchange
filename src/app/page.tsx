@@ -69,7 +69,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/jobs"
-            className="px-6 py-3.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-sm transition-all shadow-md flex items-center space-x-2"
+            className="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition-all shadow-md flex items-center space-x-2"
           >
             <Briefcase className="w-4 h-4" />
             <span>Find Jobs</span>
@@ -77,7 +77,7 @@ export default function HomePage() {
 
           <Link
             href="/companies"
-            className="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition-all shadow-md flex items-center space-x-2"
+            className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition-all shadow-md flex items-center space-x-2"
           >
             <Building2 className="w-4 h-4" />
             <span>Explore Companies</span>
@@ -85,9 +85,9 @@ export default function HomePage() {
 
           <button
             onClick={() => setIsQuickPostOpen(true)}
-            className="px-6 py-3.5 rounded-2xl bg-white hover:bg-blue-50 text-blue-800 border-2 border-blue-200 hover:border-blue-400 font-extrabold text-sm transition-all shadow-sm flex items-center space-x-2"
+            className="px-6 py-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 font-extrabold text-sm transition-all shadow-sm flex items-center space-x-2"
           >
-            <Sparkles className="w-4 h-4 text-blue-600 animate-pulse" />
+            <Sparkles className="w-4 h-4 text-amber-600 animate-pulse" />
             <span>AI WhatsApp Post</span>
           </button>
         </div>
@@ -148,23 +148,23 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {[
-                { role: 'CANDIDATE', label: 'Job Seeker', sub: 'Jobs & Apply', icon: Briefcase },
-                { role: 'RECRUITER', label: 'Recruiter', sub: 'Talent & Post Jobs', icon: PlusCircle },
-                { role: 'PROFESSIONAL', label: 'Professional', sub: 'Mini-CV & Services', icon: UserCheck },
-                { role: 'COMPANY_BUYER', label: 'Company Buyer', sub: 'Company Details', icon: Building2 },
-                { role: 'COMPANY_SELLER', label: 'Company Seller', sub: 'Sell & Buyer Needs', icon: TrendingUp },
+                { role: 'CANDIDATE', label: 'Job Seeker', sub: 'Jobs & Apply', icon: Briefcase, accent: 'border-t-blue-500', iconColor: 'text-blue-600', hoverBg: 'hover:bg-blue-50/70' },
+                { role: 'RECRUITER', label: 'Recruiter', sub: 'Talent & Post Jobs', icon: PlusCircle, accent: 'border-t-emerald-500', iconColor: 'text-emerald-600', hoverBg: 'hover:bg-emerald-50/70' },
+                { role: 'PROFESSIONAL', label: 'Professional', sub: 'Mini-CV & Services', icon: UserCheck, accent: 'border-t-violet-500', iconColor: 'text-violet-600', hoverBg: 'hover:bg-violet-50/70' },
+                { role: 'COMPANY_BUYER', label: 'Company Buyer', sub: 'Company Details', icon: Building2, accent: 'border-t-amber-500', iconColor: 'text-amber-600', hoverBg: 'hover:bg-amber-50/70' },
+                { role: 'COMPANY_SELLER', label: 'Company Seller', sub: 'Sell & Buyer Needs', icon: TrendingUp, accent: 'border-t-rose-500', iconColor: 'text-rose-600', hoverBg: 'hover:bg-rose-50/70' },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.role}
                     href={`/login?role=${item.role}`}
-                    className="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-400 transition-all text-left group"
+                    className={`p-3 rounded-2xl border border-slate-200 border-t-4 ${item.accent} bg-white ${item.hoverBg} transition-all text-left group shadow-2xs`}
                   >
-                    <div className="flex items-center space-x-1.5 text-xs font-extrabold text-slate-900 group-hover:text-blue-800">
-                      <Icon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <div className="flex items-center space-x-1.5 text-xs font-extrabold text-slate-900">
+                      <Icon className={`w-3.5 h-3.5 ${item.iconColor} shrink-0`} />
                       <span className="truncate">{item.label}</span>
                     </div>
                     <span className="block text-[10px] text-slate-500 mt-0.5 truncate">{item.sub}</span>
@@ -207,34 +207,34 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
           {/* Card 1: Job Seekers & Professionals */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 border-t-4 border-t-blue-600 shadow-sm space-y-4 flex flex-col justify-between hover:border-blue-400 transition-colors">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
                 <Briefcase className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">For Job Seekers & Professionals</h3>
+              <h3 className="text-lg font-bold text-slate-900">For Job Seekers &amp; Professionals</h3>
               <p className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 inline-block">
                 CA • CS • CMA • Accountants • Auditors • Tax Professionals • Finance Professionals
               </p>
               <ul className="text-xs text-slate-600 space-y-1.5 pt-1">
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Find jobs and internships</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Create your professional profile & Mini-CV</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Create your professional profile &amp; Mini-CV</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Showcase your skills and domain experience</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Apply & track applications directly</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Apply &amp; track applications directly</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Receive custom job alerts</span>
                 </li>
               </ul>
@@ -246,42 +246,42 @@ export default function HomePage() {
           </div>
 
           {/* Card 2: Employers & Recruiters */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 border-t-4 border-t-violet-500 shadow-sm space-y-4 flex flex-col justify-between hover:border-violet-400 transition-colors">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
                 <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">For Companies, CA Firms & Recruiters</h3>
-              <p className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 inline-block">
+              <h3 className="text-lg font-bold text-slate-900">For Companies, CA Firms &amp; Recruiters</h3>
+              <p className="text-xs font-bold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg border border-violet-200 inline-block">
                 Companies • CA Firms • Audit Firms • Accounting Firms • HR Teams • Recruiters • CEOs • CFOs
               </p>
               <ul className="text-xs text-slate-600 space-y-1.5 pt-1">
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Post jobs and articleships</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Find qualified CA, CS & CMA professionals</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Find qualified CA, CS &amp; CMA professionals</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Search verified candidate profiles</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Recruiter ATS Kanban pipeline</span>
                 </li>
               </ul>
             </div>
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900">Find the right talent faster.</span>
-              <Link href="/jobs?action=post" className="text-xs font-bold text-blue-600 hover:underline">Post a Job →</Link>
+              <Link href="/jobs?action=post" className="text-xs font-bold text-violet-700 hover:underline">Post a Job →</Link>
             </div>
           </div>
 
           {/* Card 3: Business Buyers */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm space-y-4 flex flex-col justify-between hover:border-amber-400 transition-colors">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
                 <Building2 className="w-6 h-6" />
@@ -290,23 +290,23 @@ export default function HomePage() {
               <p className="text-xs font-semibold text-slate-500">Looking to acquire an existing company?</p>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Discover companies available for acquisition</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Search by industry, location & budget</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Search by industry, location &amp; budget</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Filter by registration year & company type</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Filter by registration year &amp; company type</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Compare available companies side-by-side</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Submit acquisition requirements</span>
                 </li>
               </ul>
@@ -318,39 +318,39 @@ export default function HomePage() {
           </div>
 
           {/* Card 4: Company Owners & Sellers */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm space-y-4 flex flex-col justify-between hover:border-emerald-400 transition-colors">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
                 <TrendingUp className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">For Company Owners & Sellers</h3>
+              <h3 className="text-lg font-bold text-slate-900">For Company Owners &amp; Sellers</h3>
               <p className="text-xs font-semibold text-slate-500">Looking to sell or transfer a company?</p>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>List your registered entity</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Add business and ROC registration details</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Set your asking price</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>Upload supporting documents securely in NDA Vault</span>
                 </li>
                 <li className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>Receive buyer enquiries & bids</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Receive buyer enquiries &amp; bids</span>
                 </li>
               </ul>
             </div>
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900">Connect with potential buyers.</span>
-              <button onClick={() => setIsSellWizardOpen(true)} className="text-xs font-bold text-blue-700 hover:underline">
+              <button onClick={() => setIsSellWizardOpen(true)} className="text-xs font-bold text-emerald-700 hover:underline">
                 Sell Company →
               </button>
             </div>
@@ -493,16 +493,16 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {buyRequests.map(req => (
-            <div key={req.id} className="bg-white p-5 rounded-2xl border border-blue-100 shadow-xs space-y-2.5 text-xs">
+            <div key={req.id} className="bg-white p-5 rounded-2xl border border-amber-200 border-t-4 border-t-amber-500 shadow-xs space-y-2.5 text-xs">
               <div className="flex justify-between items-start gap-2">
                 <span className="font-extrabold text-slate-900 text-sm">{req.preferredIndustry} Entity Wanted</span>
-                <span className="text-xs font-extrabold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 shrink-0">
+                <span className="text-xs font-extrabold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-300 shrink-0">
                   Budget: {req.budgetDisplay}
                 </span>
               </div>
               <p className="text-slate-800 font-semibold">Buyer: {req.buyerName}</p>
               <p className="text-slate-600">Target Location: <strong className="text-slate-800">{req.preferredLocation}</strong> • Min Age: <strong className="text-slate-800">{req.minCompanyAgeYears} Yrs</strong></p>
-              <p className="text-slate-700 italic bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">"{req.specificRequirements}"</p>
+              <p className="text-slate-700 italic bg-amber-50/40 p-3 rounded-xl border border-amber-200/70 leading-relaxed">"{req.specificRequirements}"</p>
             </div>
           ))}
         </div>
@@ -512,13 +512,13 @@ export default function HomePage() {
           7. PROFESSIONAL OPPORTUNITY NETWORK & DEMANDS
          ========================================== */}
       <section className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 space-y-6 border border-blue-200 shadow-sm">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-blue-100 pb-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-600 text-white px-2.5 py-0.5 rounded">
                 Opportunity Network
               </span>
-              <span className="text-xs text-blue-700 font-bold">Demands, Q&amp;A &amp; Market Signals</span>
+              <span className="text-xs text-slate-600 font-bold">Demands, Q&amp;A &amp; Market Signals</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">Professional Opportunity Network</h2>
             <p className="text-xs text-slate-600 mt-0.5">
@@ -539,25 +539,25 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           
-          {/* Card 1: Service Requirements */}
-          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
+          {/* Card 1: Service Requirements (Violet Accent) */}
+          <div className="bg-violet-50/40 p-5 rounded-2xl border border-violet-200 border-t-4 border-t-violet-500 space-y-3 flex flex-col justify-between transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-[10px] font-extrabold text-violet-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-violet-200">
                   Services Needed
                 </span>
                 <span className="text-xs text-slate-600 font-bold">{serviceRequirements.length} Active</span>
               </div>
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
-                <UserCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                <UserCheck className="w-4 h-4 text-violet-600 shrink-0" />
                 <span>Professional Demands</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {serviceRequirements.slice(0, 2).map(req => (
-                  <div key={req.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                  <div key={req.id} className="p-3 bg-white rounded-xl border border-violet-100 space-y-1 shadow-2xs">
                     <div className="flex justify-between items-center text-[11px] gap-2">
                       <span className="font-bold text-slate-900">{req.serviceType}</span>
-                      <span className="text-blue-700 font-extrabold shrink-0">{req.budgetDisplay}</span>
+                      <span className="text-violet-700 font-extrabold shrink-0">{req.budgetDisplay}</span>
                     </div>
                     <p className="text-[11px] text-slate-600 line-clamp-1">{req.description}</p>
                   </div>
@@ -567,31 +567,31 @@ export default function HomePage() {
 
             <Link
               href="/login?role=PROFESSIONAL"
-              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
+              className="text-xs font-extrabold text-violet-700 hover:text-violet-900 hover:underline flex items-center justify-between pt-2 border-t border-violet-200/70"
             >
               <span>Explore Requirements</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Card 2: Ask the Network Q&A */}
-          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
+          {/* Card 2: Ask the Network Q&A (Emerald Accent) */}
+          <div className="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 space-y-3 flex flex-col justify-between transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-emerald-200">
                   Ask the Network
                 </span>
                 <span className="text-xs text-slate-600 font-bold">{communityQuestions.length} Threads</span>
               </div>
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
-                <HelpCircle className="w-4 h-4 text-blue-600 shrink-0" />
+                <HelpCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Technical Peer Discussions</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {communityQuestions.slice(0, 2).map(q => (
-                  <div key={q.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                  <div key={q.id} className="p-3 bg-white rounded-xl border border-emerald-100 space-y-1 shadow-2xs">
                     <div className="flex justify-between items-center text-[10px]">
-                      <span className="font-extrabold text-blue-700">{q.category}</span>
+                      <span className="font-extrabold text-emerald-700">{q.category}</span>
                       <span className="text-slate-500 font-semibold">{q.answersCount} answers</span>
                     </div>
                     <p className="text-[11px] font-bold text-slate-900 line-clamp-1">{q.title}</p>
@@ -602,32 +602,32 @@ export default function HomePage() {
 
             <Link
               href="/login?role=PROFESSIONAL"
-              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
+              className="text-xs font-extrabold text-emerald-700 hover:text-emerald-900 hover:underline flex items-center justify-between pt-2 border-t border-emerald-200/70"
             >
               <span>View Q&amp;A Threads</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Card 3: Market Signals & Trends */}
-          <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 space-y-3 flex flex-col justify-between hover:border-blue-300 transition-all">
+          {/* Card 3: Market Signals & Trends (Amber Accent) */}
+          <div className="bg-amber-50/40 p-5 rounded-2xl border border-amber-200 border-t-4 border-t-amber-500 space-y-3 flex flex-col justify-between transition-all">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-amber-200">
                   Market Signals
                 </span>
                 <span className="text-xs text-slate-600 font-bold">{marketSignals.length} Reports</span>
               </div>
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
-                <TrendingUp className="w-4 h-4 text-blue-600 shrink-0" />
+                <TrendingUp className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Market Intelligence</span>
               </h3>
               <div className="space-y-2 pt-1 text-xs">
                 {marketSignals.slice(0, 2).map(sig => (
-                  <div key={sig.id} className="p-3 bg-white rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                  <div key={sig.id} className="p-3 bg-white rounded-xl border border-amber-100 space-y-1 shadow-2xs">
                     <div className="flex justify-between items-center text-[11px] gap-2">
                       <span className="font-bold text-slate-900">{sig.region}</span>
-                      <span className="text-blue-700 font-extrabold text-right">{sig.metric3}</span>
+                      <span className="text-amber-700 font-extrabold text-right">{sig.metric3}</span>
                     </div>
                     <p className="text-[11px] text-slate-600">{sig.title}</p>
                   </div>
@@ -637,7 +637,7 @@ export default function HomePage() {
 
             <Link
               href="/login?role=COMPANY_BUYER"
-              className="text-xs font-extrabold text-blue-700 hover:text-blue-800 hover:underline flex items-center justify-between pt-2 border-t border-blue-200/70"
+              className="text-xs font-extrabold text-amber-800 hover:text-amber-950 hover:underline flex items-center justify-between pt-2 border-t border-amber-200/70"
             >
               <span>Inspect Market Signals</span>
               <ArrowRight className="w-3 h-3" />
@@ -754,12 +754,12 @@ export default function HomePage() {
 
         {/* Workflow Diagram Banner */}
         <div className="bg-white/95 p-4 sm:p-5 rounded-2xl border border-blue-200 flex flex-col sm:flex-row items-center justify-around gap-3 text-xs font-extrabold text-slate-800 text-center shadow-sm">
-          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">WhatsApp Post</div>
-          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
-          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">AI Extraction</div>
-          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
-          <div className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">Review &amp; Edit</div>
-          <ArrowRight className="w-4 h-4 text-blue-600 hidden sm:block" />
+          <div className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">WhatsApp Post</div>
+          <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
+          <div className="px-3.5 py-2 rounded-xl bg-violet-50 text-violet-800 border border-violet-200">AI Extraction</div>
+          <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
+          <div className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">Review &amp; Edit</div>
+          <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
           <div className="px-4 py-2 rounded-xl bg-blue-600 text-white shadow-sm">Publish Searchable Listing</div>
         </div>
 
