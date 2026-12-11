@@ -191,11 +191,16 @@ export default function LoginPage() {
         
         {/* LEFT COLUMN: Unified Sign In / Multi-Role Registration Form */}
         <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-          <div className="space-y-1">
-            <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Unified Platform Access</span>
-            </span>
+          <div className="space-y-2">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-slate-200 shrink-0">
+                <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              </div>
+              <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Unified Platform Access</span>
+              </span>
+            </div>
             <h1 className="text-2xl font-black text-slate-900 pt-1">
               {mode === 'SIGN_IN' ? 'Sign In to Tax Destinations' : 'Create Unified Account'}
             </h1>

@@ -135,8 +135,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           
           {/* Brand Logo */}
           <Link href="/" className="flex items-center space-x-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center font-black text-white text-sm shadow-xs group-hover:bg-slate-800 transition-colors">
-              TD
+            <div className="w-9 h-9 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-slate-200/80 group-hover:scale-105 transition-transform">
+              <img
+                src="/logo.jpg"
+                alt="Tax Destinations"
+                className="w-full h-full object-cover scale-105"
+              />
             </div>
             <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
               Tax Destinations
