@@ -35,6 +35,7 @@ const ROLE_OPTIONS: {
   { role: 'PROFESSIONAL', title: 'Professional', subtitle: 'CA/CS/CMA directory profile & consulting', icon: UserCheck },
   { role: 'COMPANY_BUYER', title: 'Company Buyer', subtitle: 'Discover entities, submit enquiries & LOIs', icon: Search },
   { role: 'COMPANY_SELLER', title: 'Company Seller', subtitle: 'List Pvt Ltd / LLP & manage NDA vault', icon: Building },
+  { role: 'CUSTOMER', title: 'Customer / Client', subtitle: 'Hire CA/CS/CMA professionals for services', icon: UserCheck },
 ];
 
 export default function LoginPage() {
@@ -148,6 +149,8 @@ export default function LoginPage() {
         return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'COMPANY_SELLER':
         return 'bg-rose-50 text-rose-700 border-rose-200';
+      case 'CUSTOMER':
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
       default:
         return 'bg-slate-100 text-slate-800 border-slate-200';
     }
@@ -165,6 +168,8 @@ export default function LoginPage() {
         return 'border-t-4 border-t-amber-500';
       case 'COMPANY_SELLER':
         return 'border-t-4 border-t-rose-500';
+      case 'CUSTOMER':
+        return 'border-t-4 border-t-indigo-600';
       default:
         return 'border-t-4 border-t-blue-600';
     }

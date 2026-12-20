@@ -29,7 +29,8 @@ function AppShell({
     (activeWorkspace === 'RECRUITER' ||
       activeWorkspace === 'PROFESSIONAL' ||
       activeWorkspace === 'COMPANY_BUYER' ||
-      activeWorkspace === 'COMPANY_SELLER') &&
+      activeWorkspace === 'COMPANY_SELLER' ||
+      activeWorkspace === 'CUSTOMER') &&
     pathname === '/dashboard';
 
   return (

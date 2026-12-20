@@ -3,7 +3,8 @@ export type WorkspaceRole =
   | 'RECRUITER' 
   | 'PROFESSIONAL' 
   | 'COMPANY_BUYER' 
-  | 'COMPANY_SELLER';
+  | 'COMPANY_SELLER'
+  | 'CUSTOMER';
 
 export type UserRole = 
   | 'CANDIDATE' 
@@ -11,6 +12,7 @@ export type UserRole =
   | 'EMPLOYER' 
   | 'COMPANY_SELLER' 
   | 'COMPANY_BUYER' 
+  | 'CUSTOMER'
   | 'PROFESSIONAL' 
   | 'CA' 
   | 'CS' 

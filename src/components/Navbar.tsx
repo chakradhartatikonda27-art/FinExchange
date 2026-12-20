@@ -52,6 +52,11 @@ const WORKSPACE_CONFIG: Record<WorkspaceRole, {
     label: 'Company Seller',
     badge: 'Seller',
     icon: Building,
+  },
+  CUSTOMER: {
+    label: 'Customer',
+    badge: 'Client',
+    icon: Briefcase,
   }
 };
 
@@ -157,6 +162,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/companies', label: 'Buyer Mandates', key: 'COMPANIES' },
           { href: '/dashboard', label: 'Seller Workspace', key: 'DASHBOARD' },
+        ];
+      case 'CUSTOMER':
+        return [
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/directory', label: 'Professionals', key: 'DIRECTORY' },
+          { href: '/dashboard', label: 'My Requests', key: 'DASHBOARD' },
         ];
       default:
         return [

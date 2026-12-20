@@ -9,6 +9,7 @@ import { RecruiterPortal } from '../../components/RecruiterPortal';
 import { ProfessionalPortal } from '../../components/ProfessionalPortal';
 import { BuyerPortal } from '../../components/BuyerPortal';
 import { SellerPortal } from '../../components/SellerPortal';
+import { CustomerPortal } from '../../components/CustomerPortal';
 import {
   FileText,
   LogIn,
@@ -140,6 +141,13 @@ export default function DashboardPage() {
   // -------------------------------------------------------------
   if (activeWorkspace === 'COMPANY_SELLER') {
     return <SellerPortal />;
+  }
+
+  // -------------------------------------------------------------
+  // WORKSPACE 6: CUSTOMER (CLIENT) — Dedicated Sidebar Customer Portal
+  // -------------------------------------------------------------
+  if (activeWorkspace === 'CUSTOMER') {
+    return <CustomerPortal />;
   }
 
   // -------------------------------------------------------------

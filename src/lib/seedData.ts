@@ -5,10 +5,10 @@ export const INITIAL_USER: User = {
   fullName: 'CA Rajesh Sharma',
   email: 'rajesh.sharma@ca-assoc.in',
   phone: '+91 98490 12345',
-  roles: ['CA', 'RECRUITER', 'COMPANY_SELLER', 'CANDIDATE', 'COMPANY_BUYER', 'PROFESSIONAL'],
+  roles: ['CA', 'RECRUITER', 'COMPANY_SELLER', 'CANDIDATE', 'COMPANY_BUYER', 'PROFESSIONAL', 'CUSTOMER'],
   activeRole: 'CA',
   activeWorkspace: 'CANDIDATE',
-  availableWorkspaces: ['CANDIDATE', 'RECRUITER', 'PROFESSIONAL', 'COMPANY_BUYER', 'COMPANY_SELLER'],
+  availableWorkspaces: ['CANDIDATE', 'RECRUITER', 'PROFESSIONAL', 'COMPANY_BUYER', 'COMPANY_SELLER', 'CUSTOMER'],
   subscriptionTier: 'FREE',
   entitlements: [],
   isIdentityVerified: true,
@@ -138,6 +138,30 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
       isIdentityVerified: true,
       companyName: 'MedCore Healthcare Pvt Ltd',
       createdAt: '2024-05-18'
+    }
+  },
+  {
+    id: 'demo-customer',
+    roleTitle: 'Customer / Client',
+    badge: 'CUSTOMER',
+    email: 'customer@taxdestinations.in',
+    password: 'Password@123',
+    headline: 'Meera Iyer (Solenis GSS India Pvt Ltd)',
+    highlights: ['Post GST, Audit, MIS & Virtual CFO service requests', 'Compare verified CA/CS/CMA proposals & hire fast', 'Track ongoing work & message professionals directly'],
+    user: {
+      id: 'usr-015',
+      fullName: 'Meera Iyer',
+      email: 'customer@taxdestinations.in',
+      phone: '+91 90000 00000',
+      roles: ['CUSTOMER'],
+      activeRole: 'CUSTOMER',
+      activeWorkspace: 'CUSTOMER',
+      availableWorkspaces: ['CUSTOMER'],
+      subscriptionTier: 'FREE',
+      entitlements: [],
+      isIdentityVerified: true,
+      companyName: 'Solenis GSS India Pvt Ltd',
+      createdAt: '2025-01-12'
     }
   }
 ];

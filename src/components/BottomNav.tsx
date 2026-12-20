@@ -97,6 +97,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           fourth: { href: '/login', icon: LogIn, label: 'Switch' },
           showCreate: true
         };
+      case 'CUSTOMER':
+        return {
+          second: { href: '/directory', icon: UserCheck, label: 'Experts' },
+          fourth: { href: '/login', icon: LogIn, label: 'Switch' },
+          showCreate: true
+        };
       case 'COMPANY_SELLER':
       default:
         return {
