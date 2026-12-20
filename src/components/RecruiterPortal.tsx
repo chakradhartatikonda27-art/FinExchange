@@ -19,7 +19,8 @@ import {
   X,
   FileText,
   Bookmark,
-  Check
+  Check,
+  ArrowLeft
 } from 'lucide-react';
 
 type RecruiterNavTab = 'JOBS' | 'APPLICANTS' | 'CANDIDATES' | 'COMPANY' | 'POST_JOBS';
@@ -95,6 +96,9 @@ export const RecruiterPortal: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<RecruiterNavTab>('JOBS');
   const [isQuickPostOpen, setIsQuickPostOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileApplicantDetailOpen, setMobileApplicantDetailOpen] = useState(false);
+  const [mobileCandidateDetailOpen, setMobileCandidateDetailOpen] = useState(false);
 
   // Scoped Recruiter Jobs (posted by Meera / Solenis, fallback to top 3 if custom recruiter account)
   const myJobs = jobs.filter(j => j.posterId === currentUser.id || j.companyName.toLowerCase().includes('solenis'));
@@ -487,54 +491,61 @@ export const RecruiterPortal: React.FC = () => {
       {/* ===================================================
           MOBILE TOP BAR (Responsive for Android & iOS)
          =================================================== */}
-      <div className="md:hidden bg-[#150B42] text-white px-4 py-3 space-y-3 sticky top-0 z-30">
+      <div className="md:hidden bg-[#150B42] text-white px-4 py-3 sticky top-0 z-30">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center space-x-2.5">
             <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20">
               <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-sm font-extrabold">Tax Destinations</span>
+            <span className="text-sm font-extrabold tracking-tight">Tax Destinations</span>
           </Link>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setActiveTab('POST_JOBS')}
-              className="px-3 py-1.5 rounded-lg bg-white text-[#170D45] font-extrabold text-[11px]"
-            >
-              + Post jobs
-            </button>
-            <Link href="/login" className="text-[11px] font-semibold text-[#C8C2E6]">
-              Switch
-            </Link>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="w-9 h-9 rounded-xl bg-[#EFEAFE] text-[#532BE2] font-extrabold text-xs flex items-center justify-center touch-manipulation"
+            aria-label="Open recruiter account menu"
+          >
+            {getInitials(currentUser.fullName)}
+          </button>
         </div>
 
-        <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {navItems.map(item => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap flex items-center space-x-1.5 ${
-                  isActive ? 'bg-[#2C2066] text-white' : 'text-[#C8C2E6] bg-white/5'
-                }`}
+        {mobileMenuOpen && (
+          <div className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+            <div className="min-w-0 pr-3">
+              <p className="font-bold text-white truncate">{currentUser.fullName}</p>
+              <p className="text-[11px] text-[#C8C2E6] truncate">
+                {currentUser.companyName || 'Solenis GSS India Pvt Ltd'}
+              </p>
+            </div>
+            <div className="flex items-center space-x-3 shrink-0">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-2.5 py-1.5 rounded-lg bg-white/10 text-white font-semibold"
               >
-                <span>{item.label}</span>
-                {item.badge !== undefined && (
-                  <span className="px-1.5 py-0.5 rounded bg-[#F6B519] text-[#170D45] text-[9px] font-extrabold">
-                    {item.badge}
-                  </span>
-                )}
+                Switch role
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  logout();
+                  router.push('/');
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 font-semibold"
+              >
+                Sign out
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ===================================================
           MAIN WORKSPACE CANVAS
          =================================================== */}
-      <div className="flex-1 bg-white p-5 sm:p-8 lg:p-10 overflow-x-hidden">
+      <div className="flex-1 bg-white p-4 sm:p-8 lg:p-10 pb-24 md:pb-10 overflow-x-hidden">
         <div className="max-w-[980px] mx-auto space-y-6">
           {toastMsg && (
             <div className="bg-[#150B42] text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between shadow-md">
@@ -561,7 +572,90 @@ export const RecruiterPortal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
+              {/* Mobile Cards View (< md) matching Android & iOS layout */}
+              <div className="md:hidden space-y-3.5">
+                {displayRecruiterJobs.map(job => {
+                  const isClosed = job.recruiterJobStatus === 'CLOSED';
+                  const jobApplicantCount = recruiterApplicants.filter(a => a.jobId === job.id).length;
+                  const locDisplay = job.locations ? job.locations.join(', ') : job.location;
+
+                  return (
+                    <div
+                      key={job.id}
+                      className="bg-white rounded-2xl border border-[#E7E5F2] p-4 shadow-card space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h2 className="text-sm font-extrabold text-[#170D45] leading-snug">
+                            {job.title}
+                          </h2>
+                          <p className="text-xs text-[#5D5B76] mt-1">{locDisplay}</p>
+                          <p className="text-xs text-[#5D5B76] mt-0.5">
+                            {job.jobType}, {job.salaryDisplay.replace(' – ₹', '–').replace(' / month', ' a month')}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold ${
+                            isClosed
+                              ? 'bg-[#EFEFF5] text-[#5D5B76]'
+                              : 'bg-[#D9F3E9] text-[#0E7A56]'
+                          }`}
+                        >
+                          {isClosed ? 'Closed' : 'Open'}
+                        </span>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-[#F0EEF8] flex items-center justify-between text-xs">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppRoleFilter(job.title);
+                            setAppFilterTab('ALL');
+                            setMobileApplicantDetailOpen(false);
+                            setActiveTab('APPLICANTS');
+                          }}
+                          className="font-extrabold text-[#532BE2] hover:underline min-h-[36px] flex items-center touch-manipulation"
+                        >
+                          {jobApplicantCount} {jobApplicantCount === 1 ? 'applicant' : 'applicants'}
+                        </button>
+
+                        <div className="flex items-center space-x-3 text-[#5D5B76]">
+                          <button
+                            type="button"
+                            onClick={() => toggleJobStatus(job.id)}
+                            className="text-xs font-bold text-[#532BE2] min-h-[36px] px-1 touch-manipulation"
+                          >
+                            {isClosed ? 'Reopen' : 'Close'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleEditExistingJob(job)}
+                            className="p-2 hover:text-[#170D45] touch-manipulation"
+                            title="Edit job"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              duplicateJob(job.id);
+                              showToast(`Duplicated "${job.title}"`);
+                            }}
+                            className="p-2 hover:text-[#170D45] touch-manipulation"
+                            title="Duplicate job"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table View (md+) */}
+              <div className="hidden md:block bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
@@ -766,15 +860,15 @@ export const RecruiterPortal: React.FC = () => {
                         </div>
 
                         {/* Row 1: Job role | Job type | Openings */}
-                        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_130px] gap-3 text-xs">
-                          <div>
+                        <div className="grid grid-cols-2 sm:grid-cols-[1fr_140px_130px] gap-3 text-xs">
+                          <div className="col-span-2 sm:col-span-1">
                             <label className="block text-[11px] font-bold text-[#170D45] mb-1">Job role</label>
                             <input
                               type="text"
                               value={draft.title}
                               onChange={e => updateDraftRole(draft.uid, { title: e.target.value })}
                               placeholder="e.g. Accounts executive"
-                              className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                              className="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
                             />
                           </div>
 
@@ -870,7 +964,7 @@ export const RecruiterPortal: React.FC = () => {
                         </div>
 
                         {/* Experience & Pay */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="grid grid-cols-2 gap-3 text-xs">
                           <div>
                             <label className="block text-[11px] font-bold text-[#170D45] mb-1">Experience</label>
                             <select
@@ -1042,12 +1136,28 @@ export const RecruiterPortal: React.FC = () => {
               SCREEN 4: APPLICANTS 2-PANE REVIEW INBOX
              ------------------------------------------------- */}
           {activeTab === 'APPLICANTS' && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-3">
+            <div className="space-y-4 sm:space-y-5">
+              <div className={`${mobileApplicantDetailOpen ? 'hidden lg:flex' : 'flex'} flex-col sm:flex-row sm:items-center justify-between gap-3`}>
+                <div className="space-y-3 min-w-0">
                   <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Applicants</h1>
 
-                  <div className="flex items-center space-x-5 text-xs overflow-x-auto no-scrollbar">
+                  <select
+                    value={appRoleFilter}
+                    onChange={e => {
+                      setAppRoleFilter(e.target.value);
+                      setMobileApplicantDetailOpen(false);
+                    }}
+                    className="sm:hidden w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#D9D4F0] bg-white text-sm font-semibold text-[#170D45]"
+                  >
+                    <option value="ALL">All job roles</option>
+                    {displayRecruiterJobs.map(j => (
+                      <option key={j.id} value={j.title}>
+                        {j.title}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex items-center space-x-5 text-xs overflow-x-auto no-scrollbar touch-pan-x">
                     {[
                       { id: 'ALL' as ApplicantFilterTab, label: `All ${recruiterApplicants.length}` },
                       { id: 'NEW' as ApplicantFilterTab, label: `New ${newApplicantsCount}` },
@@ -1060,8 +1170,11 @@ export const RecruiterPortal: React.FC = () => {
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => setAppFilterTab(tab.id)}
-                          className={`pb-2 font-bold whitespace-nowrap border-b-2 transition-colors ${
+                          onClick={() => {
+                            setAppFilterTab(tab.id);
+                            setMobileApplicantDetailOpen(false);
+                          }}
+                          className={`pb-2.5 font-bold whitespace-nowrap border-b-2 transition-colors touch-manipulation ${
                             active
                               ? 'border-[#532BE2] text-[#532BE2]'
                               : 'border-transparent text-[#5D5B76] hover:text-[#170D45]'
@@ -1076,8 +1189,11 @@ export const RecruiterPortal: React.FC = () => {
 
                 <select
                   value={appRoleFilter}
-                  onChange={e => setAppRoleFilter(e.target.value)}
-                  className="px-3.5 py-2 rounded-lg border border-[#D9D4F0] bg-white text-xs font-semibold text-[#170D45] self-start sm:self-center"
+                  onChange={e => {
+                    setAppRoleFilter(e.target.value);
+                    setMobileApplicantDetailOpen(false);
+                  }}
+                  className="hidden sm:block px-3.5 py-2 rounded-lg border border-[#D9D4F0] bg-white text-xs font-semibold text-[#170D45] self-start sm:self-center"
                 >
                   <option value="ALL">All job roles</option>
                   {displayRecruiterJobs.map(j => (
@@ -1090,7 +1206,7 @@ export const RecruiterPortal: React.FC = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
                 {/* Left List Pane */}
-                <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden divide-y divide-[#F0EEF8] shadow-card">
+                <div className={`${mobileApplicantDetailOpen ? 'hidden lg:block' : 'block'} bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden divide-y divide-[#F0EEF8] shadow-card`}>
                   {filteredApplicants.length === 0 ? (
                     <p className="p-6 text-xs text-[#5D5B76] text-center">No applicants in this stage.</p>
                   ) : (
@@ -1101,9 +1217,12 @@ export const RecruiterPortal: React.FC = () => {
                         <button
                           key={app.id}
                           type="button"
-                          onClick={() => setSelectedApplicantId(app.id)}
-                          className={`w-full text-left p-4 flex items-center justify-between gap-2 transition-colors ${
-                            isSelected ? 'bg-[#EFEAFE]/70' : 'hover:bg-[#FAF9FE]'
+                          onClick={() => {
+                            setSelectedApplicantId(app.id);
+                            setMobileApplicantDetailOpen(true);
+                          }}
+                          className={`w-full text-left p-4 min-h-[64px] flex items-center justify-between gap-2 transition-colors touch-manipulation ${
+                            isSelected ? 'lg:bg-[#EFEAFE]/70 bg-white hover:bg-[#FAF9FE]' : 'hover:bg-[#FAF9FE]'
                           }`}
                         >
                           <div className="flex items-center space-x-3 min-w-0">
@@ -1134,7 +1253,16 @@ export const RecruiterPortal: React.FC = () => {
 
                 {/* Right Detail Pane */}
                 {activeApplicant && (
-                  <div className="bg-white rounded-2xl border border-[#E7E5F2] p-6 space-y-5 shadow-card">
+                  <div className={`${mobileApplicantDetailOpen ? 'block' : 'hidden lg:block'} bg-white rounded-2xl border border-[#E7E5F2] p-5 sm:p-6 space-y-5 shadow-card`}>
+                    <button
+                      type="button"
+                      onClick={() => setMobileApplicantDetailOpen(false)}
+                      className="lg:hidden inline-flex items-center space-x-1.5 text-xs font-bold text-[#532BE2] hover:underline min-h-[36px] touch-manipulation"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back to list</span>
+                    </button>
+
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center space-x-3.5">
                         <div className="w-11 h-11 rounded-xl bg-[#EFEAFE] text-[#532BE2] font-extrabold text-sm flex items-center justify-center shrink-0">
@@ -1304,44 +1432,49 @@ export const RecruiterPortal: React.FC = () => {
               SCREEN 3: CANDIDATES TALENT DIRECTORY
              ------------------------------------------------- */}
           {activeTab === 'CANDIDATES' && (
-            <div className="space-y-5">
-              <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Candidates</h1>
+            <div className="space-y-4 sm:space-y-5">
+              <div className={`${mobileCandidateDetailOpen ? 'hidden lg:block' : 'block'} space-y-4`}>
+                <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Candidates</h1>
 
-              {/* Search + Qualification & City Chips */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative flex-1 min-w-[210px] max-w-xs">
-                  <Search className="w-3.5 h-3.5 text-[#7A7792] absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={candSearch}
-                    onChange={e => setCandSearch(e.target.value)}
-                    placeholder="Name or skill"
-                    className="w-full pl-8 pr-3 py-2 rounded-lg border border-[#D9D4F0] text-xs text-[#170D45] focus:border-[#532BE2] focus:outline-none"
-                  />
+                {/* Search + Qualification & City Chips */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative w-full sm:flex-1 sm:min-w-[210px] sm:max-w-xs">
+                    <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#7A7792] absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={candSearch}
+                      onChange={e => setCandSearch(e.target.value)}
+                      placeholder="Name or skill"
+                      className="w-full pl-9 sm:pl-8 pr-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg border border-[#D9D4F0] text-sm sm:text-xs text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                    />
+                  </div>
+
+                  {['CA', 'CS', 'CMA', 'Hyderabad', 'Chennai', 'Bengaluru'].map(chip => {
+                    const isActive = candFilterChip === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => {
+                          setCandFilterChip(isActive ? 'ALL' : chip);
+                          setMobileCandidateDetailOpen(false);
+                        }}
+                        className={`px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs font-bold border transition-colors touch-manipulation ${
+                          isActive
+                            ? 'bg-[#EFEAFE] border-[#532BE2] text-[#532BE2]'
+                            : 'bg-white border-[#D9D4F0] text-[#170D45] hover:bg-[#F6F4FE]'
+                        }`}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {['CA', 'CS', 'CMA', 'Hyderabad', 'Chennai', 'Bengaluru'].map(chip => {
-                  const isActive = candFilterChip === chip;
-                  return (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => setCandFilterChip(isActive ? 'ALL' : chip)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                        isActive
-                          ? 'bg-[#EFEAFE] border-[#532BE2] text-[#532BE2]'
-                          : 'bg-white border-[#D9D4F0] text-[#170D45] hover:bg-[#F6F4FE]'
-                      }`}
-                    >
-                      {chip}
-                    </button>
-                  );
-                })}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
                 {/* Left Professionals List */}
-                <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden divide-y divide-[#F0EEF8] shadow-card">
+                <div className={`${mobileCandidateDetailOpen ? 'hidden lg:block' : 'block'} bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden divide-y divide-[#F0EEF8] shadow-card`}>
                   {filteredCandidates.map(prof => {
                     const isSelected = activeCandidate?.id === prof.id;
                     const cleanName = prof.name.replace(/^(CA|CS|CMA)\s+/i, '');
@@ -1352,9 +1485,12 @@ export const RecruiterPortal: React.FC = () => {
                       <button
                         key={prof.id}
                         type="button"
-                        onClick={() => setSelectedCandidateId(prof.id)}
-                        className={`w-full text-left p-4 flex items-center space-x-3 transition-colors ${
-                          isSelected ? 'bg-[#EFEAFE]/70' : 'hover:bg-[#FAF9FE]'
+                        onClick={() => {
+                          setSelectedCandidateId(prof.id);
+                          setMobileCandidateDetailOpen(true);
+                        }}
+                        className={`w-full text-left p-4 min-h-[64px] flex items-center space-x-3 transition-colors touch-manipulation ${
+                          isSelected ? 'lg:bg-[#EFEAFE]/70 bg-white hover:bg-[#FAF9FE]' : 'hover:bg-[#FAF9FE]'
                         }`}
                       >
                         <div className="w-9 h-9 rounded-lg bg-[#EFEAFE] text-[#532BE2] font-extrabold text-xs flex items-center justify-center shrink-0">
@@ -1382,7 +1518,16 @@ export const RecruiterPortal: React.FC = () => {
 
                 {/* Right Candidate Detail Pane */}
                 {activeCandidate && (
-                  <div className="bg-white rounded-2xl border border-[#E7E5F2] p-6 space-y-5 shadow-card">
+                  <div className={`${mobileCandidateDetailOpen ? 'block' : 'hidden lg:block'} bg-white rounded-2xl border border-[#E7E5F2] p-5 sm:p-6 space-y-5 shadow-card`}>
+                    <button
+                      type="button"
+                      onClick={() => setMobileCandidateDetailOpen(false)}
+                      className="lg:hidden inline-flex items-center space-x-1.5 text-xs font-bold text-[#532BE2] hover:underline min-h-[36px] touch-manipulation"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back to list</span>
+                    </button>
+
                     <div className="flex items-center space-x-3.5">
                       <div className="w-11 h-11 rounded-xl bg-[#EFEAFE] text-[#532BE2] font-extrabold text-sm flex items-center justify-center shrink-0">
                         {getInitials(activeCandidate.name)}
@@ -1643,6 +1788,91 @@ export const RecruiterPortal: React.FC = () => {
       </div>
 
       <QuickPostModal isOpen={isQuickPostOpen} onClose={() => setIsQuickPostOpen(false)} />
+
+      {/* ===================================================
+          MOBILE STICKY BOTTOM NAVIGATION (Android & iOS)
+         =================================================== */}
+      <nav
+        aria-label="Recruiter mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#ECEAF4] shadow-2xl px-2 pt-1 pb-safe"
+      >
+        <div className="flex items-center justify-around h-14 relative">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('JOBS');
+              setMobileMenuOpen(false);
+            }}
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[58px] min-h-[48px] touch-manipulation text-[10px] ${
+              activeTab === 'JOBS' ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Briefcase className="w-5 h-5 mb-0.5" />
+            <span>Jobs</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('APPLICANTS');
+              setMobileApplicantDetailOpen(false);
+              setMobileMenuOpen(false);
+            }}
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2 min-w-[58px] min-h-[48px] touch-manipulation text-[10px] ${
+              activeTab === 'APPLICANTS' ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Users className="w-5 h-5 mb-0.5" />
+            <span>Applicants</span>
+            {newApplicantsCount > 0 && (
+              <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#F6B519]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDraftRoles(INITIAL_DRAFT_ROLES);
+              setExpandedDraftUid('draft-2');
+              setActiveTab('POST_JOBS');
+              setMobileMenuOpen(false);
+            }}
+            className="w-12 h-11 rounded-2xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform touch-manipulation"
+            aria-label="Post jobs"
+          >
+            <Plus className="w-5 h-5 stroke-[2.5]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('CANDIDATES');
+              setMobileCandidateDetailOpen(false);
+              setMobileMenuOpen(false);
+            }}
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[58px] min-h-[48px] touch-manipulation text-[10px] ${
+              activeTab === 'CANDIDATES' ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Search className="w-5 h-5 mb-0.5" />
+            <span>Candidates</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('COMPANY');
+              setMobileMenuOpen(false);
+            }}
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[58px] min-h-[48px] touch-manipulation text-[10px] ${
+              activeTab === 'COMPANY' ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Building2 className="w-5 h-5 mb-0.5" />
+            <span>Company</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 };
