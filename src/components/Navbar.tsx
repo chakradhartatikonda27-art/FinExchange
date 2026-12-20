@@ -16,7 +16,9 @@ import {
   PlusCircle,
   Shield,
   LogOut,
-  KeyRound
+  KeyRound,
+  Menu,
+  X
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -64,6 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const pathname = usePathname();
   const { currentUser, isAuthenticated, activeWorkspace, switchWorkspace, switchSubscriptionTier, logout } = useApp();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [dashboardTab, setDashboardTab] = useState<string>('APPLICATIONS');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -347,7 +350,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             ) : (
               <Link
                 href="/login"
-                className="px-2.5 py-1.5 text-[13px] font-semibold text-[#170D45] hover:text-[#532BE2] transition-colors"
+                className={`px-2.5 py-1.5 text-[13px] font-semibold text-[#170D45] hover:text-[#532BE2] transition-colors ${
+                  pathname === '/' ? 'hidden md:inline-block' : ''
+                }`}
               >
                 Sign in
               </Link>
@@ -357,16 +362,76 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
               <button
                 onClick={onOpenCreateModal}
-                className="px-3.5 py-2 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+                className="hidden md:inline-flex px-3.5 py-2 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
                 title="Create Listing or Paste WhatsApp Post with AI"
               >
                 Post a listing
               </button>
             )}
 
+            {/* Mobile Hamburger Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen((prev) => !prev)}
+              className="md:hidden w-10 h-10 -mr-1.5 rounded-xl flex items-center justify-center text-[#170D45] hover:bg-[#F6F4FE] transition-colors touch-manipulation"
+              aria-label={mobileDrawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+
           </div>
 
         </div>
+
+        {/* Mobile Slide-down Drawer */}
+        {mobileDrawerOpen && (
+          <div className="md:hidden border-t border-[#ECEAF4] py-3 space-y-1.5 bg-white">
+            {navLinks.map((link) => {
+              const isActive = checkIsActive(link);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => {
+                    if (isCandidatePortal) handleCandidateLinkClick(link.key);
+                    setMobileDrawerOpen(false);
+                  }}
+                  className={`flex items-center px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition-colors touch-manipulation ${
+                    isActive
+                      ? 'text-[#532BE2] bg-[#EFEAFE] font-bold'
+                      : 'text-[#170D45] hover:bg-[#F6F4FE]'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            <div className="pt-2 mt-2 border-t border-[#ECEAF4] flex items-center gap-2.5 px-1">
+              {!isAuthenticated && (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#DDD6FB] text-center text-sm font-bold text-[#170D45] hover:bg-[#F6F4FE] flex items-center justify-center touch-manipulation"
+                >
+                  Sign in
+                </Link>
+              )}
+              {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileDrawerOpen(false);
+                    onOpenCreateModal();
+                  }}
+                  className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white text-sm font-bold flex items-center justify-center touch-manipulation"
+                >
+                  Post a listing
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );

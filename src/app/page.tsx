@@ -230,62 +230,65 @@ export default function HomePage() {
       {/* ==========================================
           1. HERO BAND (Soft Lavender #F4F1FE)
          ========================================== */}
-      <section className="bg-[#F4F1FE] pt-10 pb-14 sm:pt-12 sm:pb-16">
-        <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-center space-y-6">
-          <div className="space-y-3.5">
+      <section className="bg-[#F4F1FE] pt-7 pb-10 sm:pt-12 sm:pb-16">
+        <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-left sm:text-center space-y-5 sm:space-y-6">
+          <div className="space-y-2.5 sm:space-y-3.5">
             <p className="text-[11px] sm:text-xs font-bold text-[#532BE2]">
               One stop Destination for Talent &amp; Corporate Acquisitions
             </p>
 
-            <h1 className="text-3xl sm:text-[44px] font-extrabold text-[#170D45] tracking-tight leading-[1.15]">
+            <h1 className="text-[28px] sm:text-[44px] font-extrabold text-[#170D45] tracking-tight leading-[1.15]">
               Jobs, Professionals &amp; Companies — <br className="hidden sm:inline" />
               All in One Place
             </h1>
 
-            <p className="text-sm sm:text-[15px] font-bold text-[#170D45] max-w-lg mx-auto leading-snug">
+            <p className="text-[13px] sm:text-[15px] font-bold text-[#170D45] max-w-lg sm:mx-auto leading-snug">
               A professional marketplace built for CA, CS, CMA, finance professionals, investors &amp; deal advisors, merchant bankers.
             </p>
 
-            <p className="text-xs text-[#5D5B76] max-w-xl mx-auto leading-relaxed">
+            <p className="hidden sm:block text-xs text-[#5D5B76] max-w-xl mx-auto leading-relaxed">
               Find relevant jobs, discover qualified professionals, explore companies available for acquisition, or turn your WhatsApp opportunities into structured listings — all from one simple platform.
             </p>
           </div>
 
-          {/* Interactive Pill Search Bar matching PDF */}
+          {/* Interactive Pill Search Bar matching PDF & Mobile App */}
           <form
             onSubmit={handleHeroSearchSubmit}
-            className="max-w-[440px] mx-auto bg-white rounded-full p-1.5 pl-4 border-[1.5px] border-[#3F318C] shadow-xs flex items-center gap-2 focus-within:ring-2 focus-within:ring-[#532BE2]/20 transition-all"
+            className="max-w-[440px] sm:mx-auto bg-white rounded-xl sm:rounded-full p-1.5 pl-3.5 sm:pl-4 border-[1.5px] border-[#3F318C] shadow-xs flex items-center gap-2 focus-within:ring-2 focus-within:ring-[#532BE2]/20 transition-all"
           >
-            <Search className="w-4 h-4 text-[#5D5B76] shrink-0" />
+            <Search className="hidden sm:block w-4 h-4 text-[#5D5B76] shrink-0" />
             <input
               type="text"
               value={heroSearchInput}
               onChange={(e) => setHeroSearchInput(e.target.value)}
               placeholder="Role, skill or city"
-              className="w-full text-xs sm:text-[13px] font-medium text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
+              className="w-full min-h-[40px] sm:min-h-0 text-base sm:text-[13px] font-medium text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
             />
             <button
               type="submit"
-              className="px-5 py-2 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shrink-0 transition-colors"
+              aria-label="Search"
+              className="w-10 h-10 sm:w-auto sm:h-auto sm:px-5 sm:py-2 rounded-lg sm:rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shrink-0 flex items-center justify-center transition-colors touch-manipulation"
             >
-              Search
+              <Search className="w-4 h-4 sm:hidden" />
+              <span className="hidden sm:inline">Search</span>
             </button>
           </form>
 
-          {/* 3 Illustrated Cards Row matching Page 1 */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 text-left">
+          {/* 3 Illustrated Cards Row (3-col on both mobile & desktop) */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-5 pt-1 sm:pt-2 text-center sm:text-left">
             <Link
               href="/jobs"
-              className="bg-white rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group"
+              className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
-              <div className="h-36 w-full overflow-hidden">
+              <div className="h-20 sm:h-36 w-full overflow-hidden">
                 <FindJobsIllustration />
               </div>
-              <div className="px-4 py-3.5">
-                <h2 className="text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
-                  Find jobs
+              <div className="px-2 py-2 sm:px-4 sm:py-3.5">
+                <h2 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
+                  <span className="sm:hidden">Jobs</span>
+                  <span className="hidden sm:inline">Find jobs</span>
                 </h2>
-                <p className="text-[11px] text-[#5D5B76] mt-0.5">
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-0.5">
                   Roles, articleships and contract work
                 </p>
               </div>
@@ -293,16 +296,17 @@ export default function HomePage() {
 
             <Link
               href="/directory"
-              className="bg-white rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group"
+              className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
-              <div className="h-36 w-full overflow-hidden">
+              <div className="h-20 sm:h-36 w-full overflow-hidden">
                 <DiscoverProfessionalsIllustration />
               </div>
-              <div className="px-4 py-3.5">
-                <h2 className="text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
-                  Discover professionals
+              <div className="px-2 py-2 sm:px-4 sm:py-3.5">
+                <h2 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
+                  <span className="sm:hidden">Professionals</span>
+                  <span className="hidden sm:inline">Discover professionals</span>
                 </h2>
-                <p className="text-[11px] text-[#5D5B76] mt-0.5">
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-0.5">
                   CA, CS, CMA and finance experts
                 </p>
               </div>
@@ -310,16 +314,17 @@ export default function HomePage() {
 
             <Link
               href="/companies"
-              className="bg-white rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group"
+              className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
-              <div className="h-36 w-full overflow-hidden">
+              <div className="h-20 sm:h-36 w-full overflow-hidden">
                 <ExploreCompaniesIllustration />
               </div>
-              <div className="px-4 py-3.5">
-                <h2 className="text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
-                  Explore companies
+              <div className="px-2 py-2 sm:px-4 sm:py-3.5">
+                <h2 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45] group-hover:text-[#532BE2] transition-colors">
+                  <span className="sm:hidden">Companies</span>
+                  <span className="hidden sm:inline">Explore companies</span>
                 </h2>
-                <p className="text-[11px] text-[#5D5B76] mt-0.5">
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-0.5">
                   Registered companies to acquire
                 </p>
               </div>
@@ -348,8 +353,8 @@ export default function HomePage() {
             Find a professional by service
           </h2>
 
-          {/* 8 Service Category Tiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* 8 Service Category Tiles (4x2 on mobile & desktop) */}
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {SERVICE_CATEGORIES.map((service) => {
               const Icon = service.icon;
               const isSelected = service.id === selectedServiceId;
@@ -358,16 +363,16 @@ export default function HomePage() {
                   key={service.id}
                   type="button"
                   onClick={() => setSelectedServiceId(service.id)}
-                  className={`bg-white rounded-xl p-3 flex items-center space-x-3 text-left transition-all ${
+                  className={`rounded-xl p-2 sm:p-3 flex flex-col sm:flex-row items-center sm:space-x-3 text-center sm:text-left transition-all touch-manipulation ${
                     isSelected
-                      ? 'border-[1.5px] border-[#532BE2] shadow-xs'
-                      : 'border border-[#E7E5F2] hover:border-[#C4B5F7]'
+                      ? 'bg-[#F6F4FE] sm:bg-white border-[1.5px] border-[#532BE2] shadow-xs'
+                      : 'bg-white border border-[#E7E5F2] hover:border-[#C4B5F7]'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-lg ${service.iconBg} ${service.iconColor} flex items-center justify-center shrink-0`}>
+                  <div className={`w-8 h-8 rounded-lg ${service.iconBg} ${service.iconColor} flex items-center justify-center shrink-0 mb-1 sm:mb-0`}>
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-bold text-[#170D45] truncate">
+                  <span className="text-[10px] sm:text-xs font-bold text-[#170D45] leading-tight line-clamp-2 sm:truncate">
                     {service.label}
                   </span>
                 </button>
@@ -422,7 +427,7 @@ export default function HomePage() {
 
                     <button
                       onClick={() => setSelectedProfile(prof)}
-                      className="self-start sm:self-center px-3.5 py-1.5 rounded-md border border-[#DCD7F3] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-[11px] transition-colors shrink-0"
+                      className="self-start sm:self-center px-3.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg sm:rounded-md border border-[#DCD7F3] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-xs sm:text-[11px] transition-colors shrink-0 touch-manipulation"
                     >
                       View profile
                     </button>
@@ -441,10 +446,11 @@ export default function HomePage() {
         <div className="max-w-[960px] mx-auto px-4 sm:px-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#170D45] tracking-tight">
-              Fresh on the marketplace
+              <span className="sm:hidden">Latest listings</span>
+              <span className="hidden sm:inline">Fresh on the marketplace</span>
             </h2>
 
-            <div className="inline-flex items-center space-x-2 self-start sm:self-auto">
+            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:space-x-2 p-1 sm:p-0 bg-[#F3F1FA] sm:bg-transparent rounded-xl sm:rounded-none w-full sm:w-auto">
               {(['JOBS', 'COMPANIES', 'PROFESSIONALS'] as const).map((tab) => {
                 const isActive = marketplaceTab === tab;
                 const label = tab === 'JOBS' ? 'Jobs' : tab === 'COMPANIES' ? 'Companies' : 'Professionals';
@@ -452,10 +458,10 @@ export default function HomePage() {
                   <button
                     key={tab}
                     onClick={() => setMarketplaceTab(tab)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    className={`px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg sm:rounded-full text-xs font-bold transition-all touch-manipulation ${
                       isActive
-                        ? 'bg-[#170D45] text-white'
-                        : 'bg-[#F3F1FA] text-[#5D5B76] hover:text-[#170D45]'
+                        ? 'bg-white sm:bg-[#170D45] text-[#170D45] sm:text-white shadow-xs sm:shadow-none'
+                        : 'text-[#5D5B76] hover:text-[#170D45] sm:bg-[#F3F1FA]'
                     }`}
                   >
                     {label}
@@ -740,6 +746,21 @@ export default function HomePage() {
               ))}
             </div>
           )}
+
+          <div className="md:hidden pt-1">
+            <Link
+              href={
+                marketplaceTab === 'JOBS'
+                  ? '/jobs'
+                  : marketplaceTab === 'COMPANIES'
+                  ? '/companies'
+                  : '/directory'
+              }
+              className="w-full py-2.5 min-h-[44px] rounded-xl border border-[#DCD7F3] bg-white text-[#170D45] font-bold text-xs flex items-center justify-center hover:bg-[#F6F4FE] transition-colors touch-manipulation"
+            >
+              See all
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -965,38 +986,41 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-3">
-              <div className="h-36 rounded-xl overflow-hidden">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-6">
+            <div className="space-y-2 sm:space-y-3 text-center sm:text-left">
+              <div className="h-20 sm:h-36 rounded-xl overflow-hidden">
                 <VerifyProfessionalsIllustration />
               </div>
               <div>
-                <h3 className="text-[13px] font-extrabold text-[#170D45]">Professionals</h3>
-                <p className="text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
+                <h3 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45]">Professionals</h3>
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
                   Membership number and status, checked against ICAI, ICSI &amp; ICMAI.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="h-36 rounded-xl overflow-hidden">
+            <div className="space-y-2 sm:space-y-3 text-center sm:text-left">
+              <div className="h-20 sm:h-36 rounded-xl overflow-hidden">
                 <VerifyEmployersIllustration />
               </div>
               <div>
-                <h3 className="text-[13px] font-extrabold text-[#170D45]">Employers</h3>
-                <p className="text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
+                <h3 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45]">Employers</h3>
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
                   Firm or company registration, checked against MCA &amp; GSTIN records.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="h-36 rounded-xl overflow-hidden">
+            <div className="space-y-2 sm:space-y-3 text-center sm:text-left">
+              <div className="h-20 sm:h-36 rounded-xl overflow-hidden">
                 <VerifyCompaniesIllustration />
               </div>
               <div>
-                <h3 className="text-[13px] font-extrabold text-[#170D45]">Companies for sale</h3>
-                <p className="text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
+                <h3 className="text-[12px] sm:text-[13px] font-extrabold text-[#170D45]">
+                  <span className="sm:hidden">Companies</span>
+                  <span className="hidden sm:inline">Companies for sale</span>
+                </h3>
+                <p className="hidden sm:block text-[11px] text-[#5D5B76] mt-1 leading-relaxed">
                   ROC filings and GST registration, checked against MCA portal filings.
                 </p>
               </div>

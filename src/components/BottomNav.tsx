@@ -38,13 +38,23 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
             <span>Jobs</span>
           </Link>
 
-          <Link
-            href="/login"
-            className="px-4 h-12 rounded-full bg-[#532BE2] text-white font-extrabold text-[11px] flex items-center justify-center space-x-1 shadow-xl transform -translate-y-3 border-4 border-white active:scale-95 transition-transform touch-manipulation"
-            aria-label="Role Logins"
+          <button
+            type="button"
+            onClick={onOpenCreateModal}
+            className="w-12 h-12 rounded-full bg-[#532BE2] text-white font-extrabold flex items-center justify-center shadow-xl transform -translate-y-3 border-4 border-white active:scale-95 transition-transform touch-manipulation"
+            aria-label="Post a listing"
           >
-            <LogIn className="w-4 h-4" />
-            <span>Sign in</span>
+            <Plus className="w-5 h-5" />
+          </button>
+
+          <Link
+            href="/directory"
+            className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
+              pathname?.startsWith('/directory') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <UserCheck className="w-5 h-5 mb-0.5" />
+            <span>People</span>
           </Link>
 
           <Link
@@ -55,16 +65,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           >
             <Building2 className="w-5 h-5 mb-0.5" />
             <span>Companies</span>
-          </Link>
-
-          <Link
-            href="/directory"
-            className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-              pathname?.startsWith('/directory') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
-            }`}
-          >
-            <UserCheck className="w-5 h-5 mb-0.5" />
-            <span>Talent</span>
           </Link>
         </div>
       </div>

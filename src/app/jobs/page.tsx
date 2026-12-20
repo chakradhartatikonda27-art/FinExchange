@@ -221,41 +221,43 @@ export default function JobsPage() {
   // ==========================================================
   return (
     <div className="space-y-8 pb-20">
-      {/* Centered Dual Pill Search Bar */}
+      {/* Centered Dual Search Bar (Stacked clean on mobile, dual pill on desktop) */}
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="max-w-[560px] mx-auto bg-white rounded-full border border-[#D9D4F0] shadow-xs p-1.5 pl-4 flex items-center"
+        className="max-w-[560px] mx-auto bg-white rounded-2xl sm:rounded-full border border-[#D9D4F0] shadow-xs p-2.5 sm:p-1.5 sm:pl-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0"
       >
-        <div className="flex items-center space-x-2 flex-1 min-w-0">
+        <div className="flex items-center space-x-2 flex-1 min-w-0 px-2 sm:px-0 py-1 sm:py-0 border-b sm:border-b-0 border-[#ECEAF4]">
           <Search className="w-4 h-4 text-[#7A7792] shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Job, firm or city"
-            className="w-full text-xs sm:text-[13px] text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
+            className="w-full min-h-[40px] sm:min-h-0 text-base sm:text-[13px] text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
           />
         </div>
 
-        <div className="h-5 w-px bg-[#ECEAF4] mx-2 shrink-0" />
+        <div className="hidden sm:block h-5 w-px bg-[#ECEAF4] mx-2 shrink-0" />
 
-        <div className="flex items-center space-x-1.5 w-28 sm:w-36 shrink-0">
-          <MapPin className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
-          <input
-            type="text"
-            value={cityInput}
-            onChange={(e) => setCityInput(e.target.value)}
-            placeholder="City"
-            className="w-full text-xs sm:text-[13px] text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
-          />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-1.5 flex-1 sm:w-36 shrink-0 px-2 sm:px-0">
+            <MapPin className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#7A7792] shrink-0" />
+            <input
+              type="text"
+              value={cityInput}
+              onChange={(e) => setCityInput(e.target.value)}
+              placeholder="City"
+              className="w-full min-h-[40px] sm:min-h-0 text-base sm:text-[13px] text-[#170D45] placeholder:text-[#7A7792] bg-transparent focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="px-5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl sm:rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shrink-0 transition-colors touch-manipulation"
+          >
+            Search
+          </button>
         </div>
-
-        <button
-          type="submit"
-          className="px-5 py-2 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shrink-0 transition-colors ml-1"
-        >
-          Search
-        </button>
       </form>
 
       {/* Main 2-Column Layout */}

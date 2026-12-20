@@ -23,7 +23,7 @@ function AppShell({
   const { isAuthenticated, activeWorkspace } = useApp();
 
   const isHomePage = pathname === '/';
-  const isFullBleedPublic = isHomePage || pathname === '/companies';
+  const isFullBleedPublic = isHomePage || pathname === '/companies' || pathname === '/directory';
   const isSidebarPortal =
     isAuthenticated &&
     (activeWorkspace === 'RECRUITER' ||
@@ -84,10 +84,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <title>Tax Destinations — One stop Destination for Talent &amp; Corporate Acquisitions</title>
         <meta name="description" content="One stop Destination for Talent &amp; Corporate Acquisitions — finance jobs, verified professionals, and corporate acquisitions." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#532BE2" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="theme-color" content="#150B42" />
         <link rel="icon" href="/logo.jpg" type="image/jpeg" />
         <link rel="apple-touch-icon" href="/logo.jpg" />
         <link rel="manifest" href="/manifest.json" />
