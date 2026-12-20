@@ -154,6 +154,9 @@ export interface JobListing {
   salaryMax?: number;
   salaryDisplay: string;
   location: string;
+  locations?: string[];
+  openings?: number;
+  recruiterJobStatus?: 'OPEN' | 'CLOSED';
   workMode: 'On-site' | 'Hybrid' | 'Remote';
   description: string;
   responsibilities?: string[];
@@ -312,7 +315,11 @@ export interface JobApplication {
   applicantEmail: string;
   applicantPhone: string;
   qualification: string;
+  membershipNo?: string;
   experienceYears: number;
+  location?: string;
+  expectedPay?: string;
+  skills?: string[];
   coverNote?: string;
   appliedAt: string;
   stage: ApplicationStage;

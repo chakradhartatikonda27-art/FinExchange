@@ -3,19 +3,58 @@
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import './globals.css';
-import { AppProvider } from '../context/AppContext';
+import { AppProvider, useApp } from '../context/AppContext';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { BottomNav } from '../components/BottomNav';
 import { QuickPostModal } from '../components/QuickPostModal';
 import { CreateListingModal } from '../components/CreateListingModal';
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+function AppShell({
+  children,
+  onOpenCreateModal,
+  onOpenQuickPost
+}: {
+  children: React.ReactNode;
+  onOpenCreateModal: () => void;
+  onOpenQuickPost: () => void;
+}) {
   const pathname = usePathname();
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isQuickPostOpen, setIsQuickPostOpen] = useState(false);
+  const { isAuthenticated, activeWorkspace } = useApp();
 
   const isHomePage = pathname === '/';
+  const isRecruiterSidebarPortal =
+    isAuthenticated && activeWorkspace === 'RECRUITER' && pathname === '/dashboard';
+
+  return (
+    <>
+      {!isRecruiterSidebarPortal && <Navbar onOpenCreateModal={onOpenCreateModal} />}
+
+      <main
+        className={
+          isHomePage || isRecruiterSidebarPortal
+            ? 'flex-1 w-full'
+            : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'
+        }
+      >
+        {children}
+      </main>
+
+      {isHomePage && (
+        <Footer
+          onOpenCreateModal={onOpenCreateModal}
+          onOpenQuickPost={onOpenQuickPost}
+        />
+      )}
+
+      {!isRecruiterSidebarPortal && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
+    </>
+  );
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isQuickPostOpen, setIsQuickPostOpen] = useState(false);
 
   const handleSelectCreateOption = (option: 'JOB' | 'SELL_COMPANY' | 'BUY_COMPANY' | 'PROFESSIONAL_SERVICE' | 'WHATSAPP_AI' | 'SERVICE_REQUIREMENT') => {
     if (option === 'WHATSAPP_AI') {
@@ -48,21 +87,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-white min-h-screen flex flex-col pb-16 md:pb-0 text-[#170D45]">
         <AppProvider>
-          <Navbar onOpenCreateModal={() => setIsCreateModalOpen(true)} />
-          
-          <main className={isHomePage ? 'flex-1 w-full' : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'}>
+          <AppShell
+            onOpenCreateModal={() => setIsCreateModalOpen(true)}
+            onOpenQuickPost={() => setIsQuickPostOpen(true)}
+          >
             {children}
-          </main>
+          </AppShell>
 
-          {isHomePage && (
-            <Footer
-              onOpenCreateModal={() => setIsCreateModalOpen(true)}
-              onOpenQuickPost={() => setIsQuickPostOpen(true)}
-            />
-          )}
-
-          <BottomNav onOpenCreateModal={() => setIsCreateModalOpen(true)} />
-          
           <CreateListingModal
             isOpen={isCreateModalOpen}
             onClose={() => setIsCreateModalOpen(false)}

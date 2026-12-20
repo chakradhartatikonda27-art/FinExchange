@@ -76,6 +76,17 @@ interface AppContextType {
   savedSearches: SavedSearch[];
   notifications: NotificationItem[];
   addJob: (newJob: Partial<JobListing>) => JobListing;
+  updateJob: (jobId: string, updates: Partial<JobListing>) => void;
+  toggleJobStatus: (jobId: string) => void;
+  duplicateJob: (jobId: string) => void;
+  savedCandidateIds: string[];
+  toggleSaveCandidate: (profId: string) => void;
+  companyLocations: string[];
+  addCompanyLocation: (city: string) => void;
+  removeCompanyLocation: (city: string) => void;
+  recruiterEmails: string[];
+  addRecruiterEmail: (email: string) => void;
+  removeRecruiterEmail: (email: string) => void;
   addCompany: (newCompany: Partial<CompanyListing>) => CompanyListing;
   addBuyRequest: (req: Partial<AcquisitionRequest>) => AcquisitionRequest;
   addServiceRequirement: (req: Partial<ProfessionalServiceRequirement>) => ProfessionalServiceRequirement;
@@ -166,6 +177,94 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   
   const [applications, setApplications] = useState<JobApplication[]>([
     {
+      id: 'app-rec-01',
+      jobId: 'job-solenis-01',
+      jobTitle: 'CMA industrial trainee, FP&A',
+      companyName: 'Solenis GSS India Pvt Ltd',
+      companyCity: 'Hyderabad',
+      applicantId: 'usr-999',
+      applicantName: 'Karthik Raja',
+      applicantEmail: 'karthik@example.com',
+      applicantPhone: '+91 90000 00000',
+      qualification: 'CMA Intermediate',
+      membershipNo: 'ICMAI-INT-77214',
+      experienceYears: 0,
+      location: 'Hyderabad',
+      expectedPay: '₹30,000 a month',
+      skills: ['GST', 'Costing', 'Excel', 'Tally'],
+      coverNote: 'CMA Intermediate qualified candidate seeking industrial trainee opening.',
+      appliedAt: '1 hour ago',
+      stage: 'APPLIED',
+      status: 'SUBMITTED',
+      recruiterStatusLabel: 'New'
+    },
+    {
+      id: 'app-rec-02',
+      jobId: 'job-solenis-01',
+      jobTitle: 'CMA industrial trainee, FP&A',
+      companyName: 'Solenis GSS India Pvt Ltd',
+      companyCity: 'Hyderabad',
+      applicantId: 'usr-889',
+      applicantName: 'Ananya Reddy',
+      applicantEmail: 'ananya.reddy@example.com',
+      applicantPhone: '+91 98491 11223',
+      qualification: 'CMA Intermediate',
+      membershipNo: 'ICMAI-INT-81402',
+      experienceYears: 0,
+      location: 'Hyderabad',
+      expectedPay: '₹32,000 a month',
+      skills: ['FP&A', 'Costing', 'Excel'],
+      coverNote: 'Cleared both CMA Intermediate groups with distinction in Cost Accounting.',
+      appliedAt: '4 hours ago',
+      stage: 'SHORTLISTED',
+      status: 'SHORTLISTED',
+      recruiterStatusLabel: 'Shortlisted'
+    },
+    {
+      id: 'app-rec-03',
+      jobId: 'job-solenis-01',
+      jobTitle: 'CMA industrial trainee, FP&A',
+      companyName: 'Solenis GSS India Pvt Ltd',
+      companyCity: 'Chennai',
+      applicantId: 'usr-890',
+      applicantName: 'Imran Shaikh',
+      applicantEmail: 'imran.s@example.com',
+      applicantPhone: '+91 97012 33445',
+      qualification: 'CMA Finalist',
+      membershipNo: 'ICMAI-INT-74910',
+      experienceYears: 1,
+      location: 'Chennai',
+      expectedPay: '₹35,000 a month',
+      skills: ['SAP ERP', 'Costing', 'Variance Analysis'],
+      coverNote: 'Experienced in monthly variance MIS and SAP CO module entries.',
+      appliedAt: 'Yesterday',
+      stage: 'APPLIED',
+      status: 'SUBMITTED',
+      recruiterStatusLabel: 'New'
+    },
+    {
+      id: 'app-rec-04',
+      jobId: 'job-solenis-02',
+      jobTitle: 'Accounts executive',
+      companyName: 'Solenis GSS India Pvt Ltd',
+      companyCity: 'Bengaluru',
+      applicantId: 'usr-891',
+      applicantName: 'Sneha Kulkarni',
+      applicantEmail: 'sneha.k@example.com',
+      applicantPhone: '+91 99160 55443',
+      qualification: 'M.Com (Accounting)',
+      membershipNo: 'BCOM-KA-2021',
+      experienceYears: 2,
+      location: 'Bengaluru',
+      expectedPay: '₹4.5 lakh a year',
+      skills: ['Tally', 'GST', 'Excel', 'TDS'],
+      coverNote: '2 years handling GST GSTR-2B reconciliation and Tally Prime finalization.',
+      appliedAt: '2 days ago',
+      stage: 'INTERVIEW',
+      status: 'SUBMITTED',
+      recruiterStatusLabel: 'Interview'
+    },
+    {
       id: 'app-103',
       jobId: 'job-stat-audit-03',
       jobTitle: 'Statutory audit assistant manager',
@@ -175,32 +274,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       applicantName: 'Karthik Raja',
       applicantEmail: 'karthik@example.com',
       applicantPhone: '+91 90000 00000',
-      qualification: 'CMA',
+      qualification: 'CMA Intermediate',
+      membershipNo: 'ICMAI-INT-77214',
       experienceYears: 0,
+      location: 'Hyderabad',
+      expectedPay: '₹30,000 a month',
+      skills: ['GST', 'Costing', 'Excel', 'Tally'],
       coverNote: 'CMA Intermediate qualified candidate seeking audit & assurance opportunities.',
       appliedAt: '2 days ago',
       stage: 'SHORTLISTED',
       status: 'SUBMITTED',
       recruiterStatusLabel: 'Viewed by recruiter'
-    },
-    {
-      id: 'app-102',
-      jobId: 'job-tax-mgr-02',
-      jobTitle: 'Senior Tax Manager (Direct & Indirect Tax)',
-      companyName: 'Kothari & Co CA Firm',
-      companyCity: 'Chennai',
-      applicantId: 'usr-888',
-      applicantName: 'Sneha Reddy (ACA)',
-      applicantEmail: 'sneha.reddy@gmail.com',
-      applicantPhone: '+91 98765 12345',
-      qualification: 'CA',
-      experienceYears: 5,
-      coverNote: '5 years experience handling ITAT appellate arguments and GST litigation.',
-      appliedAt: 'Yesterday',
-      stage: 'SHORTLISTED',
-      status: 'SHORTLISTED'
     }
   ]);
+
+  const [savedCandidateIds, setSavedCandidateIds] = useState<string[]>([]);
+  const [companyLocations, setCompanyLocations] = useState<string[]>(['Hyderabad', 'Chennai', 'Visakhapatnam']);
+  const [recruiterEmails, setRecruiterEmails] = useState<string[]>(['meera@example.com']);
 
   const [candidateProfile, setCandidateProfile] = useState<CandidateProfile>({
     fullName: 'Karthik Raja',
@@ -443,17 +533,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addJob = (newJobData: Partial<JobListing>): JobListing => {
     const created: JobListing = {
-      id: `job-${Date.now()}`,
+      id: `job-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       posterId: currentUser.id,
       title: newJobData.title || 'Finance Professional',
-      companyName: newJobData.companyName || 'Corporate Entity',
+      companyName: newJobData.companyName || currentUser.companyName || 'Corporate Entity',
       category: newJobData.category || 'JOB',
       department: newJobData.department || 'Accounting & Finance',
       jobType: newJobData.jobType || 'Full-time',
       qualification: newJobData.qualification || ['CA'],
       minExperienceYears: newJobData.minExperienceYears ?? 0,
       salaryDisplay: newJobData.salaryDisplay || 'Salary Negotiable',
-      location: newJobData.location || 'Location not specified',
+      location: newJobData.location || 'Hyderabad',
+      locations: newJobData.locations || (newJobData.location ? newJobData.location.split(',').map(s => s.trim()) : ['Hyderabad']),
+      openings: newJobData.openings ?? 1,
+      recruiterJobStatus: newJobData.recruiterJobStatus || 'OPEN',
       workMode: newJobData.workMode || 'On-site',
       description: newJobData.description || 'Job requirements posted via Tax Destinations platform.',
       responsibilities: newJobData.responsibilities || ['Manage financial & audit deliverables.'],
@@ -468,6 +561,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setJobs(prev => [created, ...prev]);
     return created;
+  };
+
+  const updateJob = (jobId: string, updates: Partial<JobListing>) => {
+    setJobs(prev => prev.map(j => (j.id === jobId ? { ...j, ...updates } : j)));
+  };
+
+  const toggleJobStatus = (jobId: string) => {
+    setJobs(prev =>
+      prev.map(j =>
+        j.id === jobId
+          ? { ...j, recruiterJobStatus: j.recruiterJobStatus === 'CLOSED' ? 'OPEN' : 'CLOSED' }
+          : j
+      )
+    );
+  };
+
+  const duplicateJob = (jobId: string) => {
+    const source = jobs.find(j => j.id === jobId);
+    if (!source) return;
+    addJob({
+      ...source,
+      title: `${source.title} (Copy)`,
+      applicationsCount: 0,
+      recruiterJobStatus: 'OPEN'
+    });
+  };
+
+  const toggleSaveCandidate = (profId: string) => {
+    setSavedCandidateIds(prev => (prev.includes(profId) ? prev.filter(id => id !== profId) : [...prev, profId]));
+  };
+
+  const addCompanyLocation = (city: string) => {
+    const clean = city.trim();
+    if (clean && !companyLocations.includes(clean)) {
+      setCompanyLocations(prev => [...prev, clean]);
+    }
+  };
+
+  const removeCompanyLocation = (city: string) => {
+    setCompanyLocations(prev => prev.filter(c => c !== city));
+  };
+
+  const addRecruiterEmail = (email: string) => {
+    const clean = email.trim();
+    if (clean && !recruiterEmails.includes(clean)) {
+      setRecruiterEmails(prev => [...prev, clean]);
+    }
+  };
+
+  const removeRecruiterEmail = (email: string) => {
+    setRecruiterEmails(prev => prev.filter(e => e !== email));
   };
 
   const addCompany = (newCompData: Partial<CompanyListing>): CompanyListing => {
@@ -769,6 +913,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         savedSearches,
         notifications,
         addJob,
+        updateJob,
+        toggleJobStatus,
+        duplicateJob,
+        savedCandidateIds,
+        toggleSaveCandidate,
+        companyLocations,
+        addCompanyLocation,
+        removeCompanyLocation,
+        recruiterEmails,
+        addRecruiterEmail,
+        removeRecruiterEmail,
         addCompany,
         addBuyRequest,
         addServiceRequirement,

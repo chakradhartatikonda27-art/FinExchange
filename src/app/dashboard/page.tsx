@@ -12,6 +12,7 @@ import { JobCard } from '../../components/JobCard';
 import { JobDetailsModal } from '../../components/JobDetailsModal';
 import { PostJobModal } from '../../components/PostJobModal';
 import { CandidateAvatar } from '../../components/Illustrations';
+import { RecruiterPortal } from '../../components/RecruiterPortal';
 import { ProfessionalCard } from '../../components/ProfessionalCard';
 import { MiniCvModal } from '../../components/MiniCvModal';
 import { CompanyCard } from '../../components/CompanyCard';
@@ -655,6 +656,13 @@ export default function DashboardPage() {
     );
   }
 
+  // -------------------------------------------------------------
+  // WORKSPACE 2: RECRUITER / EMPLOYER — Sidebar Recruiter Portal
+  // -------------------------------------------------------------
+  if (activeWorkspace === 'RECRUITER') {
+    return <RecruiterPortal />;
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20 pt-2 px-4 sm:px-6">
       
@@ -743,13 +751,11 @@ export default function DashboardPage() {
               <span className="text-xs text-slate-500 font-medium">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
             </div>
             <h3 className="text-sm font-extrabold text-slate-900 mt-1">
-              {activeWorkspace === 'RECRUITER' && `${jobCandidateMatches[0]?.matchScore || 95}% AI Match with ${professionals.length} Verified Candidates`}
               {activeWorkspace === 'PROFESSIONAL' && `${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
               {activeWorkspace === 'COMPANY_BUYER' && `${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
               {activeWorkspace === 'COMPANY_SELLER' && `${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              {activeWorkspace === 'RECRUITER' && 'Review candidate Mini-CVs, post new openings, and advance applicants.'}
               {activeWorkspace === 'PROFESSIONAL' && 'Respond to retainership invitations and technical peer discussions.'}
               {activeWorkspace === 'COMPANY_BUYER' && (companyBuyerMatches[0]?.matchReasons.slice(0, 2).join(' • ') || 'Inspect company ROC/GST compliance, financials & NDA vaults.')}
               {activeWorkspace === 'COMPANY_SELLER' && 'Manage your entities for sale, inspect buyer mandates & grant NDA vault access.'}
@@ -763,139 +769,6 @@ export default function DashboardPage() {
           </span>
         </div>
       </div>
-
-      {/* -------------------------------------------------------------
-          WORKSPACE 2: RECRUITER / EMPLOYER
-      ------------------------------------------------------------- */}
-      {activeWorkspace === 'RECRUITER' && (
-        <div className="space-y-6">
-          {inviteToast && (
-            <div className="bg-blue-600 text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between text-xs font-extrabold">
-              <span className="flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{inviteToast}</span>
-              </span>
-              <button onClick={() => setInviteToast(null)} className="text-white/80 hover:text-white">Dismiss</button>
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x flex-1">
-              <button
-                onClick={() => setRecruiterSubTab('CANDIDATE_PROFILES')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'CANDIDATE_PROFILES' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                Candidate Profiles ({professionals.length})
-              </button>
-
-              <button
-                onClick={() => setRecruiterSubTab('ATS_BOARD')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'ATS_BOARD' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                Candidate ATS Pipeline
-              </button>
-
-              <button
-                onClick={() => setRecruiterSubTab('POSTED_JOBS')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'POSTED_JOBS' ? 'bg-violet-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                Posted Jobs ({jobs.length})
-              </button>
-
-              <button
-                onClick={() => setRecruiterSubTab('INBOX')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                  recruiterSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                Applicant Inbox
-              </button>
-            </div>
-
-            <button
-              onClick={() => setIsPostJobOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-sm shrink-0 transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Post New Job</span>
-            </button>
-          </div>
-
-          {recruiterSubTab === 'CANDIDATE_PROFILES' && (
-            <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Verified Candidate &amp; Talent Profiles</h3>
-                  <p className="text-xs text-slate-500">Review credentials, Mini-CV experience, and invite qualified professionals to your roles</p>
-                </div>
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={candidateSearch}
-                    onChange={e => setCandidateSearch(e.target.value)}
-                    placeholder="Search CA, CS, CMA, Audit, GST..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredDashboardCandidates.map(profile => (
-                  <ProfessionalCard
-                    key={profile.id}
-                    profile={profile}
-                    onContact={setSelectedProfile}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {recruiterSubTab === 'ATS_BOARD' && <RecruiterAtsBoard />}
-
-          {recruiterSubTab === 'POSTED_JOBS' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-slate-900">Manage Employer Job Listings</h3>
-                <button
-                  onClick={() => setIsPostJobOpen(true)}
-                  className="px-3.5 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs flex items-center space-x-1"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Post Job</span>
-                </button>
-              </div>
-              <div className="space-y-3">
-                {jobs.map(job => (
-                  <div key={job.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
-                    <div>
-                      <span className="font-bold text-slate-900 text-sm block">{job.title}</span>
-                      <span className="text-slate-500">{job.companyName} • {job.location} • Posted {job.postedAt}</span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <span className="bg-blue-100 text-blue-800 font-extrabold px-3 py-1 rounded-full text-xs">
-                        {job.applicationsCount} Applicants
-                      </span>
-                      <span className="bg-slate-200 text-slate-700 font-bold px-2.5 py-0.5 rounded text-[10px]">
-                        {job.verificationStatus}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {recruiterSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
-        </div>
-      )}
 
       {/* -------------------------------------------------------------
           WORKSPACE 3: PROFESSIONAL (MINI-CV & DIRECT HIRE)

@@ -70,7 +70,9 @@ export default function JobsPage() {
       .replace('.0', '');
   };
 
-  const filteredJobs = jobs.filter(job => {
+  const openJobs = jobs.filter(j => j.recruiterJobStatus !== 'CLOSED');
+
+  const filteredJobs = openJobs.filter(job => {
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -277,7 +279,7 @@ export default function JobsPage() {
             <div className="space-y-2.5">
               <h3 className="font-extrabold text-[#170D45] text-xs">Job type</h3>
               {JOB_TYPE_OPTIONS.map((jt) => {
-                const count = jobs.filter(j => j.jobType === jt).length;
+                const count = openJobs.filter(j => j.jobType === jt).length;
                 const checked = selectedJobTypes.includes(jt);
                 return (
                   <label
@@ -302,7 +304,7 @@ export default function JobsPage() {
             <div className="border-t border-[#F0EEF8] pt-3.5 space-y-2.5">
               <h3 className="font-extrabold text-[#170D45] text-xs">City</h3>
               {CITY_OPTIONS.map((city) => {
-                const count = jobs.filter(j => j.location.toLowerCase().includes(city.toLowerCase())).length;
+                const count = openJobs.filter(j => j.location.toLowerCase().includes(city.toLowerCase())).length;
                 const checked = selectedCities.includes(city);
                 return (
                   <label
