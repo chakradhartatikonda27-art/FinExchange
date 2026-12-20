@@ -50,14 +50,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppProvider>
           <Navbar onOpenCreateModal={() => setIsCreateModalOpen(true)} />
           
-          <main className={isHomePage ? 'flex-1 w-full' : 'flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6'}>
+          <main className={isHomePage ? 'flex-1 w-full' : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'}>
             {children}
           </main>
 
-          <Footer
-            onOpenCreateModal={() => setIsCreateModalOpen(true)}
-            onOpenQuickPost={() => setIsQuickPostOpen(true)}
-          />
+          {isHomePage && (
+            <Footer
+              onOpenCreateModal={() => setIsCreateModalOpen(true)}
+              onOpenQuickPost={() => setIsQuickPostOpen(true)}
+            />
+          )}
 
           <BottomNav onOpenCreateModal={() => setIsCreateModalOpen(true)} />
           

@@ -285,11 +285,28 @@ export interface AiParsedPayload {
 
 export type ApplicationStage = 'APPLIED' | 'SHORTLISTED' | 'INTERVIEW' | 'SELECTED' | 'REJECTED';
 
+export interface CandidateProfile {
+  fullName: string;
+  phone: string;
+  email: string;
+  city: string;
+  jobType: string;
+  role: string;
+  preferredCity: string;
+  course: string;
+  registrationNumber: string;
+  experience: string;
+  skills: string[];
+  certificates: string[];
+  resumeFileName: string;
+}
+
 export interface JobApplication {
   id: string;
   jobId: string;
   jobTitle: string;
   companyName: string;
+  companyCity?: string;
   applicantId: string;
   applicantName: string;
   applicantEmail: string;
@@ -300,6 +317,7 @@ export interface JobApplication {
   appliedAt: string;
   stage: ApplicationStage;
   status: 'SUBMITTED' | 'SHORTLISTED' | 'REJECTED' | 'HIRED';
+  recruiterStatusLabel?: string;
 }
 
 export interface CompanyEnquiry {

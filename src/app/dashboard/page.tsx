@@ -11,6 +11,7 @@ import { TopicChannels } from '../../components/TopicChannels';
 import { JobCard } from '../../components/JobCard';
 import { JobDetailsModal } from '../../components/JobDetailsModal';
 import { PostJobModal } from '../../components/PostJobModal';
+import { CandidateAvatar } from '../../components/Illustrations';
 import { ProfessionalCard } from '../../components/ProfessionalCard';
 import { MiniCvModal } from '../../components/MiniCvModal';
 import { CompanyCard } from '../../components/CompanyCard';
@@ -41,7 +42,8 @@ import {
   Zap,
   Sparkles,
   LogIn,
-  KeyRound
+  KeyRound,
+  Upload
 } from 'lucide-react';
 import { matchCompanyWithBuyers, matchJobWithProfessionals } from '../../lib/matchingEngine';
 
@@ -57,6 +59,9 @@ export default function DashboardPage() {
     jobs, 
     companies, 
     applications, 
+    withdrawApplication,
+    candidateProfile,
+    updateCandidateProfile,
     enquiries, 
     termSheets,
     buyRequests, 
@@ -70,7 +75,9 @@ export default function DashboardPage() {
     approveNdaAccess
   } = useApp();
 
-  const [candidateSubTab, setCandidateSubTab] = useState<'ALL_JOBS' | 'APPLICATIONS' | 'SAVED_JOBS' | 'INBOX'>('ALL_JOBS');
+  const [candidateSubTab, setCandidateSubTab] = useState<'APPLICATIONS' | 'PROFILE' | 'INBOX'>('APPLICATIONS');
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileDraft, setProfileDraft] = useState(candidateProfile);
   const [recruiterSubTab, setRecruiterSubTab] = useState<'CANDIDATE_PROFILES' | 'ATS_BOARD' | 'POSTED_JOBS' | 'INBOX'>('CANDIDATE_PROFILES');
   const [professionalSubTab, setProfessionalSubTab] = useState<'MINI_CV' | 'SERVICES' | 'INVITATIONS' | 'COMMUNITY_QA' | 'TOPICS' | 'INBOX'>('MINI_CV');
   const [buyerSubTab, setBuyerSubTab] = useState<'ALL_COMPANIES' | 'ENQUIRIES' | 'SAVED_COMPANIES' | 'BUY_MANDATES' | 'INBOX'>('ALL_COMPANIES');
@@ -91,15 +98,50 @@ export default function DashboardPage() {
   const [inviteToast, setInviteToast] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get('networkTab') || params.get('tab');
-      if (tabParam?.toUpperCase() === 'REQUIREMENTS' && activeWorkspace === 'COMPANY_SELLER') {
-        setSellerSubTab('BUYER_REQUIREMENTS');
-      } else if (tabParam?.toUpperCase() === 'COMMUNITY_QA' && activeWorkspace === 'PROFESSIONAL') {
-        setProfessionalSubTab('COMMUNITY_QA');
+    setProfileDraft(candidateProfile);
+  }, [candidateProfile]);
+
+  useEffect(() => {
+    const syncUrlTab = () => {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = (params.get('networkTab') || params.get('tab') || '').toUpperCase();
+        if (tabParam === 'REQUIREMENTS' && activeWorkspace === 'COMPANY_SELLER') {
+          setSellerSubTab('BUYER_REQUIREMENTS');
+        } else if (tabParam === 'COMMUNITY_QA' && activeWorkspace === 'PROFESSIONAL') {
+          setProfessionalSubTab('COMMUNITY_QA');
+        } else if (activeWorkspace === 'CANDIDATE') {
+          if (tabParam === 'PROFILE') setCandidateSubTab('PROFILE');
+          else if (tabParam === 'INBOX') setCandidateSubTab('INBOX');
+          else if (tabParam === 'CREATE_PROFILE') {
+            setCandidateSubTab('PROFILE');
+            setIsEditingProfile(true);
+          } else {
+            setCandidateSubTab('APPLICATIONS');
+          }
+        }
       }
-    }
+    };
+
+    syncUrlTab();
+    const handleCustomTabChange = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail?.toUpperCase();
+      if (detail === 'PROFILE') {
+        setCandidateSubTab('PROFILE');
+        setIsEditingProfile(false);
+      } else if (detail === 'INBOX') {
+        setCandidateSubTab('INBOX');
+      } else if (detail === 'APPLICATIONS') {
+        setCandidateSubTab('APPLICATIONS');
+      }
+    };
+
+    window.addEventListener('popstate', syncUrlTab);
+    window.addEventListener('td-candidate-tab', handleCustomTabChange);
+    return () => {
+      window.removeEventListener('popstate', syncUrlTab);
+      window.removeEventListener('td-candidate-tab', handleCustomTabChange);
+    };
   }, [activeWorkspace]);
 
   const savedJobs = jobs.filter(j => savedJobIds.includes(j.id));
@@ -146,13 +188,13 @@ export default function DashboardPage() {
   if (!isAuthenticated) {
     return (
       <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 space-y-6">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto border border-blue-200">
+        <div className="bg-white rounded-3xl border border-[#E7E5F2] shadow-sm p-8 text-center space-y-5">
+          <div className="w-12 h-12 rounded-2xl bg-[#F6F4FE] text-[#532BE2] flex items-center justify-center mx-auto border border-[#DDD6FB]">
             <KeyRound className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-black text-slate-900">Sign In to Access Your Workspace</h1>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+            <h1 className="text-2xl font-black text-[#170D45]">Sign In to Access Your Workspace</h1>
+            <p className="text-xs sm:text-sm text-[#5D5B76] max-w-md mx-auto">
               Choose a role account below for instant access, or sign in with your credentials on the login page.
             </p>
           </div>
@@ -161,7 +203,7 @@ export default function DashboardPage() {
               <button
                 key={acc.id}
                 onClick={() => loginWithDemoRole(acc.id)}
-                className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-bold text-slate-800 transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-[#F6F4FE] hover:bg-[#EDE9FD] border border-[#DDD6FB] text-xs font-bold text-[#170D45] transition-colors"
               >
                 {acc.roleTitle}
               </button>
@@ -170,13 +212,445 @@ export default function DashboardPage() {
           <div className="pt-2">
             <Link
               href="/login"
-              className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold shadow-sm"
+              className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-extrabold shadow-sm"
             >
               <LogIn className="w-4 h-4" />
               <span>Open Full Login &amp; Credentials Page</span>
             </Link>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // WORKSPACE 1: CANDIDATE (JOB SEEKER) — Clean Minimalist Portal
+  // -------------------------------------------------------------
+  if (activeWorkspace === 'CANDIDATE') {
+    const ALL_SKILL_CHIPS = ['GST', 'Income tax', 'Audit', 'Costing', 'ROC filing', 'Excel', 'Tally', 'SAP'];
+
+    const handleToggleDraftSkill = (skill: string) => {
+      setProfileDraft(prev => ({
+        ...prev,
+        skills: prev.skills.includes(skill)
+          ? prev.skills.filter(s => s !== skill)
+          : [...prev.skills, skill]
+      }));
+    };
+
+    const handleSaveCandidateProfile = (e: React.FormEvent) => {
+      e.preventDefault();
+      updateCandidateProfile(profileDraft);
+      setIsEditingProfile(false);
+    };
+
+    const handleCertificateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        setProfileDraft(prev => ({
+          ...prev,
+          certificates: [...prev.certificates.filter(c => c !== file.name), file.name]
+        }));
+      }
+    };
+
+    const handleResumeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        setProfileDraft(prev => ({
+          ...prev,
+          resumeFileName: file.name
+        }));
+      }
+    };
+
+    return (
+      <div className="pb-20 pt-2">
+        {/* SCREEN 1: MY APPLICATIONS */}
+        {candidateSubTab === 'APPLICATIONS' && (
+          <div className="max-w-[560px] mx-auto space-y-5">
+            <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">My applications</h1>
+
+            {myApplications.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E7E5F2] p-8 text-center space-y-3 shadow-card">
+                <p className="text-xs text-[#5D5B76]">You have no active job applications.</p>
+                <Link
+                  href="/jobs"
+                  className="inline-block px-5 py-2 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold"
+                >
+                  Find jobs
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {myApplications.map(app => (
+                  <div
+                    key={app.id}
+                    className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3.5 shadow-card"
+                  >
+                    <div>
+                      <h2 className="text-sm font-extrabold text-[#170D45]">{app.jobTitle}</h2>
+                      <p className="text-xs text-[#5D5B76] mt-0.5">
+                        {app.companyName}{app.companyCity ? `, ${app.companyCity}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-[11px] font-bold">
+                        {app.recruiterStatusLabel || 'Viewed by recruiter'}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => withdrawApplication(app.id)}
+                        className="text-xs font-bold text-[#532BE2] hover:underline"
+                      >
+                        Withdraw
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* SCREEN 2 & SCREEN 4: MY PROFILE (VIEW + CREATE / EDIT FORM) */}
+        {candidateSubTab === 'PROFILE' && !isEditingProfile && (
+          <div className="max-w-[560px] mx-auto space-y-4">
+            {/* Header Summary Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 flex items-center justify-between gap-3 shadow-card">
+              <div className="flex items-center space-x-3.5 min-w-0">
+                <CandidateAvatar className="w-12 h-12" />
+                <div className="min-w-0">
+                  <h1 className="text-base font-extrabold text-[#170D45] truncate">
+                    {candidateProfile.fullName}
+                  </h1>
+                  <p className="text-xs text-[#5D5B76] truncate">
+                    {candidateProfile.course}, {candidateProfile.city}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(true)}
+                className="px-4 py-1.5 rounded-full border border-[#532BE2] text-[#532BE2] hover:bg-[#F6F4FE] text-xs font-bold shrink-0 transition-colors"
+              >
+                Edit profile
+              </button>
+            </div>
+
+            {/* Contact Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-2.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Contact</h2>
+              <div className="divide-y divide-[#F0EEF8] text-xs">
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Phone</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.phone}</span>
+                </div>
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Email</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.email}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Looking for Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-2.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Looking for</h2>
+              <div className="divide-y divide-[#F0EEF8] text-xs">
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Job type</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.jobType}</span>
+                </div>
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Role</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.role}</span>
+                </div>
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">City</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.preferredCity}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Qualification Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-2.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Qualification</h2>
+              <div className="divide-y divide-[#F0EEF8] text-xs">
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Course</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.course}</span>
+                </div>
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Registration</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.registrationNumber}</span>
+                </div>
+                <div className="py-2 flex items-center">
+                  <span className="w-28 text-[#5D5B76] shrink-0">Experience</span>
+                  <span className="font-bold text-[#170D45]">{candidateProfile.experience}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Skills Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Skills</h2>
+              <div className="flex flex-wrap gap-2">
+                {candidateProfile.skills.map(skill => (
+                  <span
+                    key={skill}
+                    className="px-3.5 py-1 rounded-full bg-[#EFEAFE] text-[#170D45] text-[11px] font-bold"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Certificates Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Certificates</h2>
+              <div className="space-y-2">
+                {candidateProfile.certificates.map(cert => (
+                  <div
+                    key={cert}
+                    className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]"
+                  >
+                    <FileText className="w-4 h-4 text-[#532BE2] shrink-0" />
+                    <span>{cert}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Resume Card */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Resume</h2>
+              <div className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]">
+                <FileText className="w-4 h-4 text-[#532BE2] shrink-0" />
+                <span>{candidateProfile.resumeFileName}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SCREEN 4: CREATE / EDIT YOUR PROFILE */}
+        {candidateSubTab === 'PROFILE' && isEditingProfile && (
+          <form onSubmit={handleSaveCandidateProfile} className="max-w-[560px] mx-auto space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Create your profile</h1>
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(false)}
+                className="text-xs font-bold text-[#5D5B76] hover:text-[#170D45]"
+              >
+                Cancel
+              </button>
+            </div>
+
+            {/* Contact Inputs */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Contact</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Full name</label>
+                  <input
+                    type="text"
+                    value={profileDraft.fullName}
+                    onChange={e => setProfileDraft({ ...profileDraft, fullName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Phone number</label>
+                  <input
+                    type="tel"
+                    value={profileDraft.phone}
+                    onChange={e => setProfileDraft({ ...profileDraft, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={profileDraft.email}
+                    onChange={e => setProfileDraft({ ...profileDraft, email: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">City</label>
+                  <input
+                    type="text"
+                    value={profileDraft.city}
+                    onChange={e => setProfileDraft({ ...profileDraft, city: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Looking for Inputs */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Looking for</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Job type</label>
+                  <select
+                    value={profileDraft.jobType}
+                    onChange={e => setProfileDraft({ ...profileDraft, jobType: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] bg-white text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  >
+                    <option value="">Choose</option>
+                    <option value="Articleship">Articleship</option>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Contract">Contract</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Role</label>
+                  <input
+                    type="text"
+                    value={profileDraft.role}
+                    onChange={e => setProfileDraft({ ...profileDraft, role: e.target.value })}
+                    placeholder="Audit assistant"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Preferred city</label>
+                  <input
+                    type="text"
+                    value={profileDraft.preferredCity}
+                    onChange={e => setProfileDraft({ ...profileDraft, preferredCity: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Qualification Inputs */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3.5 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Qualification</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Course</label>
+                  <select
+                    value={profileDraft.course}
+                    onChange={e => setProfileDraft({ ...profileDraft, course: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] bg-white text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  >
+                    <option value="">Choose</option>
+                    <option value="CMA Intermediate">CMA Intermediate</option>
+                    <option value="CMA Qualified">CMA Qualified</option>
+                    <option value="CA Intermediate">CA Intermediate</option>
+                    <option value="CA Qualified">CA Qualified</option>
+                    <option value="CS Executive">CS Executive</option>
+                    <option value="CS Professional">CS Professional</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Experience</label>
+                  <select
+                    value={profileDraft.experience}
+                    onChange={e => setProfileDraft({ ...profileDraft, experience: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] bg-white text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  >
+                    <option value="">Choose</option>
+                    <option value="Fresher">Fresher</option>
+                    <option value="1-3 years">1–3 years</option>
+                    <option value="3-5 years">3–5 years</option>
+                    <option value="5+ years">5+ years</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">Registration number</label>
+                  <input
+                    type="text"
+                    value={profileDraft.registrationNumber}
+                    onChange={e => setProfileDraft({ ...profileDraft, registrationNumber: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Skills Selector Pills */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Skills</h2>
+              <div className="flex flex-wrap gap-2">
+                {ALL_SKILL_CHIPS.map(skill => {
+                  const isActive = profileDraft.skills.includes(skill);
+                  return (
+                    <button
+                      type="button"
+                      key={skill}
+                      onClick={() => handleToggleDraftSkill(skill)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                        isActive
+                          ? 'bg-[#EFEAFE] border-[#532BE2] text-[#532BE2] font-bold'
+                          : 'bg-white border-[#D9D4F0] text-[#170D45] hover:bg-[#F6F4FE]'
+                      }`}
+                    >
+                      {skill}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Certificates Upload */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Certificates</h2>
+              {profileDraft.certificates.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {profileDraft.certificates.map(c => (
+                    <span key={c} className="text-[11px] font-bold bg-[#F6F4FE] text-[#170D45] px-3 py-1 rounded-lg">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <label className="w-full py-3 rounded-xl border border-dashed border-[#A894F2] bg-[#FAF9FE] hover:bg-[#F3F0FE] text-xs font-bold text-[#532BE2] flex items-center justify-center space-x-2 cursor-pointer transition-colors">
+                <Upload className="w-4 h-4" />
+                <span>Upload certificate</span>
+                <input type="file" accept=".pdf,.png,.jpg" onChange={handleCertificateUpload} className="hidden" />
+              </label>
+            </div>
+
+            {/* Resume Upload */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-xs font-extrabold text-[#170D45]">Resume</h2>
+              {profileDraft.resumeFileName && (
+                <div className="text-[11px] font-bold bg-[#F6F4FE] text-[#170D45] px-3 py-1.5 rounded-lg inline-block">
+                  Selected: {profileDraft.resumeFileName}
+                </div>
+              )}
+              <label className="w-full py-3 rounded-xl border border-dashed border-[#A894F2] bg-[#FAF9FE] hover:bg-[#F3F0FE] text-xs font-bold text-[#532BE2] flex items-center justify-center space-x-2 cursor-pointer transition-colors">
+                <Upload className="w-4 h-4" />
+                <span>Upload resume</span>
+                <input type="file" accept=".pdf,.doc,.docx" onChange={handleResumeUpload} className="hidden" />
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-sm transition-colors"
+            >
+              Save profile
+            </button>
+          </form>
+        )}
+
+        {/* MESSAGES */}
+        {candidateSubTab === 'INBOX' && (
+          <div className="max-w-[760px] mx-auto">
+            <CentralInbox scope="JOBS" />
+          </div>
+        )}
       </div>
     );
   }
@@ -269,14 +743,12 @@ export default function DashboardPage() {
               <span className="text-xs text-slate-500 font-medium">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
             </div>
             <h3 className="text-sm font-extrabold text-slate-900 mt-1">
-              {activeWorkspace === 'CANDIDATE' && `${jobs.length} Open Jobs & Articleships Available to Apply`}
               {activeWorkspace === 'RECRUITER' && `${jobCandidateMatches[0]?.matchScore || 95}% AI Match with ${professionals.length} Verified Candidates`}
               {activeWorkspace === 'PROFESSIONAL' && `${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
               {activeWorkspace === 'COMPANY_BUYER' && `${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
               {activeWorkspace === 'COMPANY_SELLER' && `${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              {activeWorkspace === 'CANDIDATE' && 'Apply directly, track interview stages, and message recruiters.'}
               {activeWorkspace === 'RECRUITER' && 'Review candidate Mini-CVs, post new openings, and advance applicants.'}
               {activeWorkspace === 'PROFESSIONAL' && 'Respond to retainership invitations and technical peer discussions.'}
               {activeWorkspace === 'COMPANY_BUYER' && (companyBuyerMatches[0]?.matchReasons.slice(0, 2).join(' • ') || 'Inspect company ROC/GST compliance, financials & NDA vaults.')}
@@ -291,178 +763,6 @@ export default function DashboardPage() {
           </span>
         </div>
       </div>
-
-      {/* -------------------------------------------------------------
-          WORKSPACE 1: CANDIDATE (JOB SEEKER)
-      ------------------------------------------------------------- */}
-      {activeWorkspace === 'CANDIDATE' && (
-        <div className="space-y-6">
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                <Briefcase className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-2xl font-black text-slate-900">{myApplications.length}</span>
-                <span className="block text-xs text-slate-500 font-medium">Applications Sent</span>
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                <Bookmark className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-2xl font-black text-slate-900">{savedJobs.length}</span>
-                <span className="block text-xs text-slate-500 font-medium">Saved Job Openings</span>
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
-                <Bell className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-2xl font-black text-slate-900">2 Active</span>
-                <span className="block text-xs text-slate-500 font-medium">WhatsApp Alert Filters</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Sub Navigation Bar */}
-          <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x">
-            <button
-              onClick={() => setCandidateSubTab('ALL_JOBS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                candidateSubTab === 'ALL_JOBS' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              All Jobs &amp; Apply ({jobs.length})
-            </button>
-
-            <button
-              onClick={() => setCandidateSubTab('APPLICATIONS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                candidateSubTab === 'APPLICATIONS' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              My Job Applications ({myApplications.length})
-            </button>
-
-            <button
-              onClick={() => setCandidateSubTab('SAVED_JOBS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                candidateSubTab === 'SAVED_JOBS' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Saved Jobs ({savedJobs.length})
-            </button>
-
-            <button
-              onClick={() => setCandidateSubTab('INBOX')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                candidateSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Recruiter Messages
-            </button>
-          </div>
-
-          {/* Content Views */}
-          {candidateSubTab === 'ALL_JOBS' && (
-            <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">All Available Jobs &amp; Articleships</h3>
-                  <p className="text-xs text-slate-500">Click any job to inspect details and submit your application directly</p>
-                </div>
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={jobSearch}
-                    onChange={e => setJobSearch(e.target.value)}
-                    placeholder="Filter by title, city, or skill..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredDashboardJobs.map(job => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    onSelect={setSelectedJob}
-                    onApply={setSelectedJob}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {candidateSubTab === 'APPLICATIONS' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Submitted Job &amp; Articleship Applications</h3>
-              {myApplications.length === 0 ? (
-                <p className="text-xs text-slate-500">You have not applied to any jobs yet. Browse the All Jobs tab to apply.</p>
-              ) : (
-                <div className="space-y-3">
-                  {myApplications.map(app => (
-                    <div key={app.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                      <div>
-                        <span className="font-extrabold text-slate-900 text-sm block">{app.jobTitle}</span>
-                        <span className="text-xs text-slate-500 block">{app.companyName} • Applied {app.appliedAt}</span>
-                        {app.coverNote && (
-                          <p className="text-xs text-slate-600 mt-1 italic">"{app.coverNote}"</p>
-                        )}
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
-                          app.stage === 'SHORTLISTED' ? 'bg-blue-100 text-blue-800' :
-                          app.stage === 'INTERVIEW' ? 'bg-blue-100 text-blue-800' :
-                          app.stage === 'SELECTED' ? 'bg-purple-100 text-purple-800' : 'bg-slate-200 text-slate-700'
-                        }`}>
-                          Stage: {app.stage}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {candidateSubTab === 'SAVED_JOBS' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Saved Job Listings</h3>
-              {savedJobs.length === 0 ? (
-                <p className="text-xs text-slate-500">No saved jobs yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {savedJobs.map(job => (
-                    <div key={job.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                      <div>
-                        <span className="font-extrabold text-slate-900 text-sm block">{job.title}</span>
-                        <span className="text-xs text-slate-500">{job.companyName} • {job.location} • {job.salaryDisplay}</span>
-                      </div>
-                      <button
-                        onClick={() => setSelectedJob(job)}
-                        className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 rounded-xl transition-colors"
-                      >
-                        View &amp; Apply
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {candidateSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
-        </div>
-      )}
 
       {/* -------------------------------------------------------------
           WORKSPACE 2: RECRUITER / EMPLOYER

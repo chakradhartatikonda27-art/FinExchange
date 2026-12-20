@@ -2,6 +2,29 @@
 
 import React from 'react';
 
+export const CandidateAvatar: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg viewBox="0 0 64 64" className={`${className} rounded-full shrink-0`} fill="none" aria-hidden="true">
+    <circle cx="32" cy="32" r="32" fill="#FBE5A2" />
+    {/* Purple sweater / shirt shoulders */}
+    <path d="M12 61C14 48 22 44 32 44C42 44 50 48 52 61C46.5 63.5 39.5 64 32 64C24.5 64 17.5 63.5 12 61Z" fill="#532BE2" />
+    {/* Crisp collar */}
+    <path d="M25 44L32 53L39 44H25Z" fill="#FFFFFF" />
+    {/* Neck */}
+    <rect x="27.5" y="38" width="9" height="8" rx="4" fill="#9D6242" />
+    {/* Ears */}
+    <circle cx="20.5" cy="29" r="3" fill="#9D6242" />
+    <circle cx="43.5" cy="29" r="3" fill="#9D6242" />
+    {/* Head */}
+    <rect x="21" y="15" width="22" height="25" rx="11" fill="#A96E4C" />
+    {/* Neat dark hair */}
+    <path d="M21 24C21 16.5 25.5 13 32 13C38.5 13 43 16.5 43 24C40 20 36 19 32 19C28 19 24 20 21 24Z" fill="#170D45" />
+    {/* Eyes & gentle smile */}
+    <circle cx="27.5" cy="27.5" r="1.4" fill="#170D45" />
+    <circle cx="36.5" cy="27.5" r="1.4" fill="#170D45" />
+    <path d="M29 34C30.8 35.8 33.2 35.8 35 34" stroke="#170D45" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
 export const FindJobsIllustration: React.FC = () => (
   <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
     <rect width="280" height="144" fill="#E5DCFC" />

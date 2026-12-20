@@ -20,7 +20,8 @@ import {
   CommunityQuestion,
   TopicChannel,
   MarketSignalItem,
-  ProfessionalServiceRequirement
+  ProfessionalServiceRequirement,
+  CandidateProfile
 } from '../types';
 import { 
   INITIAL_USER, 
@@ -82,6 +83,9 @@ interface AppContextType {
   addCommunityAnswer: (questionId: string, content: string) => void;
   toggleFollowTopic: (topicId: string) => void;
   applyForJob: (jobId: string, coverNote?: string) => boolean;
+  withdrawApplication: (appId: string) => void;
+  candidateProfile: CandidateProfile;
+  updateCandidateProfile: (updated: CandidateProfile) => void;
   updateApplicationStage: (appId: string, stage: ApplicationStage) => void;
   submitCompanyEnquiry: (companyId: string, message: string, proposedPrice?: string) => boolean;
   submitTermSheet: (data: Partial<TermSheetLOI>) => TermSheetLOI;
@@ -162,26 +166,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   
   const [applications, setApplications] = useState<JobApplication[]>([
     {
-      id: 'app-101',
-      jobId: 'job-solenis-01',
-      jobTitle: 'CMA Industrial Trainee / FP&A Internship',
-      companyName: 'Solenis GSS India Pvt Ltd',
+      id: 'app-103',
+      jobId: 'job-stat-audit-03',
+      jobTitle: 'Statutory audit assistant manager',
+      companyName: 'BDO India LLP',
+      companyCity: 'Mumbai',
       applicantId: 'usr-999',
-      applicantName: 'Karthik Raja (Qualified CMA)',
-      applicantEmail: 'karthik.cma@gmail.com',
-      applicantPhone: '+91 91234 56789',
+      applicantName: 'Karthik Raja',
+      applicantEmail: 'karthik@example.com',
+      applicantPhone: '+91 90000 00000',
       qualification: 'CMA',
       experienceYears: 0,
-      coverNote: 'Qualified CMA intermediate passed with 92% in Financial Management.',
-      appliedAt: '1 hour ago',
-      stage: 'APPLIED',
-      status: 'SUBMITTED'
+      coverNote: 'CMA Intermediate qualified candidate seeking audit & assurance opportunities.',
+      appliedAt: '2 days ago',
+      stage: 'SHORTLISTED',
+      status: 'SUBMITTED',
+      recruiterStatusLabel: 'Viewed by recruiter'
     },
     {
       id: 'app-102',
       jobId: 'job-tax-mgr-02',
       jobTitle: 'Senior Tax Manager (Direct & Indirect Tax)',
       companyName: 'Kothari & Co CA Firm',
+      companyCity: 'Chennai',
       applicantId: 'usr-888',
       applicantName: 'Sneha Reddy (ACA)',
       applicantEmail: 'sneha.reddy@gmail.com',
@@ -194,6 +201,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'SHORTLISTED'
     }
   ]);
+
+  const [candidateProfile, setCandidateProfile] = useState<CandidateProfile>({
+    fullName: 'Karthik Raja',
+    phone: '+91 90000 00000',
+    email: 'karthik@example.com',
+    city: 'Hyderabad',
+    jobType: 'Articleship',
+    role: 'Cost and finance trainee',
+    preferredCity: 'Hyderabad',
+    course: 'CMA Intermediate',
+    registrationNumber: 'ICMAI-INT-77214',
+    experience: 'Fresher',
+    skills: ['GST', 'Costing', 'Excel', 'Tally'],
+    certificates: ['GST certificate.pdf'],
+    resumeFileName: 'Karthik Raja resume.pdf'
+  });
+
+  const updateCandidateProfile = (updated: CandidateProfile) => {
+    setCandidateProfile(updated);
+    setCurrentUser(prev => ({
+      ...prev,
+      fullName: updated.fullName || prev.fullName,
+      phone: updated.phone || prev.phone,
+      email: updated.email || prev.email,
+      icaiNumber: updated.registrationNumber || prev.icaiNumber
+    }));
+  };
 
   const [enquiries, setEnquiries] = useState<CompanyEnquiry[]>([
     {
@@ -550,27 +584,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const applyForJob = (jobId: string, coverNote?: string): boolean => {
     const targetJob = jobs.find(j => j.id === jobId);
     if (!targetJob) return false;
+    if (applications.some(a => a.jobId === jobId && a.applicantId === currentUser.id)) {
+      return true;
+    }
 
+    const shortCity = targetJob.location.split('(')[0].trim();
     const newApp: JobApplication = {
       id: `app-${Date.now()}`,
       jobId,
       jobTitle: targetJob.title,
       companyName: targetJob.companyName,
+      companyCity: shortCity,
       applicantId: currentUser.id,
       applicantName: currentUser.fullName,
       applicantEmail: currentUser.email,
       applicantPhone: currentUser.phone,
-      qualification: currentUser.roles.includes('CA') ? 'CA' : 'Finance Professional',
-      experienceYears: 5,
+      qualification: currentUser.roles.includes('CA') ? 'CA' : 'CMA',
+      experienceYears: 0,
       coverNote: coverNote || 'Applying via Tax Destinations platform.',
       appliedAt: 'Just now',
       stage: 'APPLIED',
-      status: 'SUBMITTED'
+      status: 'SUBMITTED',
+      recruiterStatusLabel: 'Applied'
     };
 
     setApplications(prev => [newApp, ...prev]);
     setJobs(prev => prev.map(j => j.id === jobId ? { ...j, applicationsCount: j.applicationsCount + 1 } : j));
     return true;
+  };
+
+  const withdrawApplication = (appId: string) => {
+    setApplications(prev => prev.filter(app => app.id !== appId));
   };
 
   const updateApplicationStage = (appId: string, stage: ApplicationStage) => {
@@ -732,6 +776,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addCommunityAnswer,
         toggleFollowTopic,
         applyForJob,
+        withdrawApplication,
+        candidateProfile,
+        updateCandidateProfile,
         updateApplicationStage,
         submitCompanyEnquiry,
         submitTermSheet,

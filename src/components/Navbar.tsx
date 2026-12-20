@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { WorkspaceRole } from '../types';
+import { CandidateAvatar } from './Illustrations';
 import {
   ChevronDown,
   Check,
@@ -58,10 +59,40 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const pathname = usePathname();
   const { currentUser, isAuthenticated, activeWorkspace, switchWorkspace, switchSubscriptionTier, logout } = useApp();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [dashboardTab, setDashboardTab] = useState<string>('APPLICATIONS');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const currentConfig = WORKSPACE_CONFIG[activeWorkspace] || WORKSPACE_CONFIG.CANDIDATE;
   const ActiveIcon = currentConfig.icon;
+  const isCandidatePortal = isAuthenticated && activeWorkspace === 'CANDIDATE';
+
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab');
+        if (tab) {
+          setDashboardTab(tab.toUpperCase());
+        } else if (pathname === '/dashboard') {
+          setDashboardTab('APPLICATIONS');
+        }
+      }
+    };
+
+    syncTabFromUrl();
+    const handleCustomTabChange = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail) {
+        setDashboardTab(customEvent.detail);
+      }
+    };
+    window.addEventListener('popstate', syncTabFromUrl);
+    window.addEventListener('td-candidate-tab', handleCustomTabChange);
+    return () => {
+      window.removeEventListener('popstate', syncTabFromUrl);
+      window.removeEventListener('td-candidate-tab', handleCustomTabChange);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -76,55 +107,75 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const getNavLinks = () => {
     if (!isAuthenticated) {
       return [
-        { href: '/jobs', label: 'Jobs' },
-        { href: '/directory', label: 'Professionals' },
-        { href: '/companies', label: 'Companies' },
-        { href: '/#verification', label: 'Verification' },
+        { href: '/jobs', label: 'Jobs', key: 'JOBS' },
+        { href: '/directory', label: 'Professionals', key: 'PROFESSIONALS' },
+        { href: '/companies', label: 'Companies', key: 'COMPANIES' },
+        { href: '/#verification', label: 'Verification', key: 'VERIFICATION' },
       ];
     }
 
     switch (activeWorkspace) {
       case 'CANDIDATE':
         return [
-          { href: '/', label: 'Home' },
-          { href: '/jobs', label: 'Jobs' },
-          { href: '/dashboard', label: 'My Workspace' },
+          { href: '/jobs', label: 'Find jobs', key: 'FIND_JOBS' },
+          { href: '/dashboard?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
+          { href: '/dashboard?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
+          { href: '/dashboard?tab=INBOX', label: 'Messages', key: 'INBOX' },
         ];
       case 'RECRUITER':
         return [
-          { href: '/', label: 'Home' },
-          { href: '/directory', label: 'Candidate Profiles' },
-          { href: '/jobs', label: 'Jobs' },
-          { href: '/dashboard', label: 'Recruiter Workspace' },
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/directory', label: 'Candidate Profiles', key: 'DIRECTORY' },
+          { href: '/jobs', label: 'Jobs', key: 'JOBS' },
+          { href: '/dashboard', label: 'Recruiter Workspace', key: 'DASHBOARD' },
         ];
       case 'PROFESSIONAL':
         return [
-          { href: '/', label: 'Home' },
-          { href: '/jobs', label: 'Opportunities' },
-          { href: '/directory', label: 'Directory' },
-          { href: '/dashboard', label: 'My Workspace' },
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/jobs', label: 'Opportunities', key: 'JOBS' },
+          { href: '/directory', label: 'Directory', key: 'DIRECTORY' },
+          { href: '/dashboard', label: 'My Workspace', key: 'DASHBOARD' },
         ];
       case 'COMPANY_BUYER':
         return [
-          { href: '/', label: 'Home' },
-          { href: '/companies', label: 'Companies' },
-          { href: '/dashboard', label: 'Buyer Workspace' },
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/companies', label: 'Companies', key: 'COMPANIES' },
+          { href: '/dashboard', label: 'Buyer Workspace', key: 'DASHBOARD' },
         ];
       case 'COMPANY_SELLER':
         return [
-          { href: '/', label: 'Home' },
-          { href: '/companies', label: 'Buyer Mandates' },
-          { href: '/dashboard', label: 'Seller Workspace' },
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/companies', label: 'Buyer Mandates', key: 'COMPANIES' },
+          { href: '/dashboard', label: 'Seller Workspace', key: 'DASHBOARD' },
         ];
       default:
         return [
-          { href: '/', label: 'Home' },
-          { href: '/dashboard', label: 'Workspace' },
+          { href: '/', label: 'Home', key: 'HOME' },
+          { href: '/dashboard', label: 'Workspace', key: 'DASHBOARD' },
         ];
     }
   };
 
   const navLinks = getNavLinks();
+
+  const checkIsActive = (link: { href: string; key: string }) => {
+    if (isCandidatePortal) {
+      if (link.key === 'FIND_JOBS') return pathname?.startsWith('/jobs');
+      if (pathname?.startsWith('/dashboard')) {
+        return dashboardTab === link.key;
+      }
+      return false;
+    }
+    if (link.href.includes('#')) return false;
+    return pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
+  };
+
+  const handleCandidateLinkClick = (key: string) => {
+    if (key === 'APPLICATIONS' || key === 'PROFILE' || key === 'INBOX') {
+      setDashboardTab(key);
+      window.dispatchEvent(new CustomEvent('td-candidate-tab', { detail: key }));
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#ECEAF4] transition-all">
@@ -148,16 +199,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           {/* Clean Center Navigation (Desktop) */}
           <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
             {navLinks.map((link) => {
-              const isHashLink = link.href.includes('#');
-              const isActive = !isHashLink && (pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href)));
+              const isActive = checkIsActive(link);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all ${
+                  onClick={() => isCandidatePortal && handleCandidateLinkClick(link.key)}
+                  className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all ${
                     isActive
-                      ? 'text-[#532BE2] bg-[#F6F4FE] font-bold'
-                      : 'text-[#3F3B57] hover:text-[#170D45] hover:bg-[#F6F4FE]/60'
+                      ? 'text-[#532BE2] bg-[#EFEAFE] font-bold'
+                      : 'text-[#170D45] hover:text-[#532BE2] hover:bg-[#F6F4FE]'
                   }`}
                 >
                   {link.label}
@@ -166,21 +217,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             })}
           </nav>
 
-          {/* Right Actions: Sign In / Workspace Selector & Post a listing */}
+          {/* Right Actions: Candidate Avatar / Role Dropdown / Sign in & Post */}
           <div className="flex items-center space-x-3">
             
             {isAuthenticated ? (
               <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#E5E2F2] bg-[#F9F8FE] hover:bg-[#F1EDFD] text-xs font-bold text-[#170D45] transition-all"
-                  title="Switch Workspace or Account"
-                >
-                  <ActiveIcon className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
-                  <span className="hidden sm:inline">{currentConfig.label}</span>
-                  <span className="sm:hidden">{currentConfig.badge}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#6D6A85] shrink-0" />
-                </button>
+                {isCandidatePortal ? (
+                  <button
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className="flex items-center space-x-2 py-1 px-1.5 rounded-full hover:bg-[#F6F4FE] text-xs font-bold text-[#170D45] transition-all"
+                    title="Account & Role Settings"
+                  >
+                    <CandidateAvatar className="w-7 h-7" />
+                    <span className="hidden sm:inline">{currentUser.fullName.split(' ')[0]}</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#E5E2F2] bg-[#F9F8FE] hover:bg-[#F1EDFD] text-xs font-bold text-[#170D45] transition-all"
+                    title="Switch Workspace or Account"
+                  >
+                    <ActiveIcon className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
+                    <span className="hidden sm:inline">{currentConfig.label}</span>
+                    <span className="sm:hidden">{currentConfig.badge}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#6D6A85] shrink-0" />
+                  </button>
+                )}
 
                 {isDropdownOpen && (
                   <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-[#E5E2F2] shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">

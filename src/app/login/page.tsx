@@ -94,13 +94,13 @@ export default function LoginPage() {
       setErrorMsg(result.error || 'Authentication failed.');
       return;
     }
-    router.push('/dashboard');
+    router.push(result.user?.activeWorkspace === 'CANDIDATE' ? '/jobs' : '/dashboard');
   };
 
   const handleQuickLogin = (accountId: string) => {
     const loggedInUser = loginWithDemoRole(accountId);
     if (loggedInUser) {
-      router.push('/dashboard');
+      router.push(loggedInUser.activeWorkspace === 'CANDIDATE' ? '/jobs' : '/dashboard');
     }
   };
 
