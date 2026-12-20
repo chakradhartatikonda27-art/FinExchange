@@ -22,6 +22,7 @@ export default function DirectoryPage() {
       prof.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prof.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prof.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      prof.bio.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prof.skills.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesQual = qualFilter === 'ALL' || prof.primaryQualification === qualFilter || prof.title.toLowerCase().includes(qualFilter.toLowerCase());

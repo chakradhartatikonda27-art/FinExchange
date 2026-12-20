@@ -379,7 +379,9 @@ export default function HomePage() {
           <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
             <div className="px-5 py-3 border-b border-[#F0EEF8] flex items-center space-x-2 text-xs">
               <span className="font-extrabold text-[#170D45]">{activeService.label}</span>
-              <span className="text-[#5D5B76]">{displayServicePros.length} professionals</span>
+              <span className="text-[#5D5B76]">
+                {displayServicePros.length} {displayServicePros.length === 1 ? 'professional' : 'professionals'}
+              </span>
             </div>
 
             <div className="divide-y divide-[#F0EEF8]">
@@ -1005,15 +1007,22 @@ export default function HomePage() {
 
       {/* Floating Compare Banner */}
       {comparedCompanies.length > 0 && (
-        <div className="fixed bottom-16 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-40 bg-[#170D45] text-white px-6 py-3 rounded-2xl shadow-2xl border border-[#532BE2] flex items-center space-x-4 animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-16 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-[#170D45] text-white px-6 py-3 rounded-2xl shadow-2xl border border-[#532BE2] flex items-center space-x-4 animate-in fade-in slide-in-from-bottom-4">
           <span className="text-xs font-bold text-[#DDD6FB]">{comparedCompanies.length} Companies Selected for Comparison</span>
           <button
+            type="button"
             onClick={() => setIsCompareModalOpen(true)}
-            className="px-4 py-1.5 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs"
+            className="px-4 py-1.5 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs cursor-pointer"
           >
             Compare Now
           </button>
-          <button onClick={clearComparedCompanies} className="text-[#9E97C2] hover:text-white text-xs">Clear</button>
+          <button
+            type="button"
+            onClick={clearComparedCompanies}
+            className="text-[#9E97C2] hover:text-white text-xs cursor-pointer"
+          >
+            Clear
+          </button>
         </div>
       )}
 

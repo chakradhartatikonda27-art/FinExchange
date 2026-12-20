@@ -45,6 +45,10 @@ export default function JobsPage() {
       if (params.get('action') === 'post') {
         setIsPostJobOpen(true);
       }
+      const qParam = params.get('q');
+      if (qParam) {
+        setSearchQuery(qParam);
+      }
       const jobIdParam = params.get('id');
       if (jobIdParam) {
         const found = jobs.find(j => j.id === jobIdParam);
@@ -263,13 +267,13 @@ export default function JobsPage() {
             <CandidateAvatar className="w-10 h-10" />
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-[#170D45] truncate">
-                {isAuthenticated ? currentUser.fullName : candidateProfile.fullName}
+                {isAuthenticated ? currentUser.fullName : 'Job Seeker'}
               </p>
               <Link
                 href={isAuthenticated ? '/dashboard?tab=PROFILE' : '/login?role=CANDIDATE'}
                 className="text-[11px] font-bold text-[#532BE2] hover:underline block mt-0.5"
               >
-                View profile
+                {isAuthenticated ? 'View profile' : 'Sign in to apply'}
               </Link>
             </div>
           </div>

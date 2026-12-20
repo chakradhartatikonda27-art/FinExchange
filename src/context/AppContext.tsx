@@ -492,6 +492,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setIsAuthenticated(false);
     setCurrentUser(PUBLIC_GUEST_USER);
+    setComparedCompanyIds([]);
     persistSession(false, PUBLIC_GUEST_USER);
   };
 
