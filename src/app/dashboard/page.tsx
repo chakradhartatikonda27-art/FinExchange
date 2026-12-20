@@ -13,6 +13,7 @@ import { JobDetailsModal } from '../../components/JobDetailsModal';
 import { PostJobModal } from '../../components/PostJobModal';
 import { CandidateAvatar } from '../../components/Illustrations';
 import { RecruiterPortal } from '../../components/RecruiterPortal';
+import { ProfessionalPortal } from '../../components/ProfessionalPortal';
 import { ProfessionalCard } from '../../components/ProfessionalCard';
 import { MiniCvModal } from '../../components/MiniCvModal';
 import { CompanyCard } from '../../components/CompanyCard';
@@ -663,6 +664,13 @@ export default function DashboardPage() {
     return <RecruiterPortal />;
   }
 
+  // -------------------------------------------------------------
+  // WORKSPACE 3: PROFESSIONAL — Sidebar Professionals Portal
+  // -------------------------------------------------------------
+  if (activeWorkspace === 'PROFESSIONAL') {
+    return <ProfessionalPortal />;
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20 pt-2 px-4 sm:px-6">
       
@@ -751,12 +759,10 @@ export default function DashboardPage() {
               <span className="text-xs text-slate-500 font-medium">Filtered strictly for {activeWorkspace.replace('_', ' ')}</span>
             </div>
             <h3 className="text-sm font-extrabold text-slate-900 mt-1">
-              {activeWorkspace === 'PROFESSIONAL' && `${serviceRequirements.length} Active Virtual CFO & Consulting Mandates`}
               {activeWorkspace === 'COMPANY_BUYER' && `${companyBuyerMatches[0]?.matchScore || 92}% Acquisition Overlap Across ${companies.length} Listed Entities`}
               {activeWorkspace === 'COMPANY_SELLER' && `${buyRequests.length} Active Buyer Requirements Matching Your Entity Category`}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              {activeWorkspace === 'PROFESSIONAL' && 'Respond to retainership invitations and technical peer discussions.'}
               {activeWorkspace === 'COMPANY_BUYER' && (companyBuyerMatches[0]?.matchReasons.slice(0, 2).join(' • ') || 'Inspect company ROC/GST compliance, financials & NDA vaults.')}
               {activeWorkspace === 'COMPANY_SELLER' && 'Manage your entities for sale, inspect buyer mandates & grant NDA vault access.'}
             </p>
@@ -769,156 +775,6 @@ export default function DashboardPage() {
           </span>
         </div>
       </div>
-
-      {/* -------------------------------------------------------------
-          WORKSPACE 3: PROFESSIONAL (MINI-CV & DIRECT HIRE)
-      ------------------------------------------------------------- */}
-      {activeWorkspace === 'PROFESSIONAL' && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex items-center space-x-2 overflow-x-auto no-scrollbar touch-pan-x">
-            <button
-              onClick={() => setProfessionalSubTab('MINI_CV')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'MINI_CV' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              My Mini-CV Profile
-            </button>
-
-            <button
-              onClick={() => setProfessionalSubTab('SERVICES')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'SERVICES' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Service Mandates ({serviceRequirements.length})
-            </button>
-
-            <button
-              onClick={() => setProfessionalSubTab('INVITATIONS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'INVITATIONS' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Inbound Invitations
-            </button>
-
-            <button
-              onClick={() => setProfessionalSubTab('COMMUNITY_QA')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'COMMUNITY_QA' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Technical Q&amp;A
-            </button>
-
-            <button
-              onClick={() => setProfessionalSubTab('TOPICS')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'TOPICS' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Topic Channels
-            </button>
-
-            <button
-              onClick={() => setProfessionalSubTab('INBOX')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 touch-manipulation ${
-                professionalSubTab === 'INBOX' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Direct Client Inbox
-            </button>
-          </div>
-
-          {professionalSubTab === 'MINI_CV' && (
-            <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-violet-500 p-6 space-y-6">
-              <div className="flex justify-between items-start">
-                <div>
-                  <span className="px-2.5 py-1 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold uppercase tracking-wider">
-                    {myProfessionalProfile?.title || 'Verified Finance & Compliance Professional'}
-                  </span>
-                  <h2 className="text-xl font-black text-slate-900 mt-2">{currentUser.fullName}</h2>
-                  <p className="text-xs text-slate-500">
-                    {currentUser.companyName} {currentUser.icaiNumber ? `• Membership ID: ${currentUser.icaiNumber}` : ''}
-                  </p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center space-x-1">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Verified Professional</span>
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                  <h4 className="font-extrabold text-slate-900">Key Expertise &amp; Skills</h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(myProfessionalProfile?.skills || ['ROC Filings', 'Companies Act 2013', 'SEBI Compliance', 'Secretarial Audit', 'Mergers']).map(s => (
-                      <span key={s} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                  <h4 className="font-extrabold text-slate-900">Availability &amp; Retainership</h4>
-                  <p className="text-slate-600">
-                    {myProfessionalProfile?.bio || 'Available for Part-Time Advisory, Secretarial Audits, & Virtual CFO Retainerships.'}
-                  </p>
-                  <span className="inline-block text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                    ✓ Open to Platform Enquiries
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {professionalSubTab === 'SERVICES' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Active Professional Service Mandates</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {serviceRequirements.map(srv => (
-                  <div key={srv.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
-                    <div className="flex justify-between items-start">
-                      <span className="font-extrabold text-slate-900 text-sm">{srv.serviceType}</span>
-                      <span className="font-extrabold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg border border-violet-200">
-                        {srv.budgetDisplay}
-                      </span>
-                    </div>
-                    <p className="text-slate-600">{srv.industry} • {srv.location}</p>
-                    <p className="text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">{srv.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {professionalSubTab === 'INVITATIONS' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-slate-900">Recruiter &amp; Client Direct Invitations</h3>
-              <div className="space-y-3">
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-slate-900 block">Solenis GSS India - Secretarial &amp; Compliance Retainership</span>
-                    <span className="text-slate-500">Inbound request for quarterly board compliance &amp; FEMA advisory.</span>
-                  </div>
-                  <button
-                    onClick={() => setProfessionalSubTab('INBOX')}
-                    className="px-3 py-1.5 bg-blue-600 text-white rounded-xl font-bold"
-                  >
-                    Respond
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {professionalSubTab === 'COMMUNITY_QA' && <CommunityQuestions />}
-          {professionalSubTab === 'TOPICS' && <TopicChannels />}
-          {professionalSubTab === 'INBOX' && <CentralInbox scope="JOBS" />}
-        </div>
-      )}
 
       {/* -------------------------------------------------------------
           WORKSPACE 4: COMPANY BUYER (ACQUISITION)

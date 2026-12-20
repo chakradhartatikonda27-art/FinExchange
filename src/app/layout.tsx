@@ -23,16 +23,18 @@ function AppShell({
   const { isAuthenticated, activeWorkspace } = useApp();
 
   const isHomePage = pathname === '/';
-  const isRecruiterSidebarPortal =
-    isAuthenticated && activeWorkspace === 'RECRUITER' && pathname === '/dashboard';
+  const isSidebarPortal =
+    isAuthenticated &&
+    (activeWorkspace === 'RECRUITER' || activeWorkspace === 'PROFESSIONAL') &&
+    pathname === '/dashboard';
 
   return (
     <>
-      {!isRecruiterSidebarPortal && <Navbar onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && <Navbar onOpenCreateModal={onOpenCreateModal} />}
 
       <main
         className={
-          isHomePage || isRecruiterSidebarPortal
+          isHomePage || isSidebarPortal
             ? 'flex-1 w-full'
             : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'
         }
@@ -47,7 +49,7 @@ function AppShell({
         />
       )}
 
-      {!isRecruiterSidebarPortal && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
     </>
   );
 }
