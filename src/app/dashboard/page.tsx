@@ -8,6 +8,7 @@ import { CandidateAvatar } from '../../components/Illustrations';
 import { RecruiterPortal } from '../../components/RecruiterPortal';
 import { ProfessionalPortal } from '../../components/ProfessionalPortal';
 import { CompanyPortal } from '../../components/CompanyPortal';
+import { BuyerPortal } from '../../components/BuyerPortal';
 import {
   FileText,
   LogIn,
@@ -128,9 +129,16 @@ export default function DashboardPage() {
   }
 
   // -------------------------------------------------------------
-  // WORKSPACE 4 & 5: COMPANY BUYER / SELLER — Sidebar Companies Portal
+  // WORKSPACE 4: COMPANY BUYER — Dedicated Sidebar Buyer Portal
   // -------------------------------------------------------------
-  if (activeWorkspace === 'COMPANY_BUYER' || activeWorkspace === 'COMPANY_SELLER') {
+  if (activeWorkspace === 'COMPANY_BUYER') {
+    return <BuyerPortal />;
+  }
+
+  // -------------------------------------------------------------
+  // WORKSPACE 5: COMPANY SELLER — Sidebar Companies Portal
+  // -------------------------------------------------------------
+  if (activeWorkspace === 'COMPANY_SELLER') {
     return <CompanyPortal />;
   }
 
