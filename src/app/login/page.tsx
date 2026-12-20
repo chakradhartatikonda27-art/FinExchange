@@ -70,6 +70,9 @@ export default function LoginPage() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'register') {
+        setMode('REGISTER');
+      }
       const roleParam = params.get('role')?.toUpperCase();
       if (roleParam) {
         const matched = demoAccounts.find(acc => acc.badge === roleParam || acc.user.activeWorkspace === roleParam);
@@ -171,17 +174,17 @@ export default function LoginPage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-20 pt-2">
       {/* Current Session Banner */}
       {isAuthenticated && (
-        <div className="bg-blue-50 text-slate-900 rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs border border-blue-200">
+        <div className="bg-[#F6F4FE] text-[#170D45] rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs border border-[#DDD6FB]">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#0E9F6E] text-white flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-blue-700 uppercase tracking-wider">
+              <p className="text-xs font-extrabold text-[#532BE2] uppercase tracking-wider">
                 Currently Signed In ({currentUser.activeWorkspace.replace('_', ' ')})
               </p>
-              <p className="text-sm font-extrabold text-slate-900">
-                {currentUser.fullName} <span className="text-slate-600 font-medium text-xs">({currentUser.email})</span>
+              <p className="text-sm font-extrabold text-[#170D45]">
+                {currentUser.fullName} <span className="text-[#5D5B76] font-medium text-xs">({currentUser.email})</span>
               </p>
             </div>
           </div>
@@ -189,13 +192,13 @@ export default function LoginPage() {
           <div className="flex items-center space-x-2 w-full sm:w-auto">
             <button
               onClick={() => router.push('/dashboard')}
-              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold transition-colors"
             >
               Go to Workspace
             </button>
             <button
               onClick={logout}
-              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-blue-200 transition-colors"
+              className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F6F4FE] text-[#170D45] text-xs font-bold border border-[#DDD6FB] transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -213,7 +216,7 @@ export default function LoginPage() {
               <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm ring-1 ring-slate-200 shrink-0">
                 <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
               </div>
-              <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+              <span className="inline-flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#532BE2] bg-[#F6F4FE] px-2.5 py-1 rounded-lg border border-[#DDD6FB]">
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Unified Platform Access</span>
               </span>
@@ -306,7 +309,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
+                className="w-full py-3 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
               >
                 <span>Sign In to Workspace</span>
                 <ArrowRight className="w-4 h-4" />
@@ -427,7 +430,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
+                className="w-full py-3 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all"
               >
                 <span>Create Account &amp; Enter Workspace</span>
                 <ArrowRight className="w-4 h-4" />
@@ -440,8 +443,8 @@ export default function LoginPage() {
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-black text-slate-900 flex items-center space-x-2">
-                <Layers className="w-5 h-5 text-blue-600" />
+              <h2 className="text-xl font-black text-[#170D45] flex items-center space-x-2">
+                <Layers className="w-5 h-5 text-[#532BE2]" />
                 <span>Separate Role Logins</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -511,7 +514,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickLogin(acc.id)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-2xs transition-all"
+                      className="flex-1 py-2 px-3 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-2xs transition-all"
                     >
                       <LogIn className="w-3.5 h-3.5" />
                       <span>1-Click Sign In</span>

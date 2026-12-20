@@ -60,7 +60,7 @@ export default function CompaniesPage() {
 
           <button
             onClick={() => setIsSellWizardOpen(true)}
-            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
+            className="px-4 py-2 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
           >
             <PlusCircle className="w-4 h-4" />
             <span>List Company for Sale</span>
@@ -108,15 +108,15 @@ export default function CompaniesPage() {
       </div>
 
       {/* Buyer Requirements Block */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-[#F6F4FE] border border-[#DDD6FB] rounded-2xl p-6 space-y-4">
         <div className="flex justify-between items-center">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Active Buyer Requirements</h3>
-            <p className="text-xs text-slate-500">Specific company acquisition requests submitted by buyers</p>
+            <h3 className="text-sm font-bold text-[#170D45]">Active Buyer Requirements</h3>
+            <p className="text-xs text-[#5D5B76]">Specific company acquisition requests submitted by buyers</p>
           </div>
           <button
             onClick={() => setIsBuyRequestOpen(true)}
-            className="text-xs font-bold text-blue-600 hover:underline"
+            className="text-xs font-bold text-[#532BE2] hover:underline"
           >
             + Post Requirement
           </button>
@@ -124,10 +124,10 @@ export default function CompaniesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {buyRequests.map(req => (
-            <div key={req.id} className="bg-white p-4 rounded-xl border border-slate-200 text-xs space-y-1">
-              <div className="flex justify-between font-bold text-slate-900">
+            <div key={req.id} className="bg-white p-4 rounded-xl border border-[#E5E2F2] text-xs space-y-1">
+              <div className="flex justify-between font-bold text-[#170D45]">
                 <span>{req.preferredIndustry} Entity Wanted</span>
-                <span className="text-blue-700">{req.budgetDisplay}</span>
+                <span className="text-[#532BE2]">{req.budgetDisplay}</span>
               </div>
               <p className="text-slate-600">Location: {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Years</p>
               <p className="text-slate-500 italic">"{req.specificRequirements}"</p>

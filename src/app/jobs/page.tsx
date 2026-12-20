@@ -56,7 +56,7 @@ export default function JobsPage() {
           </span>
           <button
             onClick={() => setIsPostJobOpen(true)}
-            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all"
+            className="px-4 py-2 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Post Job</span>
@@ -117,7 +117,7 @@ export default function JobsPage() {
               key={cat}
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 touch-manipulation ${
-                categoryFilter === cat ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                categoryFilter === cat ? 'bg-[#170D45] text-white' : 'bg-[#F3F1FA] text-[#5D5B76] hover:text-[#170D45]'
               }`}
             >
               {cat === 'ALL' ? 'All Opportunities' : cat === 'INTERNSHIP' ? 'Articleship & Internships' : 'Full-Time Jobs'}

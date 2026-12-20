@@ -75,7 +75,7 @@ export const ProfessionalCard: React.FC<ProfessionalCardProps> = ({ profile, onC
 
         <button
           onClick={() => onContact(profile)}
-          className="py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 transition-colors shrink-0"
+          className="py-1.5 px-3 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs flex items-center space-x-1 transition-colors shrink-0"
         >
           <Mail className="w-3.5 h-3.5" />
           <span>Contact</span>

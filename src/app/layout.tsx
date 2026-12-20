@@ -1,16 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import './globals.css';
 import { AppProvider } from '../context/AppContext';
 import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
 import { BottomNav } from '../components/BottomNav';
 import { QuickPostModal } from '../components/QuickPostModal';
 import { CreateListingModal } from '../components/CreateListingModal';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isQuickPostOpen, setIsQuickPostOpen] = useState(false);
+
+  const isHomePage = pathname === '/';
 
   const handleSelectCreateOption = (option: 'JOB' | 'SELL_COMPANY' | 'BUY_COMPANY' | 'PROFESSIONAL_SERVICE' | 'WHATSAPP_AI' | 'SERVICE_REQUIREMENT') => {
     if (option === 'WHATSAPP_AI') {
@@ -36,18 +41,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#1d4ed8" />
+        <meta name="theme-color" content="#532BE2" />
         <link rel="icon" href="/logo.jpg" type="image/jpeg" />
         <link rel="apple-touch-icon" href="/logo.jpg" />
         <link rel="manifest" href="/manifest.json" />
       </head>
-      <body className="bg-[#F4F8FF] min-h-screen flex flex-col pb-16 md:pb-0">
+      <body className="bg-white min-h-screen flex flex-col pb-16 md:pb-0 text-[#170D45]">
         <AppProvider>
           <Navbar onOpenCreateModal={() => setIsCreateModalOpen(true)} />
           
-          <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+          <main className={isHomePage ? 'flex-1 w-full' : 'flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6'}>
             {children}
           </main>
+
+          <Footer
+            onOpenCreateModal={() => setIsCreateModalOpen(true)}
+            onOpenQuickPost={() => setIsQuickPostOpen(true)}
+          />
 
           <BottomNav onOpenCreateModal={() => setIsCreateModalOpen(true)} />
           

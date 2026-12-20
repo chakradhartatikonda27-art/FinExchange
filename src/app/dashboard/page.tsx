@@ -185,22 +185,22 @@ export default function DashboardPage() {
     <div className="max-w-6xl mx-auto space-y-6 pb-20 pt-2 px-4 sm:px-6">
       
       {/* Top Banner & Dynamic Role Switcher Bar */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
+      <div className="bg-gradient-to-r from-[#170D45] via-[#2A1878] to-[#532BE2] text-white rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-white text-blue-700 text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+              <span className="px-3 py-1 rounded-full bg-white text-[#532BE2] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
                 Active Role: {activeWorkspace.replace('_', ' ')}
               </span>
               {currentUser.isIdentityVerified && (
-                <span className="flex items-center space-x-1 text-xs text-white font-semibold bg-blue-800/60 px-2.5 py-0.5 rounded-full border border-blue-400/50">
+                <span className="flex items-center space-x-1 text-xs text-white font-semibold bg-[#0E9F6E]/90 px-2.5 py-0.5 rounded-full">
                   <ShieldCheck className="w-3.5 h-3.5 text-white" />
                   <span>{currentUser.icaiNumber ? `Verified (${currentUser.icaiNumber})` : 'Credential Verified'}</span>
                 </span>
               )}
               <Link
                 href="/login"
-                className="text-[11px] font-bold text-blue-100 hover:text-white underline underline-offset-2 ml-1"
+                className="text-[11px] font-bold text-[#DDD6FB] hover:text-white underline underline-offset-2 ml-1"
               >
                 Switch Role Login
               </Link>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
               Welcome, {currentUser.fullName}
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100 mt-1">
+            <p className="text-xs sm:text-sm text-[#DDD6FB] mt-1">
               {currentUser.companyName ? `${currentUser.companyName} • ` : ''}
               Showing tools, pipelines, and listings adapted for your signed-in role.
             </p>
@@ -216,15 +216,15 @@ export default function DashboardPage() {
 
           {/* Quick Role / Workspace Tabs inside Banner (only enabled workspaces for this account) */}
           {currentUser.availableWorkspaces.length > 1 ? (
-            <div className="w-full md:w-auto bg-blue-800/60 p-1.5 rounded-2xl border border-blue-500/50 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
+            <div className="w-full md:w-auto bg-white/10 p-1.5 rounded-2xl border border-white/15 flex items-center justify-between sm:justify-start space-x-1 overflow-x-auto no-scrollbar">
               {currentUser.availableWorkspaces.map(ws => (
                 <button
                   key={ws}
                   onClick={() => switchWorkspace(ws)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     activeWorkspace === ws
-                      ? 'bg-white text-blue-800 shadow-md scale-105'
-                      : 'text-blue-100 hover:text-white hover:bg-blue-700/60'
+                      ? 'bg-[#F6B519] text-[#170D45] shadow-md scale-105'
+                      : 'text-[#DDD6FB] hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {ws === 'CANDIDATE' && 'Job Seeker'}
@@ -239,14 +239,14 @@ export default function DashboardPage() {
             <div className="flex items-center space-x-2 shrink-0">
               <Link
                 href="/login"
-                className="px-3.5 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-xs flex items-center space-x-1.5"
+                className="px-3.5 py-2 rounded-xl bg-white text-[#170D45] hover:bg-[#F6F4FE] text-xs font-extrabold shadow-xs flex items-center space-x-1.5"
               >
-                <KeyRound className="w-3.5 h-3.5 text-blue-600" />
+                <KeyRound className="w-3.5 h-3.5 text-[#532BE2]" />
                 <span>Switch Role</span>
               </Link>
               <button
                 onClick={logout}
-                className="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold border border-blue-500/60"
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20"
               >
                 Sign Out
               </button>

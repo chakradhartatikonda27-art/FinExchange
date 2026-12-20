@@ -128,7 +128,7 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({ company, onSelect, onE
 
         <button
           onClick={() => onEnquire(company)}
-          className="py-2 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1 shadow-xs transition-colors"
+          className="py-2 px-3.5 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs flex items-center space-x-1 shadow-xs transition-colors"
         >
           <span>Send Enquiry</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

@@ -57,7 +57,7 @@ export default function DirectoryPage() {
           <p className="text-xs text-slate-500">Identity & credential verified Chartered Accountants, CMAs, CSs & CFOs</p>
         </div>
 
-        <div className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+        <div className="text-xs font-bold text-[#532BE2] bg-[#F6F4FE] px-3 py-1 rounded-full border border-[#DDD6FB]">
           {filteredProfessionals.length} Verified Profiles
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function DirectoryPage() {
               key={role}
               onClick={() => setQualFilter(role)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shrink-0 touch-manipulation ${
-                qualFilter === role ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                qualFilter === role ? 'bg-[#170D45] text-white' : 'bg-[#F3F1FA] text-[#5D5B76] hover:text-[#170D45]'
               }`}
             >
               {role === 'ALL' ? 'All Roles' : role}

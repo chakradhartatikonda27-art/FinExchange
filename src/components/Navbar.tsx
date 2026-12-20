@@ -5,19 +5,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { WorkspaceRole } from '../types';
-import { 
-  ChevronDown, 
-  Check, 
+import {
+  ChevronDown,
+  Check,
   Briefcase,
   Building,
   UserCheck,
   Search,
   PlusCircle,
   Shield,
-  LogIn,
   LogOut,
-  KeyRound,
-  Sparkles
+  KeyRound
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -78,10 +76,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const getNavLinks = () => {
     if (!isAuthenticated) {
       return [
-        { href: '/', label: 'Home' },
         { href: '/jobs', label: 'Jobs' },
-        { href: '/companies', label: 'Companies' },
         { href: '/directory', label: 'Professionals' },
+        { href: '/companies', label: 'Companies' },
+        { href: '/#verification', label: 'Verification' },
       ];
     }
 
@@ -129,20 +127,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const navLinks = getNavLinks();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#ECEAF4] transition-all">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center space-x-2.5 group">
-            <div className="w-9 h-9 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-slate-200/80 group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center space-x-2.5 group shrink-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
               <img
                 src="/logo.jpg"
                 alt="Tax Destinations"
                 className="w-full h-full object-cover scale-105"
               />
             </div>
-            <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-blue-700 transition-colors">
+            <span className="text-[15px] font-extrabold tracking-tight text-[#170D45] group-hover:text-[#532BE2] transition-colors">
               Tax Destinations
             </span>
           </Link>
@@ -150,15 +148,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           {/* Clean Center Navigation (Desktop) */}
           <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
+              const isHashLink = link.href.includes('#');
+              const isActive = !isHashLink && (pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href)));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-all ${
                     isActive
-                      ? 'text-slate-900 bg-slate-100 font-extrabold shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      ? 'text-[#532BE2] bg-[#F6F4FE] font-bold'
+                      : 'text-[#3F3B57] hover:text-[#170D45] hover:bg-[#F6F4FE]/60'
                   }`}
                 >
                   {link.label}
@@ -167,30 +166,30 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             })}
           </nav>
 
-          {/* Right Actions: Auth / Workspace Selector & Create Button */}
-          <div className="flex items-center space-x-2.5">
+          {/* Right Actions: Sign In / Workspace Selector & Post a listing */}
+          <div className="flex items-center space-x-3">
             
             {isAuthenticated ? (
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs"
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#E5E2F2] bg-[#F9F8FE] hover:bg-[#F1EDFD] text-xs font-bold text-[#170D45] transition-all"
                   title="Switch Workspace or Account"
                 >
-                  <ActiveIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <ActiveIcon className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
                   <span className="hidden sm:inline">{currentConfig.label}</span>
                   <span className="sm:hidden">{currentConfig.badge}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#6D6A85] shrink-0" />
                 </button>
 
                 {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-                    <div className="px-3.5 py-2 border-b border-slate-100">
-                      <span className="block text-xs font-extrabold text-slate-900 truncate">{currentUser.fullName}</span>
-                      <span className="block text-[10px] text-slate-500 truncate">{currentUser.email}</span>
+                  <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-[#E5E2F2] shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+                    <div className="px-3.5 py-2 border-b border-[#F1EFF8]">
+                      <span className="block text-xs font-extrabold text-[#170D45] truncate">{currentUser.fullName}</span>
+                      <span className="block text-[10px] text-[#5D5B76] truncate">{currentUser.email}</span>
                     </div>
 
-                    <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#7A7792]">
                       {currentUser.availableWorkspaces.length > 1 ? 'Switch Workspace Role' : 'Active Role'}
                     </div>
 
@@ -207,33 +206,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                             switchWorkspace(roleKey);
                             setIsDropdownOpen(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs hover:bg-slate-50 transition-colors ${
-                            isSelected ? 'bg-slate-50 font-extrabold text-slate-900' : 'text-slate-600 font-medium'
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs hover:bg-[#F6F4FE] transition-colors ${
+                            isSelected ? 'bg-[#F6F4FE] font-extrabold text-[#170D45]' : 'text-[#4B4A62] font-medium'
                           }`}
                         >
                           <div className="flex items-center space-x-2">
-                            <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`} />
+                            <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#532BE2]' : 'text-[#7A7792]'}`} />
                             <span>{cfg.label}</span>
                           </div>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#532BE2]" />}
                         </button>
                       );
                     })}
 
-                    <div className="pt-1.5 mt-1 border-t border-slate-100 px-3 py-1 space-y-1">
+                    <div className="pt-1.5 mt-1 border-t border-[#F1EFF8] px-3 py-1 space-y-1">
                       <button
                         onClick={() => {
                           const nextTier = currentUser.subscriptionTier === 'FREE' ? 'PRO_BUYER' : 'FREE';
                           switchSubscriptionTier(nextTier);
                         }}
-                        className="w-full py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-between"
+                        className="w-full py-1 text-[11px] font-semibold text-[#5D5B76] hover:text-[#170D45] flex items-center justify-between"
                         title="Toggle between Masked & Unmasked view for demo"
                       >
                         <span className="flex items-center space-x-1.5">
-                          <Shield className="w-3.5 h-3.5 text-slate-400" />
+                          <Shield className="w-3.5 h-3.5 text-[#7A7792]" />
                           <span>Privacy View:</span>
                         </span>
-                        <span className="font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded text-[10px]">
+                        <span className="font-bold text-[#532BE2] bg-[#F6F4FE] px-1.5 py-0.5 rounded text-[10px]">
                           {currentUser.subscriptionTier === 'FREE' ? 'Masked' : 'Unmasked'}
                         </span>
                       </button>
@@ -241,9 +240,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                       <Link
                         href="/login"
                         onClick={() => setIsDropdownOpen(false)}
-                        className="w-full py-1.5 text-[11px] font-bold text-slate-700 hover:text-blue-700 flex items-center space-x-1.5"
+                        className="w-full py-1.5 text-[11px] font-bold text-[#170D45] hover:text-[#532BE2] flex items-center space-x-1.5"
                       >
-                        <KeyRound className="w-3.5 h-3.5 text-slate-400" />
+                        <KeyRound className="w-3.5 h-3.5 text-[#7A7792]" />
                         <span>Role Logins / Switch Account</span>
                       </Link>
 
@@ -264,22 +263,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition-all shadow-2xs"
+                className="px-2.5 py-1.5 text-[13px] font-semibold text-[#170D45] hover:text-[#532BE2] transition-colors"
               >
-                <LogIn className="w-3.5 h-3.5 text-blue-600" />
-                <span>Sign In</span>
+                Sign in
               </Link>
             )}
 
-            {/* Primary AI Action Button (hidden for Candidate-only login so workspace stays focused) */}
+            {/* Primary CTA Button matching PDF ("Post a listing") */}
             {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
               <button
                 onClick={onOpenCreateModal}
-                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-xs transition-all active:scale-95"
+                className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
                 title="Create Listing or Paste WhatsApp Post with AI"
               >
-                <Sparkles className="w-3.5 h-3.5 text-blue-100 animate-pulse shrink-0" />
-                <span>AI Post</span>
+                Post a listing
               </button>
             )}
 

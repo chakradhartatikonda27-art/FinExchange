@@ -4,10 +4,22 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --td-indigo: #170D45;
+  --td-violet: #532BE2;
+  --td-lavender: #F6F4FE;
+  --td-gold: #F6B519;
+  --td-emerald: #0E9F6E;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  background-color: #F4F8FF;
-  color: #0F172A;
+  background-color: #FFFFFF;
+  color: #170D45;
   -webkit-font-smoothing: antialiased;
 }
 

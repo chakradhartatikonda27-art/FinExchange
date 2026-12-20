@@ -127,7 +127,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect, onApply }) => {
 
         <button
           onClick={() => onApply(job)}
-          className="py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-colors"
+          className="py-2 px-4 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-colors"
         >
           Apply Now
         </button>
