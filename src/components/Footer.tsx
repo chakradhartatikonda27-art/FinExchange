@@ -34,22 +34,22 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
   return (
     <footer className="bg-[#150B42] text-white">
       {/* Pre-Footer Dark Indigo CTA Band */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-center border-b border-white/10">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white max-w-md mx-auto leading-snug">
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 pt-16 pb-14 text-center border-b border-[#2B1F63]">
+        <h2 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-white max-w-md mx-auto leading-snug">
           Your next role, hire or company is one post away
         </h2>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={onOpenCreateModal}
-            className="px-5 py-2.5 rounded-lg bg-[#F6B519] hover:bg-[#E4A510] text-[#170D45] font-extrabold text-xs shadow-sm transition-colors"
+            className="px-5 py-2.5 rounded-md bg-[#F6B519] hover:bg-[#E4A510] text-[#170D45] font-extrabold text-xs shadow-sm transition-colors"
           >
             Post a listing
           </button>
 
           <Link
             href="/login?mode=register"
-            className="px-5 py-2.5 rounded-lg border border-white/25 hover:border-white/50 text-white font-bold text-xs hover:bg-white/5 transition-colors"
+            className="px-5 py-2.5 rounded-md border border-white/25 hover:border-white/50 text-white font-bold text-xs hover:bg-white/5 transition-colors"
           >
             Create a profile
           </Link>
@@ -57,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
       </div>
 
       {/* 4-Column Dark Indigo Footer */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-xs">
           {/* Col 1: Brand & Entity Details */}
           <div className="space-y-3">

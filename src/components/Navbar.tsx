@@ -128,19 +128,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#ECEAF4] transition-all">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center space-x-2.5 group shrink-0">
-            <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center space-x-2 group shrink-0">
+            <div className="w-7 h-7 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
               <img
                 src="/logo.jpg"
                 alt="Tax Destinations"
                 className="w-full h-full object-cover scale-105"
               />
             </div>
-            <span className="text-[15px] font-extrabold tracking-tight text-[#170D45] group-hover:text-[#532BE2] transition-colors">
+            <span className="text-[14px] font-extrabold tracking-tight text-[#170D45] group-hover:text-[#532BE2] transition-colors">
               Tax Destinations
             </span>
           </Link>
@@ -273,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             {(!isAuthenticated || activeWorkspace !== 'CANDIDATE') && (
               <button
                 onClick={onOpenCreateModal}
-                className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+                className="px-3.5 py-2 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
                 title="Create Listing or Paste WhatsApp Post with AI"
               >
                 Post a listing

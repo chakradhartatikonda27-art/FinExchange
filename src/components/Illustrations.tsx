@@ -3,21 +3,21 @@
 import React from 'react';
 
 export const FindJobsIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 132" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="132" fill="#E6DEFB" />
-    {/* Soft white analytics card */}
-    <rect x="64" y="16" width="152" height="100" rx="14" fill="#FFFFFF" />
-    {/* Bar chart */}
-    <rect x="92" y="64" width="16" height="32" rx="4" fill="#532BE2" />
-    <rect x="116" y="48" width="16" height="48" rx="4" fill="#8B6CE8" />
-    <rect x="140" y="68" width="16" height="28" rx="4" fill="#5DA3EA" />
-    <rect x="164" y="34" width="16" height="62" rx="4" fill="#F6B519" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#E5DCFC" />
+    {/* Crisp white floating card */}
+    <rect x="66" y="18" width="148" height="106" rx="14" fill="#FFFFFF" />
+    {/* 4 colorful bars matching reference */}
+    <rect x="92" y="66" width="16" height="36" rx="4" fill="#4628D8" />
+    <rect x="116" y="54" width="16" height="48" rx="4" fill="#634CE6" />
+    <rect x="140" y="38" width="16" height="64" rx="4" fill="#F6B519" />
+    <rect x="164" y="62" width="16" height="40" rx="4" fill="#3C99DC" />
     {/* Gold Rupee Coin */}
-    <circle cx="212" cy="96" r="22" fill="#F6B519" />
-    <circle cx="212" cy="96" r="18" fill="#F8C23A" />
+    <circle cx="212" cy="102" r="23" fill="#F6B519" />
+    <circle cx="212" cy="102" r="19" fill="#FAC136" />
     <text
       x="212"
-      y="104"
+      y="110"
       textAnchor="middle"
       fill="#170D45"
       fontSize="22"
@@ -30,64 +30,65 @@ export const FindJobsIllustration: React.FC = () => (
 );
 
 export const DiscoverProfessionalsIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 132" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="132" fill="#F8E7BE" />
-    {/* Hair back */}
-    <path d="M97 58C97 26 116 14 140 14C164 14 183 26 183 58V92H97V58Z" fill="#23124E" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#FAE8BF" />
+    {/* Rounded dark hair bob silhouette */}
+    <ellipse cx="140" cy="60" rx="44" ry="44" fill="#23124E" />
+    <rect x="96" y="54" width="88" height="44" rx="14" fill="#23124E" />
     {/* Teal blazer shoulders */}
-    <path d="M72 132C72 106 96 92 140 92C184 92 208 106 208 132H72Z" fill="#0E8875" />
-    {/* Collar V-neck */}
-    <path d="M123 92L140 116L157 92H123Z" fill="#FFFFFF" />
-    <path d="M130 92L140 107L150 92H130Z" fill="#C9A077" />
+    <path d="M74 144C74 114 98 98 140 98C182 98 206 114 206 144H74Z" fill="#0B7D72" />
+    {/* Crisp white V-collar */}
+    <path d="M124 98L140 124L156 98H124Z" fill="#FFFFFF" />
     {/* Neck */}
-    <rect x="131" y="79" width="18" height="18" rx="8" fill="#C99268" />
+    <rect x="131" y="84" width="18" height="18" rx="8" fill="#8C5638" />
     {/* Ears */}
-    <circle cx="111" cy="59" r="6" fill="#C99268" />
-    <circle cx="169" cy="59" r="6" fill="#C99268" />
-    {/* Face */}
-    <rect x="113" y="29" width="54" height="58" rx="27" fill="#D59D73" />
-    {/* Hair swoop */}
-    <path d="M111 47C115 27 131 20 147 21C162 22 170 33 171 48C160 40 151 34 141 32C130 39 120 44 111 47Z" fill="#23124E" />
-    {/* Eyes & smile */}
-    <circle cx="128" cy="55" r="2.7" fill="#170D45" />
-    <circle cx="152" cy="55" r="2.7" fill="#170D45" />
-    <path d="M133 69C136.5 73 143.5 73 147 69" stroke="#5A281A" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="111" cy="62" r="6" fill="#8C5638" />
+    <circle cx="169" cy="62" r="6" fill="#8C5638" />
+    {/* Warm face */}
+    <rect x="113" y="30" width="54" height="60" rx="27" fill="#9D6242" />
+    {/* Curved dark hair bangs */}
+    <path d="M111 49C116 28 134 22 150 24C164 26 170 36 170 50C158 41 149 36 139 34C129 41 119 46 111 49Z" fill="#23124E" />
+    {/* Subtle eyes & friendly bright smile */}
+    <circle cx="128" cy="57" r="2.6" fill="#170D45" />
+    <circle cx="152" cy="57" r="2.6" fill="#170D45" />
+    <path d="M132 71C136 76 144 76 148 71" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
   </svg>
 );
 
 export const ExploreCompaniesIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 132" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="132" fill="#C9ECE3" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#CBECE2" />
     {/* Ground diamond shadow */}
-    <path d="M140 124L84 96L140 68L196 96L140 124Z" fill="#B2DFD4" />
-    {/* Building top roof */}
-    <path d="M140 14L176 32L140 50L104 32L140 14Z" fill="#46B8A6" />
-    {/* Left shaded wall */}
-    <path d="M104 32L140 50V110L104 92V32Z" fill="#138471" />
-    {/* Right brighter wall */}
-    <path d="M176 32L140 50V110L176 92V32Z" fill="#0B6153" />
-    {/* Left face windows (4 rows x 2) */}
-    <g fill="#B3F0E3">
-      <polygon points="111,42 118,45.5 118,52 111,48.5" />
-      <polygon points="124,48.5 131,52 131,58.5 124,55" />
-      <polygon points="111,56 118,59.5 118,66 111,62.5" />
-      <polygon points="124,62.5 131,66 131,72.5 124,69" />
-      <polygon points="111,70 118,73.5 118,80 111,76.5" />
-      <polygon points="124,76.5 131,80 131,86.5 124,83" />
+    <path d="M140 134L78 103L140 72L202 103L140 134Z" fill="#B2DFD3" />
+    {/* Roof */}
+    <path d="M140 12L178 31L140 50L102 31L140 12Z" fill="#46B8A6" />
+    {/* Left facade */}
+    <path d="M102 31L140 50V116L102 97V31Z" fill="#138A76" />
+    {/* Right facade */}
+    <path d="M178 31L140 50V116L178 97V31Z" fill="#0A5E50" />
+    {/* Left windows (4 rows x 2) */}
+    <g fill="#B6F2E6">
+      {[0, 1, 2, 3].map((row) => (
+        <React.Fragment key={`lw-${row}`}>
+          <polygon points={`110,${42 + row * 14} 118,${46 + row * 14} 118,${53 + row * 14} 110,${49 + row * 14}`} />
+          <polygon points={`124,${49 + row * 14} 132,${53 + row * 14} 132,${60 + row * 14} 124,${56 + row * 14}`} />
+        </React.Fragment>
+      ))}
     </g>
-    {/* Right face windows */}
-    <g fill="#6AD2C1">
-      <polygon points="149,52 156,48.5 156,55 149,58.5" />
-      <polygon points="162,45.5 169,42 169,48.5 162,52" />
-      <polygon points="149,66 156,62.5 156,69 149,72.5" />
-      <polygon points="162,59.5 169,56 169,62.5 162,66" />
-      <polygon points="149,80 156,76.5 156,83 149,86.5" />
-      <polygon points="162,73.5 169,70 169,76.5 162,80" />
+    {/* Right windows (4 rows x 2) */}
+    <g fill="#6CD5C4">
+      {[0, 1, 2, 3].map((row) => (
+        <React.Fragment key={`rw-${row}`}>
+          <polygon points={`148,${53 + row * 14} 156,${49 + row * 14} 156,${56 + row * 14} 148,${60 + row * 14}`} />
+          <polygon points={`162,${46 + row * 14} 170,${42 + row * 14} 170,${49 + row * 14} 162,${53 + row * 14}`} />
+        </React.Fragment>
+      ))}
     </g>
-    {/* Little trees */}
-    <circle cx="96" cy="94" r="6" fill="#0B6153" />
-    <circle cx="88" cy="100" r="4.5" fill="#138471" />
-    <circle cx="186" cy="98" r="5" fill="#0B6153" />
+    {/* Foreground shrubs matching reference */}
+    <circle cx="96" cy="99" r="5" fill="#0A5E50" />
+    <circle cx="88" cy="105" r="4" fill="#138A76" />
+    <circle cx="130" cy="117" r="4.5" fill="#0A5E50" />
+    <circle cx="188" cy="102" r="4.5" fill="#0A5E50" />
   </svg>
 );
 
@@ -96,77 +97,64 @@ export const CompanyLayersIllustration: React.FC<{ activeFloor?: number; priceLa
   priceLabel = '₹25 lakh',
 }) => (
   <svg viewBox="0 0 360 360" className="w-full max-w-[330px] mx-auto h-auto" fill="none" aria-hidden="true">
-    {/* Isometric base shadow */}
-    <path d="M180 342L52 278L180 214L308 278L180 342Z" fill="#DFD8FA" />
+    {/* Isometric shadow diamond */}
+    <path d="M180 342L52 278L180 214L308 278L180 342Z" fill="#E1DAFA" />
+
     {/* Floor 4 (Bottom - Teal Registration) */}
     <g opacity={activeFloor === -1 || activeFloor === 3 ? 1 : 0.65}>
-      <path d="M180 218L266 261L180 304L94 261L180 218Z" fill="#32B9A2" />
-      <path d="M94 261L180 304V328L94 285V261Z" fill="#138A76" />
-      <path d="M266 261L180 304V328L266 285V261Z" fill="#0B6858" />
-      {/* Small windows */}
+      <path d="M180 220L264 262L180 304L96 262L180 220Z" fill="#32B9A2" />
+      <path d="M96 262L180 304V328L96 286V262Z" fill="#138A76" />
+      <path d="M264 262L180 304V328L264 286V262Z" fill="#0B6858" />
       {[0, 1, 2, 3].map((i) => (
-        <React.Fragment key={`t-${i}`}>
-          <rect
-            x={108 + i * 17}
-            y={271 + i * 8.5}
-            width="7"
-            height="11"
-            rx="1"
-            transform={`skewY(26)`}
-            fill="#A6EDE0"
+        <React.Fragment key={`f4-${i}`}>
+          <polygon
+            points={`${108 + i * 16.5},${273 + i * 8.2} ${116 + i * 16.5},${277 + i * 8.2} ${116 + i * 16.5},${288 + i * 8.2} ${108 + i * 16.5},${284 + i * 8.2}`}
+            fill="#B6F3E8"
           />
           <polygon
-            points={`${194 + i * 16},${301 - i * 8} ${202 + i * 16},${297 - i * 8} ${202 + i * 16},${308 - i * 8} ${194 + i * 16},${312 - i * 8}`}
+            points={`${192 + i * 16.5},${301 - i * 8.2} ${200 + i * 16.5},${297 - i * 8.2} ${200 + i * 16.5},${308 - i * 8.2} ${192 + i * 16.5},${312 - i * 8.2}`}
             fill="#7CE0CF"
           />
         </React.Fragment>
       ))}
-      {/* Simpler crisp left windows on Floor 4 */}
-      {[0, 1, 2, 3].map((i) => (
-        <polygon
-          key={`tl-${i}`}
-          points={`${106 + i * 17},${272 + i * 8.5} ${114 + i * 17},${276 + i * 8.5} ${114 + i * 17},${287 + i * 8.5} ${106 + i * 17},${283 + i * 8.5}`}
-          fill="#B6F3E8"
-        />
-      ))}
     </g>
 
-    {/* Floor 3 (Blue Documents + Padlock) */}
+    {/* Floor 3 (Sky Blue Documents + Padlock) */}
     <g opacity={activeFloor === -1 || activeFloor === 2 ? 1 : 0.65}>
-      <path d="M180 164L266 207L180 250L94 207L180 164Z" fill="#6BB1F4" />
-      <path d="M94 207L180 250V274L94 231V207Z" fill="#3B82D6" />
-      <path d="M266 207L180 250V274L266 231V207Z" fill="#2364B5" />
+      <path d="M180 166L264 208L180 250L96 208L180 166Z" fill="#6BB1F4" />
+      <path d="M96 208L180 250V274L96 232V208Z" fill="#3B82D6" />
+      <path d="M264 208L180 250V274L264 232V208Z" fill="#2364B5" />
       {[0, 1, 2, 3].map((i) => (
-        <React.Fragment key={`b-${i}`}>
+        <React.Fragment key={`f3-${i}`}>
           <polygon
-            points={`${106 + i * 17},${218 + i * 8.5} ${114 + i * 17},${222 + i * 8.5} ${114 + i * 17},${233 + i * 8.5} ${106 + i * 17},${229 + i * 8.5}`}
+            points={`${108 + i * 16.5},${219 + i * 8.2} ${116 + i * 16.5},${223 + i * 8.2} ${116 + i * 16.5},${234 + i * 8.2} ${108 + i * 16.5},${230 + i * 8.2}`}
             fill="#CAE4FC"
           />
           <polygon
-            points={`${194 + i * 16},${247 - i * 8} ${202 + i * 16},${243 - i * 8} ${202 + i * 16},${254 - i * 8} ${194 + i * 16},${258 - i * 8}`}
+            points={`${192 + i * 16.5},${247 - i * 8.2} ${200 + i * 16.5},${243 - i * 8.2} ${200 + i * 16.5},${254 - i * 8.2} ${192 + i * 16.5},${258 - i * 8.2}`}
             fill="#9ECEFA"
           />
         </React.Fragment>
       ))}
       {/* Gold Padlock */}
-      <path d="M172 222V216C172 211.5 175.5 208 180 208C184.5 208 188 211.5 188 216V222" stroke="#F6B519" strokeWidth="3.5" strokeLinecap="round" />
-      <rect x="169" y="220" width="22" height="17" rx="4" fill="#F6B519" />
-      <circle cx="180" cy="228" r="2.2" fill="#170D45" />
+      <path d="M172 224V218C172 213.5 175.5 210 180 210C184.5 210 188 213.5 188 218V224" stroke="#F6B519" strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="169" y="222" width="22" height="17" rx="4" fill="#F6B519" />
+      <circle cx="180" cy="230" r="2.2" fill="#170D45" />
     </g>
 
     {/* Floor 2 (Light Violet ROC filings) */}
     <g opacity={activeFloor === -1 || activeFloor === 1 ? 1 : 0.65}>
-      <path d="M180 110L266 153L180 196L94 153L180 110Z" fill="#B19DF5" />
-      <path d="M94 153L180 196V220L94 177V153Z" fill="#7D5FE6" />
-      <path d="M266 153L180 196V220L266 177V153Z" fill="#5D3FD0" />
+      <path d="M180 112L264 154L180 196L96 154L180 112Z" fill="#B19DF5" />
+      <path d="M96 154L180 196V220L96 178V154Z" fill="#7D5FE6" />
+      <path d="M264 154L180 196V220L264 178V154Z" fill="#5D3FD0" />
       {[0, 1, 2, 3].map((i) => (
-        <React.Fragment key={`lv-${i}`}>
+        <React.Fragment key={`f2-${i}`}>
           <polygon
-            points={`${106 + i * 17},${164 + i * 8.5} ${114 + i * 17},${168 + i * 8.5} ${114 + i * 17},${179 + i * 8.5} ${106 + i * 17},${175 + i * 8.5}`}
+            points={`${108 + i * 16.5},${165 + i * 8.2} ${116 + i * 16.5},${169 + i * 8.2} ${116 + i * 16.5},${180 + i * 8.2} ${108 + i * 16.5},${176 + i * 8.2}`}
             fill="#E5DEFD"
           />
           <polygon
-            points={`${194 + i * 16},${193 - i * 8} ${202 + i * 16},${189 - i * 8} ${202 + i * 16},${200 - i * 8} ${194 + i * 16},${204 - i * 8}`}
+            points={`${192 + i * 16.5},${193 - i * 8.2} ${200 + i * 16.5},${189 - i * 8.2} ${200 + i * 16.5},${200 - i * 8.2} ${192 + i * 16.5},${204 - i * 8.2}`}
             fill="#CEC1FA"
           />
         </React.Fragment>
@@ -175,29 +163,29 @@ export const CompanyLayersIllustration: React.FC<{ activeFloor?: number; priceLa
 
     {/* Floor 1 (Top - Royal Violet Price) */}
     <g opacity={activeFloor === -1 || activeFloor === 0 ? 1 : 0.65}>
-      <path d="M180 56L266 99L180 142L94 99L180 56Z" fill="#7856F0" />
-      <path d="M94 99L180 142V166L94 123V99Z" fill="#532BE2" />
-      <path d="M266 99L180 142V166L266 123V99Z" fill="#3D19B8" />
+      <path d="M180 58L264 100L180 142L96 100L180 58Z" fill="#7856F0" />
+      <path d="M96 100L180 142V166L96 124V100Z" fill="#532BE2" />
+      <path d="M264 100L180 142V166L264 124V100Z" fill="#3D19B8" />
       {[0, 1, 2, 3].map((i) => (
-        <React.Fragment key={`rv-${i}`}>
+        <React.Fragment key={`f1-${i}`}>
           <polygon
-            points={`${106 + i * 17},${110 + i * 8.5} ${114 + i * 17},${114 + i * 8.5} ${114 + i * 17},${125 + i * 8.5} ${106 + i * 17},${121 + i * 8.5}`}
+            points={`${108 + i * 16.5},${111 + i * 8.2} ${116 + i * 16.5},${115 + i * 8.2} ${116 + i * 16.5},${126 + i * 8.2} ${108 + i * 16.5},${122 + i * 8.2}`}
             fill="#C7B9FA"
           />
           <polygon
-            points={`${194 + i * 16},${139 - i * 8} ${202 + i * 16},${135 - i * 8} ${202 + i * 16},${146 - i * 8} ${194 + i * 16},${150 - i * 8}`}
+            points={`${192 + i * 16.5},${139 - i * 8.2} ${200 + i * 16.5},${135 - i * 8.2} ${200 + i * 16.5},${146 - i * 8.2} ${192 + i * 16.5},${150 - i * 8.2}`}
             fill="#AE99F6"
           />
         </React.Fragment>
       ))}
     </g>
 
-    {/* Price Flag on Rooftop */}
-    <line x1="180" y1="26" x2="180" y2="96" stroke="#170D45" strokeWidth="2.5" strokeLinecap="round" />
-    <rect x="180" y="24" width="84" height="28" rx="4" fill="#F6B519" />
+    {/* Rooftop Price Flag */}
+    <line x1="180" y1="24" x2="180" y2="96" stroke="#170D45" strokeWidth="2.5" strokeLinecap="round" />
+    <rect x="180" y="22" width="84" height="28" rx="4" fill="#F6B519" />
     <text
       x="222"
-      y="43"
+      y="41"
       textAnchor="middle"
       fill="#170D45"
       fontSize="13.5"
@@ -210,35 +198,41 @@ export const CompanyLayersIllustration: React.FC<{ activeFloor?: number; priceLa
 );
 
 export const VerifyProfessionalsIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 140" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="140" fill="#E6DEFB" />
-    <rect x="52" y="22" width="166" height="96" rx="12" fill="#FFFFFF" />
-    <rect x="52" y="22" width="166" height="10" rx="4" fill="#532BE2" />
-    {/* Avatar square */}
-    <rect x="70" y="48" width="44" height="50" rx="8" fill="#EFEAFE" />
-    <circle cx="92" cy="64" r="10" fill="#8C593B" />
-    <path d="M76 92C76 82 83 78 92 78C101 78 108 82 108 92" fill="#532BE2" />
-    {/* Lines */}
-    <rect x="128" y="54" width="66" height="8" rx="4" fill="#D5CCE8" />
-    <rect x="128" y="70" width="46" height="8" rx="4" fill="#E7E2F4" />
-    <rect x="128" y="86" width="54" height="8" rx="4" fill="#E7E2F4" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#E5DCFC" />
+    <rect x="52" y="24" width="166" height="96" rx="12" fill="#FFFFFF" />
+    <rect x="52" y="24" width="166" height="9" rx="3" fill="#532BE2" />
+    {/* Portrait with glasses matching reference */}
+    <rect x="70" y="48" width="46" height="52" rx="8" fill="#EFEAFE" />
+    <path d="M77 98C77 86 84 81 93 81C102 81 109 86 109 98H77Z" fill="#532BE2" />
+    <circle cx="93" cy="64" r="10.5" fill="#9D6242" />
+    <path d="M83 61C84 54 88 51 93 51C98 51 102 54 103 61C98 58 95 57 93 57C91 57 88 58 83 61Z" fill="#170D45" />
+    <rect x="85" y="61.5" width="6.5" height="4.5" rx="1.5" stroke="#170D45" strokeWidth="1.3" fill="#FFFFFF" fillOpacity="0.3" />
+    <rect x="94.5" y="61.5" width="6.5" height="4.5" rx="1.5" stroke="#170D45" strokeWidth="1.3" fill="#FFFFFF" fillOpacity="0.3" />
+    <line x1="91.5" y1="63.5" x2="94.5" y2="63.5" stroke="#170D45" strokeWidth="1.3" />
+    {/* Profile lines */}
+    <rect x="130" y="54" width="64" height="8" rx="4" fill="#D5CCE8" />
+    <rect x="130" y="70" width="46" height="8" rx="4" fill="#E7E2F4" />
+    <rect x="130" y="86" width="54" height="8" rx="4" fill="#E7E2F4" />
     {/* Green Shield */}
-    <path d="M214 68L236 77V95C236 109 226.5 120 214 125C201.5 120 192 109 192 95V77L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3" />
-    <path d="M205 96L211 102L224 89" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M214 68L237 77.5V96C237 110 227 121.5 214 126.5C201 121.5 191 110 191 96V77.5L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3.5" />
+    <path d="M204 97L210.5 103.5L224.5 89.5" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export const VerifyEmployersIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 140" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="140" fill="#D4E4FA" />
-    <rect x="52" y="22" width="166" height="96" rx="12" fill="#FFFFFF" />
-    <rect x="52" y="22" width="166" height="10" rx="4" fill="#2E74D8" />
-    {/* Building icon */}
-    <rect x="68" y="42" width="40" height="58" rx="4" fill="#2E74D8" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#D4E4FA" />
+    <rect x="52" y="24" width="166" height="96" rx="12" fill="#FFFFFF" />
+    <rect x="52" y="24" width="166" height="9" rx="3" fill="#2E74D8" />
+    {/* Isometric-styled Blue Building Icon */}
+    <path d="M88 38L108 48V104L88 94V38Z" fill="#1C5BB8" />
+    <path d="M68 48L88 38V94L68 104V48Z" fill="#2E74D8" />
     {[0, 1, 2, 3].map((row) => (
       <React.Fragment key={row}>
-        <rect x="76" y={50 + row * 12} width="8" height="7" rx="1" fill="#CBE1FE" />
-        <rect x="90" y={50 + row * 12} width="8" height="7" rx="1" fill="#CBE1FE" />
+        <rect x="73" y={53 + row * 11} width="6" height="6" rx="1" fill="#CBE1FE" />
+        <rect x="82" y={49 + row * 11} width="5" height="6" rx="1" fill="#CBE1FE" />
+        <rect x="94" y={49 + row * 11} width="6" height="6" rx="1" fill="#8CC0FA" />
       </React.Fragment>
     ))}
     {/* Lines */}
@@ -246,22 +240,24 @@ export const VerifyEmployersIllustration: React.FC = () => (
     <rect x="122" y="70" width="52" height="8" rx="4" fill="#DCE8FA" />
     <rect x="122" y="86" width="58" height="8" rx="4" fill="#DCE8FA" />
     {/* Green Shield */}
-    <path d="M214 68L236 77V95C236 109 226.5 120 214 125C201.5 120 192 109 192 95V77L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3" />
-    <path d="M205 96L211 102L224 89" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M214 68L237 77.5V96C237 110 227 121.5 214 126.5C201 121.5 191 110 191 96V77.5L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3.5" />
+    <path d="M204 97L210.5 103.5L224.5 89.5" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export const VerifyCompaniesIllustration: React.FC = () => (
-  <svg viewBox="0 0 280 140" className="w-full h-full" fill="none" aria-hidden="true">
-    <rect width="280" height="140" fill="#C9ECE3" />
-    <rect x="52" y="22" width="166" height="96" rx="12" fill="#FFFFFF" />
-    <rect x="52" y="22" width="166" height="10" rx="4" fill="#0E8875" />
-    {/* Green Building icon */}
-    <rect x="68" y="42" width="40" height="58" rx="4" fill="#0E8875" />
+  <svg viewBox="0 0 280 144" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="144" fill="#CBECE2" />
+    <rect x="52" y="24" width="166" height="96" rx="12" fill="#FFFFFF" />
+    <rect x="52" y="24" width="166" height="9" rx="3" fill="#0E8875" />
+    {/* Isometric-styled Green Building Icon */}
+    <path d="M88 38L108 48V104L88 94V38Z" fill="#0A6153" />
+    <path d="M68 48L88 38V94L68 104V48Z" fill="#138A76" />
     {[0, 1, 2, 3].map((row) => (
       <React.Fragment key={row}>
-        <rect x="76" y={50 + row * 12} width="8" height="7" rx="1" fill="#BCEFE4" />
-        <rect x="90" y={50 + row * 12} width="8" height="7" rx="1" fill="#BCEFE4" />
+        <rect x="73" y={53 + row * 11} width="6" height="6" rx="1" fill="#BCEFE4" />
+        <rect x="82" y={49 + row * 11} width="5" height="6" rx="1" fill="#BCEFE4" />
+        <rect x="94" y={49 + row * 11} width="6" height="6" rx="1" fill="#6CD5C4" />
       </React.Fragment>
     ))}
     {/* Lines */}
@@ -269,7 +265,7 @@ export const VerifyCompaniesIllustration: React.FC = () => (
     <rect x="122" y="70" width="52" height="8" rx="4" fill="#D5EFE9" />
     <rect x="122" y="86" width="58" height="8" rx="4" fill="#D5EFE9" />
     {/* Green Shield */}
-    <path d="M214 68L236 77V95C236 109 226.5 120 214 125C201.5 120 192 109 192 95V77L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3" />
-    <path d="M205 96L211 102L224 89" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M214 68L237 77.5V96C237 110 227 121.5 214 126.5C201 121.5 191 110 191 96V77.5L214 68Z" fill="#0E9F6E" stroke="#FFFFFF" strokeWidth="3.5" />
+    <path d="M204 97L210.5 103.5L224.5 89.5" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
