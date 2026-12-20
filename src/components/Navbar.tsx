@@ -107,6 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const getNavLinks = () => {
     if (!isAuthenticated) {
       return [
+        { href: '/', label: 'Home', key: 'HOME' },
         { href: '/jobs', label: 'Jobs', key: 'JOBS' },
         { href: '/directory', label: 'Professionals', key: 'PROFESSIONALS' },
         { href: '/companies', label: 'Companies', key: 'COMPANIES' },
@@ -116,6 +117,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
 
     switch (activeWorkspace) {
       case 'CANDIDATE':
+        if (pathname === '/') {
+          return [
+            { href: '/', label: 'Home', key: 'HOME' },
+            { href: '/jobs', label: 'Find jobs', key: 'FIND_JOBS' },
+            { href: '/dashboard?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
+            { href: '/dashboard?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
+            { href: '/dashboard?tab=INBOX', label: 'Messages', key: 'INBOX' },
+          ];
+        }
         return [
           { href: '/jobs', label: 'Find jobs', key: 'FIND_JOBS' },
           { href: '/dashboard?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
@@ -160,6 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
 
   const checkIsActive = (link: { href: string; key: string }) => {
     if (isCandidatePortal) {
+      if (link.key === 'HOME') return pathname === '/';
       if (link.key === 'FIND_JOBS') return pathname?.startsWith('/jobs');
       if (pathname?.startsWith('/dashboard')) {
         return dashboardTab === link.key;
