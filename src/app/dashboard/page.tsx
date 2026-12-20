@@ -7,8 +7,8 @@ import { CentralInbox } from '../../components/CentralInbox';
 import { CandidateAvatar } from '../../components/Illustrations';
 import { RecruiterPortal } from '../../components/RecruiterPortal';
 import { ProfessionalPortal } from '../../components/ProfessionalPortal';
-import { CompanyPortal } from '../../components/CompanyPortal';
 import { BuyerPortal } from '../../components/BuyerPortal';
+import { SellerPortal } from '../../components/SellerPortal';
 import {
   FileText,
   LogIn,
@@ -136,10 +136,10 @@ export default function DashboardPage() {
   }
 
   // -------------------------------------------------------------
-  // WORKSPACE 5: COMPANY SELLER — Sidebar Companies Portal
+  // WORKSPACE 5: COMPANY SELLER — Dedicated Sidebar Seller Portal
   // -------------------------------------------------------------
   if (activeWorkspace === 'COMPANY_SELLER') {
-    return <CompanyPortal />;
+    return <SellerPortal />;
   }
 
   // -------------------------------------------------------------
