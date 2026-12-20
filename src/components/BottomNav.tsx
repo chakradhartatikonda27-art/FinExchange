@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '../context/AppContext';
-import { Home, Briefcase, Building2, UserCheck, Plus, LayoutDashboard, LogIn, Users } from 'lucide-react';
+import { Home, Briefcase, Building2, UserCheck, Plus, LayoutDashboard, LogIn, Users, MessageSquare, User } from 'lucide-react';
 
 interface BottomNavProps {
   onOpenCreateModal: () => void;
@@ -112,6 +112,69 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
         };
     }
   };
+
+  if (activeWorkspace === 'CANDIDATE') {
+    const dispatchCandidateTab = (tab: string) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('td-candidate-tab', { detail: tab }));
+      }
+    };
+
+    return (
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#ECEAF4] shadow-2xl px-2 pt-1 pb-safe">
+        <div className="flex items-center justify-around h-14 relative">
+          <Link
+            href="/"
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
+              pathname === '/' ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Home className="w-5 h-5 mb-0.5" />
+            <span>Home</span>
+          </Link>
+
+          <Link
+            href="/jobs"
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
+              pathname?.startsWith('/jobs') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <Briefcase className="w-5 h-5 mb-0.5" />
+            <span>Jobs</span>
+          </Link>
+
+          <Link
+            href="/dashboard?tab=APPLICATIONS"
+            onClick={() => dispatchCandidateTab('APPLICATIONS')}
+            className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
+              pathname?.startsWith('/dashboard') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5 mb-0.5" />
+            <span>Applied</span>
+          </Link>
+
+          <Link
+            href="/dashboard?tab=INBOX"
+            onClick={() => dispatchCandidateTab('INBOX')}
+            className="flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium hover:text-[#532BE2]"
+          >
+            <MessageSquare className="w-5 h-5 mb-0.5" />
+            <span>Messages</span>
+          </Link>
+
+          <Link
+            href="/dashboard?tab=PROFILE"
+            onClick={() => dispatchCandidateTab('PROFILE')}
+            className="flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium hover:text-[#532BE2]"
+          >
+            <User className="w-5 h-5 mb-0.5" />
+            <span>Profile</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const tabs = getRoleTabs();
   const SecondIcon = tabs.second.icon;

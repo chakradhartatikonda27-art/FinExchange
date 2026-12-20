@@ -24,13 +24,17 @@ export default function DashboardPage() {
     demoAccounts,
     loginWithDemoRole,
     activeWorkspace,
+    jobs,
+    savedJobIds,
+    toggleSaveJob,
+    applyForJob,
     applications,
     withdrawApplication,
     candidateProfile,
     updateCandidateProfile
   } = useApp();
 
-  const [candidateSubTab, setCandidateSubTab] = useState<'APPLICATIONS' | 'PROFILE' | 'INBOX'>('APPLICATIONS');
+  const [candidateSubTab, setCandidateSubTab] = useState<'APPLICATIONS' | 'SAVED' | 'PROFILE' | 'INBOX'>('APPLICATIONS');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileDraft, setProfileDraft] = useState(candidateProfile);
 
@@ -45,6 +49,7 @@ export default function DashboardPage() {
         const tabParam = (params.get('networkTab') || params.get('tab') || '').toUpperCase();
         if (activeWorkspace === 'CANDIDATE') {
           if (tabParam === 'PROFILE') setCandidateSubTab('PROFILE');
+          else if (tabParam === 'SAVED') setCandidateSubTab('SAVED');
           else if (tabParam === 'INBOX') setCandidateSubTab('INBOX');
           else if (tabParam === 'CREATE_PROFILE') {
             setCandidateSubTab('PROFILE');
@@ -62,6 +67,8 @@ export default function DashboardPage() {
       if (detail === 'PROFILE') {
         setCandidateSubTab('PROFILE');
         setIsEditingProfile(false);
+      } else if (detail === 'SAVED') {
+        setCandidateSubTab('SAVED');
       } else if (detail === 'INBOX') {
         setCandidateSubTab('INBOX');
       } else if (detail === 'APPLICATIONS') {
@@ -154,6 +161,7 @@ export default function DashboardPage() {
   // WORKSPACE 1: CANDIDATE (JOB SEEKER) — Clean Minimalist Portal
   // -------------------------------------------------------------
   const myApplications = applications.filter(a => a.applicantId === currentUser.id);
+  const mySavedJobs = jobs.filter(j => savedJobIds.includes(j.id));
   const ALL_SKILL_CHIPS = ['GST', 'Income tax', 'Audit', 'Costing', 'ROC filing', 'Excel', 'Tally', 'SAP'];
 
   const handleToggleDraftSkill = (skill: string) => {
@@ -192,7 +200,38 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="pb-20 pt-2">
+    <div className="pb-24 pt-1 sm:pt-2">
+      {/* Mobile Quick Tab Switcher for Job Seekers (Android & iOS) */}
+      <div className="md:hidden max-w-[560px] mx-auto mb-5 flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-1">
+        {(
+          [
+            { key: 'APPLICATIONS', label: `Applications (${myApplications.length})` },
+            { key: 'SAVED', label: `Saved (${mySavedJobs.length})` },
+            { key: 'PROFILE', label: 'My profile' },
+            { key: 'INBOX', label: 'Messages' }
+          ] as const
+        ).map((tab) => {
+          const active = candidateSubTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setCandidateSubTab(tab.key);
+                if (tab.key !== 'PROFILE') setIsEditingProfile(false);
+              }}
+              className={`shrink-0 px-4 py-2 min-h-[42px] rounded-full text-xs font-bold border transition-colors touch-manipulation ${
+                active
+                  ? 'bg-[#170D45] text-white border-[#170D45]'
+                  : 'bg-white text-[#5D5B76] border-[#D9D4F0]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* SCREEN 1: MY APPLICATIONS */}
       {candidateSubTab === 'APPLICATIONS' && (
         <div className="max-w-[560px] mx-auto space-y-5">
@@ -242,6 +281,70 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* SAVED JOBS */}
+      {candidateSubTab === 'SAVED' && (
+        <div className="max-w-[560px] mx-auto space-y-5">
+          <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Saved jobs</h1>
+
+          {mySavedJobs.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-8 text-center space-y-3 shadow-card">
+              <p className="text-xs text-[#5D5B76]">You have not saved any jobs yet.</p>
+              <Link
+                href="/jobs"
+                className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold touch-manipulation"
+              >
+                Find jobs
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {mySavedJobs.map(job => {
+                const alreadyApplied = applications.some(
+                  a => a.jobId === job.id && a.applicantId === currentUser.id
+                );
+                return (
+                  <div
+                    key={job.id}
+                    className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card"
+                  >
+                    <div>
+                      <h2 className="text-sm font-extrabold text-[#170D45]">{job.title}</h2>
+                      <p className="text-xs text-[#5D5B76] mt-0.5">
+                        {job.companyName} · {job.location.split('(')[0].trim()} · {job.salaryDisplay}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleSaveJob(job.id)}
+                        className="text-xs font-bold text-[#5D5B76] hover:text-[#170D45] min-h-[40px] px-2 touch-manipulation"
+                      >
+                        Remove
+                      </button>
+
+                      {alreadyApplied ? (
+                        <span className="px-4 py-2 min-h-[40px] rounded-full bg-[#D9F3E9] text-[#0E7A56] text-xs font-extrabold inline-flex items-center">
+                          Applied
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => applyForJob(job.id)}
+                          className="px-5 py-2 min-h-[40px] rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold touch-manipulation"
+                        >
+                          Apply now
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* SCREEN 2: MY PROFILE VIEW */}
       {candidateSubTab === 'PROFILE' && !isEditingProfile && (
         <div className="max-w-[560px] mx-auto space-y-4">
@@ -261,7 +364,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setIsEditingProfile(true)}
-              className="px-4 py-1.5 rounded-full border border-[#532BE2] text-[#532BE2] hover:bg-[#F6F4FE] text-xs font-bold shrink-0 transition-colors"
+              className="px-4 py-2 min-h-[42px] sm:min-h-0 sm:py-1.5 rounded-full border border-[#532BE2] text-[#532BE2] hover:bg-[#F6F4FE] text-xs font-bold shrink-0 transition-colors touch-manipulation"
             >
               Edit profile
             </button>
@@ -552,7 +655,7 @@ export default function DashboardPage() {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-sm transition-colors"
+            className="w-full py-3 min-h-[48px] rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-sm sm:text-xs shadow-sm transition-colors touch-manipulation"
           >
             Save profile
           </button>

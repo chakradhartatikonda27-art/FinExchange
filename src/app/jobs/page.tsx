@@ -13,7 +13,8 @@ import {
   ShieldCheck,
   Check,
   ArrowLeft,
-  PlusCircle
+  PlusCircle,
+  SlidersHorizontal
 } from 'lucide-react';
 
 const CITY_OPTIONS = ['Hyderabad', 'Chennai', 'Mumbai', 'Bengaluru'] as const;
@@ -38,6 +39,7 @@ export default function JobsPage() {
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [detailJob, setDetailJob] = useState<JobListing | null>(null);
   const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -113,17 +115,17 @@ export default function JobsPage() {
     const payLabel = formatCompactSalary(detailJob.salaryDisplay);
 
     return (
-      <div className="max-w-[600px] mx-auto space-y-4 pb-20">
+      <div className="max-w-[600px] mx-auto space-y-4 pb-24">
         <button
           onClick={() => setDetailJob(null)}
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#532BE2] hover:underline"
+          className="inline-flex items-center space-x-1.5 text-sm sm:text-xs font-bold text-[#532BE2] hover:underline min-h-[44px] touch-manipulation"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           <span>All jobs</span>
         </button>
 
         {/* Top Summary Card */}
-        <div className="bg-white rounded-2xl border border-[#E7E5F2] p-6 space-y-4 shadow-card">
+        <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 sm:p-6 space-y-4 shadow-card">
           <div className="space-y-1.5">
             <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">
               {detailJob.title}
@@ -150,16 +152,16 @@ export default function JobsPage() {
             </span>
           </div>
 
-          <div className="pt-4 border-t border-[#F0EEF8] flex items-center space-x-2.5">
+          <div className="pt-4 border-t border-[#F0EEF8] grid grid-cols-2 sm:flex sm:items-center gap-2.5">
             {isApplied ? (
-              <span className="inline-flex items-center space-x-1 px-5 py-2 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-xs font-extrabold">
-                <Check className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center justify-center space-x-1.5 px-5 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full bg-[#D9F3E9] text-[#0E7A56] text-xs font-extrabold">
+                <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span>Applied</span>
               </span>
             ) : (
               <button
                 onClick={() => applyForJob(detailJob.id)}
-                className="px-6 py-2 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold shadow-xs transition-colors"
+                className="px-6 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-sm sm:text-xs font-bold shadow-xs transition-colors touch-manipulation"
               >
                 Apply
               </button>
@@ -167,7 +169,7 @@ export default function JobsPage() {
 
             <button
               onClick={() => toggleSaveJob(detailJob.id)}
-              className={`px-5 py-2 rounded-full border text-xs font-bold transition-colors ${
+              className={`px-5 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full border text-sm sm:text-xs font-bold transition-colors touch-manipulation ${
                 isSaved
                   ? 'border-[#532BE2] text-[#532BE2] bg-[#F6F4FE]'
                   : 'border-[#D9D4F0] text-[#532BE2] hover:bg-[#F6F4FE]'
@@ -260,11 +262,68 @@ export default function JobsPage() {
         </div>
       </form>
 
+      {/* Mobile Quick Filters Strip (Keeps job cards above the fold on Android & iOS) */}
+      <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-1">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((prev) => !prev)}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full border text-xs font-bold transition-colors touch-manipulation ${
+            mobileFiltersOpen || selectedJobTypes.length + selectedCities.length > 0
+              ? 'bg-[#170D45] text-white border-[#170D45]'
+              : 'bg-white text-[#170D45] border-[#D9D4F0]'
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span>Filters</span>
+          {selectedJobTypes.length + selectedCities.length > 0 && (
+            <span className="px-1.5 py-0.2 rounded-full bg-[#F6B519] text-[#170D45] text-[10px] font-extrabold">
+              {selectedJobTypes.length + selectedCities.length}
+            </span>
+          )}
+        </button>
+
+        {JOB_TYPE_OPTIONS.map((jt) => {
+          const active = selectedJobTypes.includes(jt);
+          return (
+            <button
+              key={jt}
+              type="button"
+              onClick={() => toggleJobType(jt)}
+              className={`shrink-0 px-3.5 py-2 min-h-[40px] rounded-full border text-xs font-bold transition-colors touch-manipulation ${
+                active
+                  ? 'bg-[#532BE2] text-white border-[#532BE2]'
+                  : 'bg-white text-[#3F3B57] border-[#D9D4F0]'
+              }`}
+            >
+              {jt}
+            </button>
+          );
+        })}
+
+        {CITY_OPTIONS.map((city) => {
+          const active = selectedCities.includes(city);
+          return (
+            <button
+              key={city}
+              type="button"
+              onClick={() => toggleCity(city)}
+              className={`shrink-0 px-3.5 py-2 min-h-[40px] rounded-full border text-xs font-bold transition-colors touch-manipulation ${
+                active
+                  ? 'bg-[#532BE2] text-white border-[#532BE2]'
+                  : 'bg-white text-[#3F3B57] border-[#D9D4F0]'
+              }`}
+            >
+              {city}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 md:grid-cols-[210px_1fr] gap-6 items-start">
         
         {/* Left Sidebar: Profile Mini Card + Checkbox Filters */}
-        <aside className="space-y-4">
+        <aside className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block space-y-4`}>
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-4 flex items-center space-x-3 shadow-card">
             <CandidateAvatar className="w-10 h-10" />
             <div className="min-w-0">
@@ -398,23 +457,23 @@ export default function JobsPage() {
                     <div className="pt-2 flex items-center justify-between text-xs">
                       <span className="text-[11px] text-[#7A7792]">{job.postedAt}</span>
 
-                      <div className="flex items-center space-x-3">
+                      <div className="flex items-center space-x-2">
                         <button
                           onClick={() => toggleSaveJob(job.id)}
-                          className="font-bold text-[#532BE2] hover:underline text-xs"
+                          className="font-bold text-[#532BE2] hover:bg-[#F6F4FE] px-3 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-full text-xs touch-manipulation"
                         >
                           {isSaved ? 'Saved' : 'Save'}
                         </button>
 
                         {isApplied ? (
-                          <span className="inline-flex items-center space-x-1 text-xs font-extrabold text-[#0E9F6E]">
+                          <span className="inline-flex items-center space-x-1 px-3 py-2 min-h-[40px] sm:min-h-0 text-xs font-extrabold text-[#0E9F6E]">
                             <Check className="w-3.5 h-3.5" />
                             <span>Applied</span>
                           </span>
                         ) : (
                           <button
                             onClick={() => applyForJob(job.id)}
-                            className="px-5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
+                            className="px-5 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors touch-manipulation"
                           >
                             Apply
                           </button>
