@@ -292,3 +292,93 @@ export const VerifyCompaniesIllustration: React.FC = () => (
     <path d="M204 97L210.5 103.5L224.5 89.5" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+export const ITBuildingIllustration: React.FC = () => (
+  <svg viewBox="0 0 280 156" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="156" fill="#E8E1FC" />
+    <path d="M140 144L78 113L140 82L202 113L140 144Z" fill="#F6F3FE" />
+    {/* Roof */}
+    <path d="M140 18L175 35.5L140 53L105 35.5L140 18Z" fill="#7D5CF2" />
+    {/* Left facade */}
+    <path d="M105 35.5L140 53V122L105 104.5V35.5Z" fill="#532BE2" />
+    {/* Right facade */}
+    <path d="M175 35.5L140 53V122L175 104.5V35.5Z" fill="#32149E" />
+    {/* Left glowing windows */}
+    <g fill="#FDE68A">
+      {[0, 1, 2, 3, 4].map((row) => (
+        <React.Fragment key={`itl-${row}`}>
+          <polygon points={`112,${47 + row * 12} 119,${50.5 + row * 12} 119,${57 + row * 12} 112,${53.5 + row * 12}`} />
+          <polygon points={`125,${53.5 + row * 12} 132,${57 + row * 12} 132,${63.5 + row * 12} 125,${60 + row * 12}`} />
+        </React.Fragment>
+      ))}
+    </g>
+    {/* Right windows */}
+    <g fill="#A894F2">
+      {[0, 1, 2, 3, 4].map((row) => (
+        <React.Fragment key={`itr-${row}`}>
+          <polygon points={`148,${57 + row * 12} 155,${53.5 + row * 12} 155,${60 + row * 12} 148,${63.5 + row * 12}`} />
+          <polygon points={`161,${50.5 + row * 12} 168,${47 + row * 12} 168,${53.5 + row * 12} 161,${57 + row * 12}`} />
+        </React.Fragment>
+      ))}
+    </g>
+    {/* Little green trees */}
+    <circle cx="96" cy="108" r="5.5" fill="#0E9F6E" />
+    <circle cx="182" cy="111" r="5" fill="#0E9F6E" />
+  </svg>
+);
+
+export const PharmaBuildingIllustration: React.FC = () => (
+  <svg viewBox="0 0 280 156" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="156" fill="#CBECE2" />
+    <path d="M140 144L78 113L140 82L202 113L140 144Z" fill="#EDF9F5" />
+    {/* Lower Wing Left */}
+    <path d="M140 50L184 72L140 94L96 72L140 50Z" fill="#3CC2AC" />
+    <path d="M96 72L140 94V124L96 102V72Z" fill="#138A76" />
+    <path d="M184 72L140 94V124L184 102V72Z" fill="#0A5E50" />
+    {/* Upper Center Block */}
+    <path d="M140 30L166 43L140 56L114 43L140 30Z" fill="#52D5BF" />
+    <path d="M114 43L140 56V82L114 69V43Z" fill="#189B84" />
+    <path d="M166 43L140 56V82L166 69V43Z" fill="#0E7261" />
+    {/* White Medical Cross on Left Upper Facade */}
+    <polygon points="122,55 129,58.5 129,63 122,59.5" fill="#FFFFFF" />
+    <polygon points="124.2,52 126.8,53.3 126.8,65 124.2,63.7" fill="#FFFFFF" />
+    {/* Windows */}
+    <g fill="#B6F2E6">
+      <polygon points="103,84 111,88 111,96 103,92" />
+      <polygon points="118,91.5 126,95.5 126,103.5 118,99.5" />
+      <polygon points="149,95.5 157,91.5 157,99.5 149,103.5" />
+      <polygon points="164,88 172,84 172,92 164,96" />
+    </g>
+    <circle cx="90" cy="108" r="4.5" fill="#0A5E50" />
+    <circle cx="188" cy="108" r="4.5" fill="#0A5E50" />
+  </svg>
+);
+
+export const LogisticsWarehouseIllustration: React.FC = () => (
+  <svg viewBox="0 0 280 156" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="156" fill="#FAE8BF" />
+    <path d="M140 144L78 113L140 82L202 113L140 144Z" fill="#FEF8E8" />
+    {/* Warehouse Roof */}
+    <path d="M140 34L188 58L140 82L92 58L140 34Z" fill="#F7C23C" />
+    {/* Left Facade */}
+    <path d="M92 58L140 82V120L92 96V58Z" fill="#D9820B" />
+    {/* Right Facade */}
+    <path d="M188 58L140 82V120L188 96V58Z" fill="#A65E05" />
+    {/* Loading bays */}
+    <polygon points="148,92 158,87 158,108 148,113" fill="#FDEFC3" />
+    <polygon points="165,83.5 175,78.5 175,99.5 165,104.5" fill="#FDEFC3" />
+    {/* Small Blue Delivery Truck in front */}
+    <path d="M132 112L149 103.5L159 108.5L142 117L132 112Z" fill="#60A5FA" />
+    <path d="M132 112L142 117V127L132 122V112Z" fill="#2563EB" />
+    <path d="M159 108.5L142 117V127L159 118.5V108.5Z" fill="#1E40AF" />
+    <circle cx="176" cy="112" r="4.5" fill="#0E8875" />
+    <circle cx="184" cy="108" r="3.5" fill="#138A76" />
+  </svg>
+);
+
+export const CompanyIndustryArtwork: React.FC<{ industry: string }> = ({ industry }) => {
+  const lower = industry.toLowerCase();
+  if (lower.includes('pharma') || lower.includes('health')) return <PharmaBuildingIllustration />;
+  if (lower.includes('logistic') || lower.includes('transport')) return <LogisticsWarehouseIllustration />;
+  return <ITBuildingIllustration />;
+};

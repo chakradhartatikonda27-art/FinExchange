@@ -2,21 +2,42 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
-import { CompanyCard } from '../../components/CompanyCard';
-import { CompanyDetailsModal } from '../../components/CompanyDetailsModal';
-import { CompanyEnquiryModal } from '../../components/CompanyEnquiryModal';
 import { SellCompanyWizard } from '../../components/SellCompanyWizard';
 import { BuyRequestModal } from '../../components/BuyRequestModal';
+import { CompanyIndustryArtwork, ITBuildingIllustration } from '../../components/Illustrations';
 import { CompanyListing } from '../../types';
-import { Search, Building2, PlusCircle, TrendingUp } from 'lucide-react';
+import {
+  Search,
+  ShieldCheck,
+  Lock,
+  ArrowLeft,
+  Check,
+  Building2
+} from 'lucide-react';
 
 export default function CompaniesPage() {
-  const { companies, buyRequests } = useApp();
+  const {
+    companies,
+    buyRequests,
+    comparedCompanyIds,
+    toggleCompareCompany,
+    clearComparedCompanies,
+    submitCompanyEnquiry
+  } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [industryFilter, setIndustryFilter] = useState('ALL');
-  const [selectedCompany, setSelectedCompany] = useState<CompanyListing | null>(null);
-  const [enquiryCompany, setEnquiryCompany] = useState<CompanyListing | null>(null);
+  const [cityFilter, setCityFilter] = useState('ALL');
+  const [budgetFilter, setBudgetFilter] = useState('ALL');
+
+  const [detailCompany, setDetailCompany] = useState<CompanyListing | null>(null);
+  const [isCompareView, setIsCompareView] = useState(false);
+
+  // Detail View Send Enquiry states
+  const [buyingFor, setBuyingFor] = useState<'Myself' | 'A client'>('Myself');
+  const [enquiryMsg, setEnquiryMsg] = useState('');
+  const [enquirySuccessId, setEnquirySuccessId] = useState<string | null>(null);
+
   const [isSellWizardOpen, setIsSellWizardOpen] = useState(false);
   const [isBuyRequestOpen, setIsBuyRequestOpen] = useState(false);
 
@@ -26,138 +47,612 @@ export default function CompaniesPage() {
       const action = params.get('action');
       if (action === 'sell') setIsSellWizardOpen(true);
       if (action === 'buy') setIsBuyRequestOpen(true);
+      const id = params.get('id');
+      if (id) {
+        const found = companies.find(c => c.id === id);
+        if (found) setDetailCompany(found);
+      }
     }
-  }, []);
+  }, [companies]);
+
+  const formatLakhPrice = (price: number, fallback: string) => {
+    if (!price) return fallback;
+    const lakhs = price / 100000;
+    return Number.isInteger(lakhs) ? `₹${lakhs} lakh` : `₹${lakhs.toFixed(1)} lakh`;
+  };
+
+  const getShortTitle = (comp: CompanyListing) => {
+    if (comp.id === 'comp-sale-01') return 'IT services company';
+    if (comp.id === 'comp-sale-02') return 'Pharma and healthcare company';
+    if (comp.id === 'comp-sale-03') return 'Logistics and transport LLP';
+    return comp.listingTitle;
+  };
 
   const filteredCompanies = companies.filter(company => {
-    const matchesSearch = 
-      company.listingTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      company.registeredCity.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      company.industry.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      company.listingTitle.toLowerCase().includes(q) ||
+      getShortTitle(company).toLowerCase().includes(q) ||
+      company.registeredCity.toLowerCase().includes(q) ||
+      company.industry.toLowerCase().includes(q) ||
+      String(company.incorporationYear).includes(q);
 
     const matchesIndustry = industryFilter === 'ALL' || company.industry === industryFilter;
-    return matchesSearch && matchesIndustry;
+    const matchesCity = cityFilter === 'ALL' || company.registeredCity === cityFilter;
+    const matchesBudget =
+      budgetFilter === 'ALL' ||
+      (budgetFilter === 'UNDER_20' && company.askingPrice < 2000000) ||
+      (budgetFilter === '20_50' && company.askingPrice >= 2000000 && company.askingPrice <= 5000000) ||
+      (budgetFilter === 'OVER_50' && company.askingPrice > 5000000);
+
+    return matchesSearch && matchesIndustry && matchesCity && matchesBudget;
   });
 
-  return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16 pt-2">
-      
-      {/* Title & Primary Action Buttons */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Company Buy & Sell Marketplace</h1>
-          <p className="text-xs text-slate-500">Registered Pvt Ltd & LLP entities available for business acquisition</p>
-        </div>
+  const comparedList = companies.filter(c => comparedCompanyIds.includes(c.id));
+  const displayCompareList = comparedList.length > 0 ? comparedList : companies.slice(0, 3);
 
-        <div className="flex items-center space-x-2">
+  const handleDetailEnquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailCompany) return;
+    const text = `[Buying for: ${buyingFor}] ${enquiryMsg.trim() || 'Interested in reviewing compliance filings and acquiring this entity.'}`;
+    submitCompanyEnquiry(detailCompany.id, text, detailCompany.askingPriceDisplay);
+    setEnquirySuccessId(detailCompany.id);
+    setEnquiryMsg('');
+  };
+
+  // ==============================================================
+  // SCREEN 7: COMPARE COMPANIES TABLE VIEW
+  // ==============================================================
+  if (isCompareView) {
+    return (
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-5 pb-20">
+        <div className="flex items-center justify-between">
           <button
-            onClick={() => setIsBuyRequestOpen(true)}
-            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center space-x-1.5 transition-colors border border-slate-200"
+            onClick={() => setIsCompareView(false)}
+            className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#532BE2] hover:underline"
           >
-            <TrendingUp className="w-4 h-4 text-blue-600" />
-            <span>Post Buy Requirement</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>All companies</span>
           </button>
-
-          <button
-            onClick={() => setIsSellWizardOpen(true)}
-            className="px-4 py-2 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>List Company for Sale</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Clean Filter Controls */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search industry or city (e.g. 2019 Pvt Ltd IT Hyderabad)..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-medium"
-          />
+          {comparedList.length > 0 && (
+            <button
+              onClick={() => {
+                clearComparedCompanies();
+                setIsCompareView(false);
+              }}
+              className="text-xs font-bold text-[#5D5B76] hover:text-[#170D45]"
+            >
+              Clear selection
+            </button>
+          )}
         </div>
 
-        <div>
-          <select
-            value={industryFilter}
-            onChange={(e) => setIndustryFilter(e.target.value)}
-            className="w-full p-2.5 rounded-xl border border-slate-300 text-base sm:text-xs font-semibold bg-white"
-          >
-            <option value="ALL">All Industry Sectors</option>
-            <option value="IT & Software">IT & Software</option>
-            <option value="Pharmaceuticals">Pharmaceuticals</option>
-            <option value="Logistics">Logistics</option>
-          </select>
-        </div>
-      </div>
+        <h1 className="text-2xl font-extrabold text-[#170D45] tracking-tight">Compare companies</h1>
 
-      {/* Grid Feed */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredCompanies.map(company => (
-          <CompanyCard
-            key={company.id}
-            company={company}
-            onSelect={setSelectedCompany}
-            onEnquire={setEnquiryCompany}
-          />
-        ))}
-      </div>
-
-      {/* Buyer Requirements Block */}
-      <div className="bg-[#F6F4FE] border border-[#DDD6FB] rounded-2xl p-6 space-y-4">
-        <div className="flex justify-between items-center">
-          <div>
-            <h3 className="text-sm font-bold text-[#170D45]">Active Buyer Requirements</h3>
-            <p className="text-xs text-[#5D5B76]">Specific company acquisition requests submitted by buyers</p>
+        <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#F0EEF8] align-top">
+                  <th className="w-40 p-4" />
+                  {displayCompareList.map(comp => (
+                    <th key={comp.id} className="min-w-[200px] border-l border-[#F0EEF8] p-0 text-left font-normal">
+                      <div className="h-32 overflow-hidden">
+                        <CompanyIndustryArtwork industry={comp.industry} />
+                      </div>
+                      <div className="p-4">
+                        <span className="text-xs font-extrabold text-[#170D45] block">
+                          {getShortTitle(comp)}
+                        </span>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0EEF8]">
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">Asking price</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] text-base font-extrabold text-[#170D45]">
+                      {formatLakhPrice(comp.askingPrice, comp.askingPriceDisplay)}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">Type</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] font-bold text-[#170D45]">
+                      {comp.companyType === 'Private Limited' ? 'Private limited' : comp.companyType}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">Industry</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] font-bold text-[#170D45]">
+                      {comp.industry === 'IT & Software' ? 'IT and software' : comp.industry}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">Registered</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] font-bold text-[#170D45]">
+                      {comp.incorporationYear}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">City</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] font-bold text-[#170D45]">
+                      {comp.registeredCity}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">ROC and GST</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8]">
+                      <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                        <span>Verified</span>
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4 text-[#5D5B76] font-medium">Documents</td>
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8] font-bold text-[#170D45]">
+                      {comp.documentsCount} files, locked
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-4" />
+                  {displayCompareList.map(comp => (
+                    <td key={comp.id} className="p-4 border-l border-[#F0EEF8]">
+                      <button
+                        onClick={() => {
+                          setIsCompareView(false);
+                          setDetailCompany(comp);
+                        }}
+                        className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs transition-colors"
+                      >
+                        View details
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <button
-            onClick={() => setIsBuyRequestOpen(true)}
-            className="text-xs font-bold text-[#532BE2] hover:underline"
-          >
-            + Post Requirement
-          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ==============================================================
+  // SCREEN 9: COMPANY DETAIL VIEW ("← All companies")
+  // ==============================================================
+  if (detailCompany) {
+    const shortTitle = getShortTitle(detailCompany);
+    const shortType = detailCompany.companyType === 'Private Limited' ? 'Private limited' : detailCompany.companyType;
+    const docCount = detailCompany.documentsCount || 3;
+    const sent = enquirySuccessId === detailCompany.id;
+
+    return (
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-5 pb-20">
+        <button
+          onClick={() => setDetailCompany(null)}
+          className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#532BE2] hover:underline"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>All companies</span>
+        </button>
+
+        {/* Hero Summary Card */}
+        <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
+          <div className="bg-[#EFEAFE] p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
+            <div className="w-48 h-32 rounded-xl overflow-hidden shrink-0">
+              <CompanyIndustryArtwork industry={detailCompany.industry} />
+            </div>
+            <div className="space-y-2 text-center sm:text-left">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#170D45]">{shortTitle}</h1>
+              <p className="text-xs text-[#5D5B76]">
+                {shortType}, registered {detailCompany.incorporationYear}, {detailCompany.registeredCity}
+              </p>
+              <div className="pt-1">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#170D45] block">
+                  {formatLakhPrice(detailCompany.askingPrice, detailCompany.askingPriceDisplay)}
+                </span>
+                <span className="text-[11px] text-[#5D5B76]">Asking price</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#F0EEF8] text-xs">
+            <div className="p-4">
+              <span className="block text-[11px] text-[#5D5B76]">Type</span>
+              <span className="font-extrabold text-[#170D45] block mt-0.5">{shortType}</span>
+            </div>
+            <div className="p-4">
+              <span className="block text-[11px] text-[#5D5B76]">Industry</span>
+              <span className="font-extrabold text-[#170D45] block mt-0.5">
+                {detailCompany.industry === 'IT & Software' ? 'IT and software' : detailCompany.industry}
+              </span>
+            </div>
+            <div className="p-4">
+              <span className="block text-[11px] text-[#5D5B76]">Registered</span>
+              <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.incorporationYear}</span>
+            </div>
+            <div className="p-4">
+              <span className="block text-[11px] text-[#5D5B76]">City</span>
+              <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.registeredCity}</span>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {buyRequests.map(req => (
-            <div key={req.id} className="bg-white p-4 rounded-xl border border-[#E5E2F2] text-xs space-y-1">
-              <div className="flex justify-between font-bold text-[#170D45]">
-                <span>{req.preferredIndustry} Entity Wanted</span>
-                <span className="text-[#532BE2]">{req.budgetDisplay}</span>
+        {/* 2-Column Body: What we checked + Documents | Send enquiry */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+          <div className="space-y-4">
+            {/* What we checked */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-sm font-extrabold text-[#170D45]">What we checked</h2>
+              <div className="divide-y divide-[#F0EEF8] text-xs">
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-[#5D5B76]">ROC filings</span>
+                  <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                    <span>Verified</span>
+                  </span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-[#5D5B76]">GST registration</span>
+                  <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                    <span>Verified</span>
+                  </span>
+                </div>
               </div>
-              <p className="text-slate-600">Location: {req.preferredLocation} | Min Age: {req.minCompanyAgeYears} Years</p>
-              <p className="text-slate-500 italic">"{req.specificRequirements}"</p>
             </div>
-          ))}
+
+            {/* Locked Documents */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#170D45]">Documents</h2>
+                <p className="text-xs text-[#5D5B76] mt-0.5">
+                  {docCount} files open after you sign the NDA.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {Array.from({ length: Math.min(docCount, 4) }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
+                    <span>Document {i + 1}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Send Enquiry Form */}
+          <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-4 shadow-card">
+            <h2 className="text-sm font-extrabold text-[#170D45]">Send enquiry</h2>
+
+            {sent ? (
+              <div className="bg-[#D9F3E9] text-[#0E7A56] rounded-xl p-4 text-xs space-y-1.5">
+                <p className="font-extrabold flex items-center space-x-1.5">
+                  <Check className="w-4 h-4" />
+                  <span>Enquiry sent to seller</span>
+                </p>
+                <p>Seller contact remains protected. Sign the NDA inside your Company Buyer portal to unlock vault documents.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleDetailEnquirySubmit} className="space-y-3.5 text-xs">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1.5">
+                    You are buying for
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    {(['Myself', 'A client'] as const).map(opt => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setBuyingFor(opt)}
+                        className={`px-3.5 py-1.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                          buyingFor === opt
+                            ? 'bg-[#170D45] border-[#170D45] text-white'
+                            : 'bg-white border-[#D9D4F0] text-[#170D45] hover:bg-[#F6F4FE]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                    Message to the seller
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={enquiryMsg}
+                    onChange={e => setEnquiryMsg(e.target.value)}
+                    placeholder="Why you are interested and when you want to buy"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D9D4F0] text-[#170D45] focus:border-[#532BE2] focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
+                >
+                  Send enquiry
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==============================================================
+  // SCREEN 8: PUBLIC COMPANIES MARKETPLACE
+  // ==============================================================
+  return (
+    <div className="w-full pb-20">
+      {/* Dark #150B42 Hero Search Band */}
+      <section className="bg-[#150B42] text-white py-10">
+        <div className="max-w-[960px] mx-auto px-4 sm:px-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Buy or sell a company
+              </h1>
+              <p className="text-xs text-[#C8C2E6] mt-1">
+                Registered private limited companies and LLPs
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={() => setIsBuyRequestOpen(true)}
+                className="px-4 py-2 rounded-lg border border-white/25 hover:border-white/50 text-white font-bold text-xs hover:bg-white/5 transition-colors"
+              >
+                Post what you need
+              </button>
+              <button
+                onClick={() => setIsSellWizardOpen(true)}
+                className="px-4 py-2 rounded-lg bg-[#F6B519] hover:bg-[#E4A510] text-[#170D45] font-extrabold text-xs shadow-sm transition-colors"
+              >
+                List your company
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs text-[#170D45]">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#7A7792] absolute left-3 top-3" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Industry, city or year"
+                className="w-full pl-8 pr-3 py-2.5 rounded-lg bg-white text-xs font-medium text-[#170D45] focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={industryFilter}
+              onChange={e => setIndustryFilter(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg bg-white font-semibold text-[#170D45] focus:outline-none"
+            >
+              <option value="ALL">All industries</option>
+              <option value="IT & Software">IT &amp; Software</option>
+              <option value="Pharmaceuticals">Pharmaceuticals</option>
+              <option value="Logistics">Logistics</option>
+            </select>
+
+            <select
+              value={cityFilter}
+              onChange={e => setCityFilter(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg bg-white font-semibold text-[#170D45] focus:outline-none"
+            >
+              <option value="ALL">All cities</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Bengaluru">Bengaluru</option>
+            </select>
+
+            <select
+              value={budgetFilter}
+              onChange={e => setBudgetFilter(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg bg-white font-semibold text-[#170D45] focus:outline-none"
+            >
+              <option value="ALL">Any budget</option>
+              <option value="UNDER_20">Under ₹20 lakh</option>
+              <option value="20_50">₹20 lakh to ₹50 lakh</option>
+              <option value="OVER_50">Over ₹50 lakh</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 pt-8 space-y-10">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-[#170D45]">
+              {filteredCompanies.length} {filteredCompanies.length === 1 ? 'company' : 'companies'} for sale
+            </h2>
+
+            {comparedList.length > 0 && (
+              <button
+                onClick={() => setIsCompareView(true)}
+                className="px-3.5 py-1.5 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
+              >
+                Compare ({comparedList.length}) →
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {filteredCompanies.map(company => {
+              const isCompared = comparedCompanyIds.includes(company.id);
+              const shortTitle = getShortTitle(company);
+              const shortType = company.companyType === 'Private Limited' ? 'Private limited' : company.companyType;
+
+              return (
+                <div
+                  key={company.id}
+                  className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative h-40 overflow-hidden">
+                      <CompanyIndustryArtwork industry={company.industry} />
+                      <button
+                        type="button"
+                        onClick={() => toggleCompareCompany(company.id)}
+                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-2xs border transition-colors ${
+                          isCompared
+                            ? 'bg-[#532BE2] border-[#532BE2] text-white'
+                            : 'bg-white border-[#E5E2F2] text-[#170D45] hover:bg-[#F6F4FE]'
+                        }`}
+                      >
+                        {isCompared ? '✓ Comparing' : 'Compare'}
+                      </button>
+                    </div>
+
+                    <div className="p-5 space-y-3">
+                      <div>
+                        <h3
+                          onClick={() => setDetailCompany(company)}
+                          className="text-sm font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer"
+                        >
+                          {shortTitle}
+                        </h3>
+                        <p className="text-[11px] text-[#5D5B76] mt-0.5">
+                          {shortType}, registered {company.incorporationYear}, {company.registeredCity}
+                        </p>
+                      </div>
+
+                      <div className="text-xl font-extrabold text-[#170D45]">
+                        {formatLakhPrice(company.askingPrice, company.askingPriceDisplay)}
+                      </div>
+
+                      <div className="divide-y divide-[#F0EEF8] text-xs border-t border-[#F0EEF8]">
+                        <div className="py-2 flex items-center justify-between">
+                          <span className="text-[#5D5B76]">ROC and GST</span>
+                          <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                            <span>Verified</span>
+                          </span>
+                        </div>
+                        <div className="py-2 flex items-center justify-between">
+                          <span className="text-[#5D5B76]">Documents</span>
+                          <span className="inline-flex items-center space-x-1 font-bold text-[#170D45]">
+                            <Lock className="w-3 h-3 text-[#7A7792]" />
+                            <span>{company.documentsCount} files, locked</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pb-5 grid grid-cols-2 gap-2.5">
+                    <button
+                      onClick={() => setDetailCompany(company)}
+                      className="py-2 rounded-lg border border-[#D9D4F0] hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                    >
+                      View details
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEnquirySuccessId(null);
+                        setDetailCompany(company);
+                      }}
+                      className="py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
+                    >
+                      Send enquiry
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Buyers are looking for */}
+        <div className="space-y-4 pt-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-[#170D45]">Buyers are looking for</h2>
+            <button
+              onClick={() => setIsBuyRequestOpen(true)}
+              className="text-xs font-bold text-[#532BE2] hover:underline"
+            >
+              Post what you need
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {buyRequests.map((req, idx) => (
+              <div
+                key={req.id}
+                className="bg-white rounded-2xl border border-[#E7E5F2] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card"
+              >
+                <div className="flex items-start space-x-3.5">
+                  <div className={`w-11 h-11 rounded-xl overflow-hidden shrink-0 ${idx % 2 === 0 ? 'bg-[#EFEAFE]' : 'bg-[#DFECFD]'}`}>
+                    {idx % 2 === 0 ? (
+                      <ITBuildingIllustration />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#2E74D8]">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-0.5 text-xs">
+                    <h3 className="text-sm font-extrabold text-[#170D45]">
+                      {req.preferredIndustry === 'IT & Software'
+                        ? 'IT services company'
+                        : req.preferredIndustry.includes('Financial')
+                        ? 'Financial services company'
+                        : `${req.preferredIndustry} company`}
+                    </h3>
+                    <p className="text-[#5D5B76]">
+                      {req.preferredLocation}, {req.minCompanyAgeYears} years or older
+                    </p>
+                    <p className="text-[#4B4A62] pt-0.5">{req.specificRequirements}</p>
+                  </div>
+                </div>
+
+                <div className="sm:text-right space-y-2 shrink-0">
+                  <span className="text-xs font-extrabold text-[#170D45] block">
+                    {req.budgetDisplay.replace('₹20L – ₹50L', '₹20 lakh to ₹50 lakh').replace('₹50L – ₹1.5 Cr', '₹50 lakh to 1.5 crore')}
+                  </span>
+                  <button
+                    onClick={() => setIsSellWizardOpen(true)}
+                    className="px-4 py-1.5 rounded-lg border border-[#D9D4F0] hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                  >
+                    Offer my company
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Modals */}
-      <CompanyDetailsModal
-        company={selectedCompany}
-        onClose={() => setSelectedCompany(null)}
-        onEnquire={setEnquiryCompany}
-      />
-
-      <CompanyEnquiryModal
-        company={enquiryCompany}
-        onClose={() => setEnquiryCompany(null)}
-      />
-
-      <SellCompanyWizard
-        isOpen={isSellWizardOpen}
-        onClose={() => setIsSellWizardOpen(false)}
-      />
-
-      <BuyRequestModal
-        isOpen={isBuyRequestOpen}
-        onClose={() => setIsBuyRequestOpen(false)}
-      />
-
+      {/* Modals for Post/Sell */}
+      <SellCompanyWizard isOpen={isSellWizardOpen} onClose={() => setIsSellWizardOpen(false)} />
+      <BuyRequestModal isOpen={isBuyRequestOpen} onClose={() => setIsBuyRequestOpen(false)} />
     </div>
   );
 }

@@ -23,9 +23,13 @@ function AppShell({
   const { isAuthenticated, activeWorkspace } = useApp();
 
   const isHomePage = pathname === '/';
+  const isFullBleedPublic = isHomePage || pathname === '/companies';
   const isSidebarPortal =
     isAuthenticated &&
-    (activeWorkspace === 'RECRUITER' || activeWorkspace === 'PROFESSIONAL') &&
+    (activeWorkspace === 'RECRUITER' ||
+      activeWorkspace === 'PROFESSIONAL' ||
+      activeWorkspace === 'COMPANY_BUYER' ||
+      activeWorkspace === 'COMPANY_SELLER') &&
     pathname === '/dashboard';
 
   return (
@@ -34,7 +38,7 @@ function AppShell({
 
       <main
         className={
-          isHomePage || isSidebarPortal
+          isFullBleedPublic || isSidebarPortal
             ? 'flex-1 w-full'
             : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'
         }
