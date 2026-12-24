@@ -22,7 +22,8 @@ export default function CompaniesPage() {
     comparedCompanyIds,
     toggleCompareCompany,
     clearComparedCompanies,
-    submitCompanyEnquiry
+    submitCompanyEnquiry,
+    pausedCompanyIds
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -69,6 +70,7 @@ export default function CompaniesPage() {
   };
 
   const filteredCompanies = companies.filter(company => {
+    if (pausedCompanyIds.includes(company.id)) return false;
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -298,22 +300,41 @@ export default function CompaniesPage() {
         {/* 2-Column Body: What we checked + Documents | Send enquiry */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
           <div className="space-y-4">
-            {/* What we checked */}
+            {/* What we checked & company details */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+              <h2 className="text-sm font-extrabold text-[#170D45]">Company details</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div className="bg-[#F6F4FE] rounded-xl p-3">
+                  <span className="block text-[11px] text-[#5D5B76]">Operating status</span>
+                  <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.businessStatus}</span>
+                </div>
+                <div className="bg-[#F6F4FE] rounded-xl p-3">
+                  <span className="block text-[11px] text-[#5D5B76]">Annual turnover</span>
+                  <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.annualTurnover || 'Disclosed under NDA'}</span>
+                </div>
+                <div className="bg-[#F6F4FE] rounded-xl p-3">
+                  <span className="block text-[11px] text-[#5D5B76]">Team size</span>
+                  <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.employeeCount || 'Not specified'}</span>
+                </div>
+              </div>
+              <p className="text-xs text-[#4B4A62] leading-relaxed">{detailCompany.description}</p>
+            </div>
+
             <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
               <h2 className="text-sm font-extrabold text-[#170D45]">What we checked</h2>
               <div className="divide-y divide-[#F0EEF8] text-xs">
                 <div className="py-2.5 flex items-center justify-between">
                   <span className="text-[#5D5B76]">ROC filings</span>
-                  <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                    <span>Verified</span>
+                  <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.rocVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                    <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.rocVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                    <span>{detailCompany.verifications?.rocVerified !== false ? 'Verified' : 'Pending review'}</span>
                   </span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between">
                   <span className="text-[#5D5B76]">GST registration</span>
-                  <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                    <span>Verified</span>
+                  <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.gstVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                    <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.gstVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                    <span>{detailCompany.verifications?.gstVerified !== false ? 'Verified' : 'Pending / Not active'}</span>
                   </span>
                 </div>
               </div>
@@ -324,17 +345,20 @@ export default function CompaniesPage() {
               <div>
                 <h2 className="text-sm font-extrabold text-[#170D45]">Documents</h2>
                 <p className="text-xs text-[#5D5B76] mt-0.5">
-                  {docCount} files open after you sign the NDA.
+                  {detailCompany.documents?.length || docCount} files open after you sign the NDA.
                 </p>
               </div>
               <div className="space-y-2">
-                {Array.from({ length: Math.min(docCount, 4) }).map((_, i) => (
+                {(detailCompany.documents && detailCompany.documents.length > 0
+                  ? detailCompany.documents.map(d => d.title)
+                  : ['Certificate of Incorporation (COI)', 'GST REG-06 Certificate', 'ROC Annual Filings']
+                ).map((docTitle, i) => (
                   <div
-                    key={i}
+                    key={`${docTitle}-${i}`}
                     className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]"
                   >
                     <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
-                    <span>Document {i + 1}</span>
+                    <span>{docTitle}</span>
                   </div>
                 ))}
               </div>
@@ -455,10 +479,15 @@ export default function CompaniesPage() {
               onChange={e => setIndustryFilter(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg bg-white font-semibold text-[#170D45] focus:outline-none"
             >
-              <option value="ALL">All industries</option>
+              <option value="ALL">All sectors</option>
               <option value="IT & Software">IT &amp; Software</option>
+              <option value="Manufacturing">Manufacturing</option>
               <option value="Pharmaceuticals">Pharmaceuticals</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Financial Services">Financial Services</option>
               <option value="Logistics">Logistics</option>
+              <option value="Trading & Distribution">Trading &amp; Distribution</option>
+              <option value="Consulting">Consulting</option>
             </select>
 
             <select
@@ -466,10 +495,14 @@ export default function CompaniesPage() {
               onChange={e => setCityFilter(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg bg-white font-semibold text-[#170D45] focus:outline-none"
             >
-              <option value="ALL">All cities</option>
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Mumbai">Mumbai</option>
-              <option value="Bengaluru">Bengaluru</option>
+              <option value="ALL">All locations</option>
+              {Array.from(
+                new Set(companies.filter(c => !pausedCompanyIds.includes(c.id)).map(c => c.registeredCity))
+              ).map(city => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
             </select>
 
             <select

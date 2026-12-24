@@ -24,7 +24,18 @@ import {
 
 type BuyerNavTab = 'COMPANIES' | 'ENQUIRIES' | 'SAVED' | 'MY_NEEDS' | 'MESSAGES';
 
-const BUYER_CITY_OPTIONS = ['Hyderabad', 'Bengaluru', 'Mumbai', 'Chennai', 'Delhi NCR', 'Visakhapatnam'];
+const BUYER_CITY_OPTIONS = ['Hyderabad', 'Bengaluru', 'Mumbai', 'Pune', 'Chennai', 'Delhi NCR', 'Ahmedabad', 'Visakhapatnam'];
+
+const BUYER_SECTOR_OPTIONS = [
+  'IT & Software',
+  'Manufacturing',
+  'Pharmaceuticals',
+  'Healthcare',
+  'Financial Services',
+  'Logistics',
+  'Trading & Distribution',
+  'Consulting'
+];
 
 export const BuyerPortal: React.FC = () => {
   const router = useRouter();
@@ -72,6 +83,7 @@ export const BuyerPortal: React.FC = () => {
   );
   const [selectedEnquiryId, setSelectedEnquiryId] = useState(enquiryItems[0]?.id || 'deal-enq-1');
   const [ndaNameInput, setNdaNameInput] = useState('');
+  const [offerAmountInput, setOfferAmountInput] = useState('');
   const [isNdaTextOpen, setIsNdaTextOpen] = useState(false);
 
   // My needs (What I need / What do you want to buy?)
@@ -190,7 +202,9 @@ export const BuyerPortal: React.FC = () => {
 
   const handleSendOffer = () => {
     if (!selectedEnquiryItem) return;
-    buyerSubmitDealOffer(selectedEnquiryItem.id, selectedEnquiryItem.yourPriceDisplay || '₹24.5 lakh');
+    const bidAmount = offerAmountInput.trim() || selectedEnquiryItem.yourPriceDisplay || '₹24.5 lakh';
+    buyerSubmitDealOffer(selectedEnquiryItem.id, bidAmount);
+    setOfferAmountInput('');
     showToast(`Acquisition offer submitted for ${selectedEnquiryItem.title}`);
   };
 
@@ -293,7 +307,7 @@ export const BuyerPortal: React.FC = () => {
                 {shortTitle}
               </h3>
               <p className="text-[11px] text-[#5D5B76] mt-0.5 leading-snug">
-                {shortType}, registered {company.incorporationYear}, {company.registeredCity}
+                {company.industry} • {shortType}, {company.incorporationYear}, {company.registeredCity}
               </p>
             </div>
 
@@ -303,11 +317,23 @@ export const BuyerPortal: React.FC = () => {
 
             <div className="divide-y divide-[#F0EEF8] text-xs border-t border-[#F0EEF8]">
               <div className="py-2 flex items-center justify-between">
-                <span className="text-[#5D5B76]">ROC and GST</span>
-                <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                  <span>Verified</span>
+                <span className="text-[#5D5B76]">Turnover</span>
+                <span className="font-bold text-[#170D45]">
+                  {company.annualTurnover || company.businessStatus}
                 </span>
+              </div>
+              <div className="py-2 flex items-center justify-between">
+                <span className="text-[#5D5B76]">ROC and GST</span>
+                {company.verifications?.rocVerified !== false && company.verifications?.gstVerified !== false ? (
+                  <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
+                    <span>Verified</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center space-x-1 text-[#B45309] font-bold">
+                    <span>Pending review</span>
+                  </span>
+                )}
               </div>
               <div className="py-2 flex items-center justify-between">
                 <span className="text-[#5D5B76]">Documents</span>
@@ -714,20 +740,67 @@ export const BuyerPortal: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
                 <div className="space-y-4">
                   <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
+                    <h2 className="text-sm font-extrabold text-[#170D45]">Company details</h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Operating status</span>
+                        <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.businessStatus}</span>
+                      </div>
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Annual turnover</span>
+                        <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.annualTurnover || 'Disclosed under NDA'}</span>
+                      </div>
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Team size</span>
+                        <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.employeeCount || 'Not specified'}</span>
+                      </div>
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Registered state</span>
+                        <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.registeredState || 'India'}</span>
+                      </div>
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Debt / liabilities</span>
+                        <span className="font-extrabold text-[#170D45] block mt-0.5">{detailCompany.debtStatus || 'Zero Debt / Clean'}</span>
+                      </div>
+                      <div className="bg-[#F6F4FE] rounded-xl p-3">
+                        <span className="block text-[11px] text-[#5D5B76]">Seller identity</span>
+                        <span className="font-extrabold text-[#532BE2] block mt-0.5">Protected under NDA</span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#4B4A62] leading-relaxed pt-1">
+                      {detailCompany.description}
+                    </p>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
                     <h2 className="text-sm font-extrabold text-[#170D45]">What we checked</h2>
                     <div className="divide-y divide-[#F0EEF8] text-xs">
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-[#5D5B76]">ROC filings</span>
-                        <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                          <span>Verified</span>
+                        <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.rocVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                          <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.rocVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                          <span>{detailCompany.verifications?.rocVerified !== false ? 'Verified' : 'Pending review'}</span>
                         </span>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-[#5D5B76]">GST registration</span>
-                        <span className="inline-flex items-center space-x-1 text-[#0E7A56] font-bold">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
-                          <span>Verified</span>
+                        <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.gstVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                          <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.gstVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                          <span>{detailCompany.verifications?.gstVerified !== false ? 'Verified' : 'Pending / Not active'}</span>
+                        </span>
+                      </div>
+                      <div className="py-2.5 flex items-center justify-between">
+                        <span className="text-[#5D5B76]">Company profile completeness</span>
+                        <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.companyDetailsVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                          <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.companyDetailsVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                          <span>{detailCompany.verifications?.companyDetailsVerified !== false ? 'All details filled' : 'Incomplete details'}</span>
+                        </span>
+                      </div>
+                      <div className="py-2.5 flex items-center justify-between">
+                        <span className="text-[#5D5B76]">Documents status</span>
+                        <span className={`inline-flex items-center space-x-1 font-bold ${detailCompany.verifications?.documentsVerified !== false ? 'text-[#0E7A56]' : 'text-[#B45309]'}`}>
+                          <ShieldCheck className={`w-3.5 h-3.5 ${detailCompany.verifications?.documentsVerified !== false ? 'text-[#0E9F6E]' : 'text-[#D97706]'}`} />
+                          <span>{detailCompany.verifications?.documentsVerified !== false ? 'Verified & uploaded' : 'Partial records'}</span>
                         </span>
                       </div>
                     </div>
@@ -737,17 +810,23 @@ export const BuyerPortal: React.FC = () => {
                     <div>
                       <h2 className="text-sm font-extrabold text-[#170D45]">Documents</h2>
                       <p className="text-xs text-[#5D5B76] mt-0.5">
-                        {detailCompany.documentsCount} files open after you sign the NDA.
+                        {detailCompany.documents?.length || detailCompany.documentsCount} files open after you sign the NDA.
                       </p>
                     </div>
                     <div className="space-y-2">
-                      {Array.from({ length: Math.min(detailCompany.documentsCount || 3, 4) }).map((_, i) => (
+                      {(detailCompany.documents && detailCompany.documents.length > 0
+                        ? detailCompany.documents.map(doc => doc.title)
+                        : ['Certificate of Incorporation (COI)', 'GST REG-06 Certificate', 'ROC Annual Filings']
+                      ).map((docTitle, i) => (
                         <div
-                          key={i}
-                          className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]"
+                          key={`${docTitle}-${i}`}
+                          className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-[#170D45]"
                         >
-                          <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
-                          <span>Document {i + 1}</span>
+                          <span className="flex items-center space-x-2.5 min-w-0">
+                            <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
+                            <span className="truncate">{docTitle}</span>
+                          </span>
+                          <span className="text-[10px] font-bold text-[#5D5B76] shrink-0">NDA locked</span>
                         </div>
                       ))}
                     </div>
@@ -848,10 +927,12 @@ export const BuyerPortal: React.FC = () => {
                   onChange={e => setIndustryFilter(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-lg border border-[#D9D4F0] bg-white font-semibold text-[#170D45] focus:border-[#532BE2] focus:outline-none"
                 >
-                  <option value="ALL">All industries</option>
-                  <option value="IT & Software">IT &amp; Software</option>
-                  <option value="Pharmaceuticals">Pharmaceuticals</option>
-                  <option value="Logistics">Logistics</option>
+                  <option value="ALL">All sectors</option>
+                  {BUYER_SECTOR_OPTIONS.map(sector => (
+                    <option key={sector} value={sector}>
+                      {sector}
+                    </option>
+                  ))}
                 </select>
 
                 <select
@@ -859,10 +940,14 @@ export const BuyerPortal: React.FC = () => {
                   onChange={e => setCityFilter(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-lg border border-[#D9D4F0] bg-white font-semibold text-[#170D45] focus:border-[#532BE2] focus:outline-none"
                 >
-                  <option value="ALL">All cities</option>
-                  <option value="Hyderabad">Hyderabad</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="ALL">All locations</option>
+                  {Array.from(
+                    new Set(companies.filter(c => !pausedCompanyIds.includes(c.id)).map(c => c.registeredCity))
+                  ).map(city => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
                 </select>
 
                 <select
@@ -1067,7 +1152,13 @@ export const BuyerPortal: React.FC = () => {
                         </div>
                         <div className="space-y-2">
                           <h4 className="font-extrabold text-[#170D45]">Unlocked Documents</h4>
-                          {['ROC Certificate of Incorporation.pdf', 'GST REG-06 Certificate.pdf', 'Audited Balance Sheet FY24.pdf'].map(doc => (
+                          {(
+                            companies.find(c => c.id === selectedEnquiryItem.companyId)?.documents?.map(d => d.title) || [
+                              'ROC Certificate of Incorporation.pdf',
+                              'GST REG-06 Certificate.pdf',
+                              'Audited Balance Sheet FY24.pdf'
+                            ]
+                          ).map(doc => (
                             <div key={doc} className="bg-[#F6F4FE] px-3.5 py-2.5 rounded-lg flex items-center justify-between">
                               <span className="flex items-center space-x-2 font-bold text-[#170D45]">
                                 <FileText className="w-3.5 h-3.5 text-[#532BE2]" />
@@ -1078,13 +1169,22 @@ export const BuyerPortal: React.FC = () => {
                           ))}
                         </div>
                         {!selectedEnquiryItem.offerSent && (
-                          <button
-                            type="button"
-                            onClick={handleSendOffer}
-                            className="px-5 py-2.5 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs"
-                          >
-                            Send Acquisition Offer
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <input
+                              type="text"
+                              value={offerAmountInput}
+                              onChange={e => setOfferAmountInput(e.target.value)}
+                              placeholder={`Offer amount (${selectedEnquiryItem.yourPriceDisplay || '₹25 lakh'})`}
+                              className="px-3 py-2 rounded-lg border border-[#D9D4F0] text-xs text-[#170D45] min-w-[190px] focus:border-[#532BE2] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleSendOffer}
+                              className="px-5 py-2.5 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs"
+                            >
+                              Send Acquisition Offer
+                            </button>
+                          </div>
                         )}
                       </div>
                     )}
@@ -1151,8 +1251,10 @@ export const BuyerPortal: React.FC = () => {
 
               <div className="space-y-4">
                 {visibleNeeds.map(req => {
-                  const matchedCompanies = companies.filter(c =>
-                    c.industry.toLowerCase().includes(req.preferredIndustry.toLowerCase().split(' ')[0])
+                  const matchedCompanies = companies.filter(
+                    c =>
+                      !pausedCompanyIds.includes(c.id) &&
+                      c.industry.toLowerCase().includes(req.preferredIndustry.toLowerCase().split(' ')[0])
                   );
 
                   return (
@@ -1248,10 +1350,14 @@ export const BuyerPortal: React.FC = () => {
                       onChange={e => setReqIndustry(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-lg border border-[#D9D4F0] bg-white text-[#170D45]"
                     >
-                      <option value="IT and software">IT and software</option>
+                      <option value="IT & Software">IT &amp; Software</option>
+                      <option value="Manufacturing">Manufacturing</option>
                       <option value="Pharmaceuticals">Pharmaceuticals</option>
-                      <option value="Logistics">Logistics</option>
+                      <option value="Healthcare">Healthcare</option>
                       <option value="Financial Services / NBFC">Financial Services / NBFC</option>
+                      <option value="Logistics">Logistics</option>
+                      <option value="Trading & Distribution">Trading &amp; Distribution</option>
+                      <option value="Consulting">Consulting</option>
                     </select>
                   </div>
                   <div>

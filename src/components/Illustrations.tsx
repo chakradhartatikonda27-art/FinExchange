@@ -376,9 +376,48 @@ export const LogisticsWarehouseIllustration: React.FC = () => (
   </svg>
 );
 
+export const ManufacturingFactoryIllustration: React.FC = () => (
+  <svg viewBox="0 0 280 156" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="156" fill="#DCEBFB" />
+    <path d="M140 144L78 113L140 82L202 113L140 144Z" fill="#EFF6FF" />
+    <path d="M90 66L140 42L190 66L140 90L90 66Z" fill="#60A5FA" />
+    <path d="M90 66L140 90V122L90 98V66Z" fill="#2563EB" />
+    <path d="M190 66L140 90V122L190 98V66Z" fill="#1E40AF" />
+    <rect x="116" y="28" width="10" height="28" rx="2" fill="#1E3A8A" />
+    <rect x="134" y="22" width="10" height="32" rx="2" fill="#1D4ED8" />
+    <g fill="#BFDBFE">
+      <polygon points="100,82 110,87 110,97 100,92" />
+      <polygon points="118,91 128,96 128,106 118,101" />
+      <polygon points="150,96 160,91 160,101 150,106" />
+      <polygon points="168,87 178,82 178,92 168,97" />
+    </g>
+    <circle cx="196" cy="110" r="5" fill="#0E9F6E" />
+  </svg>
+);
+
+export const FinanceBankIllustration: React.FC = () => (
+  <svg viewBox="0 0 280 156" className="w-full h-full" fill="none" aria-hidden="true">
+    <rect width="280" height="156" fill="#E3F2FD" />
+    <path d="M140 144L78 113L140 82L202 113L140 144Z" fill="#F1F8FE" />
+    <path d="M140 24L184 46L140 68L96 46L140 24Z" fill="#38BDF8" />
+    <path d="M96 46L140 68V118L96 96V46Z" fill="#0284C7" />
+    <path d="M184 46L140 68V118L184 96V46Z" fill="#0369A1" />
+    <circle cx="140" cy="46" r="10" fill="#F6B519" />
+    <text x="140" y="50" textAnchor="middle" fill="#170D45" fontSize="12" fontWeight="800">₹</text>
+    <g fill="#BAE6FD">
+      <polygon points="104,64 112,68 112,92 104,88" />
+      <polygon points="120,72 128,76 128,100 120,96" />
+      <polygon points="150,76 158,72 158,96 150,100" />
+      <polygon points="166,68 174,64 174,88 166,92" />
+    </g>
+  </svg>
+);
+
 export const CompanyIndustryArtwork: React.FC<{ industry: string }> = ({ industry }) => {
   const lower = industry.toLowerCase();
+  if (lower.includes('manufactur')) return <ManufacturingFactoryIllustration />;
+  if (lower.includes('financ') || lower.includes('nbfc')) return <FinanceBankIllustration />;
   if (lower.includes('pharma') || lower.includes('health')) return <PharmaBuildingIllustration />;
-  if (lower.includes('logistic') || lower.includes('transport')) return <LogisticsWarehouseIllustration />;
+  if (lower.includes('logistic') || lower.includes('transport') || lower.includes('trading')) return <LogisticsWarehouseIllustration />;
   return <ITBuildingIllustration />;
 };

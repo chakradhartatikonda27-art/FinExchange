@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
@@ -311,6 +311,7 @@ export const ProfessionalPortal: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ProfNavTab>('SERVICES');
   const [openToWork, setOpenToWork] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [hydratedProfStorage, setHydratedProfStorage] = useState(false);
 
   // Services + Add Services + Inline Edit states
   const [myServices, setMyServices] = useState<ServiceItem[]>(INITIAL_PROF_SERVICES);
@@ -363,6 +364,38 @@ export const ProfessionalPortal: React.FC = () => {
     certificates: [] as string[]
   });
   const [cityInput, setCityInput] = useState('');
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('taxdestinations_prof_portal_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          myServices?: ServiceItem[];
+          openToWork?: boolean;
+          profData?: typeof profData;
+        };
+        if (Array.isArray(parsed.myServices)) setMyServices(parsed.myServices);
+        if (typeof parsed.openToWork === 'boolean') setOpenToWork(parsed.openToWork);
+        if (parsed.profData) setProfData(parsed.profData);
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setHydratedProfStorage(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedProfStorage) return;
+    try {
+      localStorage.setItem(
+        'taxdestinations_prof_portal_v1',
+        JSON.stringify({ myServices, openToWork, profData })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [myServices, openToWork, profData, hydratedProfStorage]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -1368,9 +1401,35 @@ export const ProfessionalPortal: React.FC = () => {
                     </p>
 
                     {derivedRespondedWork[activeWorkItem.id] ? (
-                      <div className="bg-[#D9F3E9] text-[#0E7A56] rounded-xl p-4 text-xs space-y-1">
-                        <p className="font-extrabold">Response sent ({derivedRespondedWork[activeWorkItem.id].fee})</p>
-                        <p>{derivedRespondedWork[activeWorkItem.id].msg}</p>
+                      <div className="bg-[#D9F3E9] text-[#0E7A56] rounded-xl p-4 text-xs space-y-2">
+                        {(() => {
+                          const matchedReq = sharedServiceRequests.find(r => r.id === activeWorkItem.id);
+                          const isAccepted =
+                            matchedReq?.statusTab === 'IN_PROGRESS' &&
+                            matchedReq.assignedProfessional?.toLowerCase().includes(cleanProfName);
+                          return (
+                            <>
+                              <p className="font-extrabold">
+                                {isAccepted
+                                  ? `Accepted by client — In progress (${derivedRespondedWork[activeWorkItem.id].fee})`
+                                  : `Response sent (${derivedRespondedWork[activeWorkItem.id].fee})`}
+                              </p>
+                              <p>{derivedRespondedWork[activeWorkItem.id].msg}</p>
+                              {isAccepted && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedThreadId(`srv:${activeWorkItem.id}`);
+                                    setActiveTab('MESSAGES');
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-lg bg-[#0E7A56] text-white font-bold text-[11px] hover:bg-[#0B6346] transition-colors"
+                                >
+                                  Open messages →
+                                </button>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     ) : (
                       <form onSubmit={handleSendWorkResponse} className="space-y-3.5 pt-2 border-t border-[#F0EEF8]">

@@ -70,12 +70,14 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
               onChange={(e) => setPreferredIndustry(e.target.value)}
               className="w-full p-2.5 rounded-lg border border-slate-300 text-xs font-semibold"
             >
-              <option value="IT & Software">IT & Software</option>
+              <option value="IT & Software">IT &amp; Software</option>
+              <option value="Manufacturing">Manufacturing</option>
               <option value="Pharmaceuticals">Pharmaceuticals</option>
               <option value="Healthcare">Healthcare</option>
-              <option value="Manufacturing">Manufacturing</option>
               <option value="Financial Services">Financial Services</option>
               <option value="Logistics">Logistics</option>
+              <option value="Trading & Distribution">Trading &amp; Distribution</option>
+              <option value="Consulting">Consulting</option>
             </select>
           </div>
 

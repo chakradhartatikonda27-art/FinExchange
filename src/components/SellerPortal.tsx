@@ -49,15 +49,34 @@ const INDUSTRY_OPTIONS: Array<{
   titlePrefix: string;
 }> = [
   { label: 'IT and software', mapped: 'IT & Software', titlePrefix: 'IT services' },
+  { label: 'Manufacturing', mapped: 'Manufacturing', titlePrefix: 'Precision manufacturing' },
   { label: 'Pharmaceuticals', mapped: 'Pharmaceuticals', titlePrefix: 'Pharma and healthcare' },
-  { label: 'Logistics', mapped: 'Logistics', titlePrefix: 'Logistics and transport' },
-  { label: 'Financial services', mapped: 'Financial Services', titlePrefix: 'Financial services' },
-  { label: 'Manufacturing', mapped: 'Manufacturing', titlePrefix: 'Manufacturing' },
   { label: 'Healthcare', mapped: 'Healthcare', titlePrefix: 'Healthcare services' },
-  { label: 'Consulting', mapped: 'Consulting', titlePrefix: 'Consulting services' }
+  { label: 'Financial services', mapped: 'Financial Services', titlePrefix: 'Financial services' },
+  { label: 'Logistics', mapped: 'Logistics', titlePrefix: 'Logistics and transport' },
+  { label: 'Trading and distribution', mapped: 'Trading & Distribution', titlePrefix: 'Trading and distribution' },
+  { label: 'Consulting', mapped: 'Consulting', titlePrefix: 'Consulting advisory' }
 ];
 
-const CITY_OPTIONS = ['Hyderabad', 'Bengaluru', 'Mumbai', 'Chennai', 'Delhi NCR', 'Pune', 'Visakhapatnam'];
+const CITY_OPTIONS = ['Hyderabad', 'Bengaluru', 'Mumbai', 'Pune', 'Chennai', 'Delhi NCR', 'Ahmedabad', 'Visakhapatnam'];
+
+const CITY_STATE_MAP: Record<string, string> = {
+  Hyderabad: 'Telangana',
+  Bengaluru: 'Karnataka',
+  Mumbai: 'Maharashtra',
+  Pune: 'Maharashtra',
+  Chennai: 'Tamil Nadu',
+  'Delhi NCR': 'Delhi',
+  Ahmedabad: 'Gujarat',
+  Visakhapatnam: 'Andhra Pradesh'
+};
+
+const REQUIRED_SELLER_DOCS = [
+  { id: 'DOC_COI', title: 'Certificate of Incorporation (COI) & MOA/AOA', type: 'INC_CERT' as const },
+  { id: 'DOC_GST', title: 'GST REG-06 Registration Certificate', type: 'GST_CERT' as const },
+  { id: 'DOC_ROC', title: 'ROC Annual Filings (AOC-4 & MGT-7)', type: 'ROC_RETURN' as const },
+  { id: 'DOC_FIN', title: 'Audited Financials & ITR Statements', type: 'AUDITED_PL' as const }
+];
 
 const formatInrShort = (amount: number): string => {
   if (amount >= 10000000) {
@@ -152,8 +171,16 @@ export const SellerPortal: React.FC = () => {
     });
   const [selectedEnquiryId, setSelectedEnquiryId] = useState<string>('deal-enq-2');
 
-  // ---------------- BUYERS LOOKING STATE ----------------
-  const [offeredBuyerIds, setOfferedBuyerIds] = useState<string[]>([]);
+  // ---------------- BUYERS LOOKING STATE (persisted in localStorage) ----------------
+  const [offeredBuyerIds, setOfferedBuyerIds] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem('taxdestinations_seller_offers_v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // ---------------- MESSAGES STATE (connected via sharedPortalMessages) ----------------
   const [readSellerChannels, setReadSellerChannels] = useState<string[]>([]);
@@ -193,9 +220,14 @@ export const SellerPortal: React.FC = () => {
   const [formCity, setFormCity] = useState<string>('Hyderabad');
   const [formYear, setFormYear] = useState<string>('');
   const [formPriceLakh, setFormPriceLakh] = useState<string>('');
+  const [formBusinessStatus, setFormBusinessStatus] = useState<CompanyListing['businessStatus']>('Active Business');
+  const [formTurnover, setFormTurnover] = useState<string>('');
+  const [formEmployees, setFormEmployees] = useState<string>('');
+  const [formDescription, setFormDescription] = useState<string>('');
   const [formRocUpToDate, setFormRocUpToDate] = useState<boolean>(true);
   const [formGstActive, setFormGstActive] = useState<boolean>(true);
   const [formHideNameUntilNda, setFormHideNameUntilNda] = useState<boolean>(true);
+  const [checkedDocIds, setCheckedDocIds] = useState<string[]>(['DOC_COI', 'DOC_GST', 'DOC_ROC']);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
 
   const selectedCompany =
@@ -280,17 +312,56 @@ export const SellerPortal: React.FC = () => {
       typeMeta.value === 'LLP' ? 'LLP' : 'company'
     }`;
 
+    const checklistDocs = REQUIRED_SELLER_DOCS.filter(d => checkedDocIds.includes(d.id)).map(d => ({
+      id: `${d.id}-${Date.now()}`,
+      title: d.title,
+      type: d.type,
+      fileName: `${d.id}_${formCity}.pdf`,
+      fileSize: '1.2 MB',
+      uploadedAt: new Date().toISOString().slice(0, 10),
+      isConfidential: true,
+      ndaRequired: true
+    }));
+    const customUploadedDocs = uploadedFiles.map((fileName, idx) => ({
+      id: `up-doc-${Date.now()}-${idx}`,
+      title: fileName,
+      type: 'LEGAL_DOC' as const,
+      fileName,
+      fileSize: '1.0 MB',
+      uploadedAt: new Date().toISOString().slice(0, 10),
+      isConfidential: true,
+      ndaRequired: true
+    }));
+    const finalDocs = [...checklistDocs, ...customUploadedDocs];
+    const detailsComplete = Boolean(formYear.trim() && formPriceLakh.trim() && formTurnover.trim());
+    const docsComplete = finalDocs.length >= 3;
+
     const created = addCompany({
       listingTitle: generatedTitle,
       companyType: typeMeta.value,
       industry: selectedIndustryMeta.mapped,
       incorporationYear: yearNum,
       registeredCity: formCity,
+      registeredState: CITY_STATE_MAP[formCity] || 'India',
       askingPrice: priceInr,
       askingPriceDisplay: `₹${priceLakhNum} lakh`,
+      businessStatus: formBusinessStatus,
+      annualTurnover: formTurnover.trim() || 'Disclosed under NDA',
+      employeeCount: formEmployees.trim() || '5–15 Staff',
+      description:
+        formDescription.trim() ||
+        `${formBusinessStatus} ${selectedIndustryMeta.mapped} ${typeMeta.value} incorporated in ${yearNum} at ${formCity}.`,
       gstRegistered: formGstActive,
       complianceStatus: formRocUpToDate && formGstActive ? 'Up-to-Date (ROC & GST)' : 'Pending Filings',
-      documentsCount: Math.max(uploadedFiles.length, 3),
+      documents: finalDocs,
+      documentsCount: finalDocs.length,
+      verifications: {
+        identityVerified: true,
+        companyDetailsVerified: detailsComplete,
+        rocVerified: formRocUpToDate,
+        gstVerified: formGstActive,
+        documentsVerified: docsComplete
+      },
       sellerContactVisibility: 'PLATFORM_ONLY'
     });
 
@@ -299,44 +370,30 @@ export const SellerPortal: React.FC = () => {
     setActiveTab('MY_COMPANIES');
     setFormYear('');
     setFormPriceLakh('');
+    setFormTurnover('');
+    setFormEmployees('');
+    setFormDescription('');
     setUploadedFiles([]);
-    showToast('Company submitted and published to your listings.');
+    showToast(
+      docsComplete && detailsComplete
+        ? 'Company submitted with complete details and documents.'
+        : 'Company published. Add any remaining details or documents anytime.'
+    );
   };
 
-  const buyerMandates = [
-    {
-      id: 'mandate-1',
-      title: 'IT services company',
-      industry: 'IT & Software',
-      subtitle: 'Hyderabad or Bengaluru, 5 years or older',
-      notes: 'Active GST and no tax disputes, for enterprise SaaS bids.',
-      budgetLabel: '₹20 lakh to ₹50 lakh',
-      matchesCompany: myCompanyList.find((c) => c.industry === 'IT & Software')
-    },
-    {
-      id: 'mandate-2',
-      title: 'Financial services company',
-      industry: 'Financial Services',
-      subtitle: 'Mumbai or Delhi NCR, 3 years or older',
-      notes: 'NBFC or financial services company with a clean balance sheet and tax clearances.',
-      budgetLabel: '₹50 lakh to ₹1.5 crore',
-      matchesCompany: myCompanyList.find((c) => c.industry === 'Financial Services')
-    },
-    ...buyRequests
-      .filter((r) => !r.preferredIndustry.toLowerCase().includes('it'))
-      .slice(0, 2)
-      .map((req) => ({
-        id: req.id,
-        title: `${req.preferredIndustry} company`,
-        industry: req.preferredIndustry,
-        subtitle: `${req.preferredLocation}, ${req.minCompanyAgeYears} years or older`,
-        notes: req.specificRequirements,
-        budgetLabel: req.budgetDisplay,
-        matchesCompany: myCompanyList.find((c) =>
-          c.industry.toLowerCase().includes(req.preferredIndustry.toLowerCase().split(' ')[0])
-        )
-      }))
-  ];
+  const buyerMandates = buyRequests.map((req) => ({
+    id: req.id,
+    title: `${req.preferredIndustry} company`,
+    industry: req.preferredIndustry,
+    subtitle: `${req.preferredLocation}, ${req.minCompanyAgeYears} years or older`,
+    notes: req.specificRequirements,
+    budgetLabel: req.budgetDisplay,
+    matchesCompany: myCompanyList.find(
+      (c) =>
+        !pausedCompanyIds.includes(c.id) &&
+        c.industry.toLowerCase().includes(req.preferredIndustry.toLowerCase().split(' ')[0])
+    )
+  }));
 
   const getStatusBadgeStyle = (status: SellerEnquiryStatus) => {
     switch (status) {
@@ -626,10 +683,44 @@ export const SellerPortal: React.FC = () => {
                       </span>
                     </div>
                     <div className="py-3.5 flex items-center gap-6">
-                      <span className="w-32 shrink-0 text-slate-500">Documents</span>
+                      <span className="w-32 shrink-0 text-slate-500">Sector</span>
+                      <span className="font-bold text-[#150B42]">{selectedCompany.industry}</span>
+                    </div>
+                    <div className="py-3.5 flex items-center gap-6">
+                      <span className="w-32 shrink-0 text-slate-500">Turnover &amp; team</span>
                       <span className="font-bold text-[#150B42]">
-                        {selectedCompany.documentsCount} files
+                        {selectedCompany.annualTurnover || 'Disclosed under NDA'}
+                        {selectedCompany.employeeCount ? ` • ${selectedCompany.employeeCount}` : ''}
                       </span>
+                    </div>
+                    <div className="py-3.5 flex items-center gap-6">
+                      <span className="w-32 shrink-0 text-slate-500">ROC &amp; GST</span>
+                      <span className="font-bold text-[#150B42]">
+                        {selectedCompany.verifications?.rocVerified !== false ? 'ROC verified' : 'ROC pending'} •{' '}
+                        {selectedCompany.verifications?.gstVerified !== false ? 'GST active' : 'GST pending'}
+                      </span>
+                    </div>
+                    <div className="py-3.5 flex items-start gap-6">
+                      <span className="w-32 shrink-0 text-slate-500">Documents</span>
+                      <div className="space-y-1">
+                        <span className="font-bold text-[#150B42] block">
+                          {selectedCompany.documents?.length || selectedCompany.documentsCount} files (
+                          {selectedCompany.verifications?.documentsVerified !== false ? 'Complete' : 'Incomplete'}
+                          )
+                        </span>
+                        {selectedCompany.documents && selectedCompany.documents.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {selectedCompany.documents.map(doc => (
+                              <span
+                                key={doc.id}
+                                className="px-2 py-0.5 rounded-md bg-[#F3EEFF] text-[#4C1D95] text-[11px] font-semibold"
+                              >
+                                {doc.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div className="py-3.5 flex items-center gap-6">
                       <span className="w-32 shrink-0 text-slate-500">Company name</span>
@@ -643,11 +734,7 @@ export const SellerPortal: React.FC = () => {
                       <span className="w-32 shrink-0 text-slate-500">Enquiries</span>
                       <span className="font-bold text-[#150B42]">
                         {
-                          enquiriesList.filter(
-                            (e) =>
-                              e.companyId === selectedCompany.id ||
-                              selectedCompany.id === 'comp-sale-01'
-                          ).length
+                          enquiriesList.filter((e) => e.companyId === selectedCompany.id).length
                         }
                       </span>
                     </div>
@@ -930,7 +1017,15 @@ export const SellerPortal: React.FC = () => {
                           type="button"
                           onClick={() => {
                             if (!isOffered) {
-                              setOfferedBuyerIds((prev) => [...prev, req.id]);
+                              setOfferedBuyerIds((prev) => {
+                                const next = [...prev, req.id];
+                                try {
+                                  localStorage.setItem('taxdestinations_seller_offers_v1', JSON.stringify(next));
+                                } catch {
+                                  // ignore
+                                }
+                                return next;
+                              });
                               showToast(`Offered ${matchedTitle} to matching buyer.`);
                             }
                           }}
@@ -1147,6 +1242,61 @@ export const SellerPortal: React.FC = () => {
                       />
                     </div>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Operating status
+                      </label>
+                      <select
+                        value={formBusinessStatus}
+                        onChange={(e) => setFormBusinessStatus(e.target.value as CompanyListing['businessStatus'])}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                      >
+                        <option value="Active Business">Active Business</option>
+                        <option value="Clean Track Record">Clean Track Record</option>
+                        <option value="Dormant Company">Dormant Company</option>
+                        <option value="Shell Entity">Shell Entity</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Annual turnover
+                      </label>
+                      <input
+                        type="text"
+                        value={formTurnover}
+                        onChange={(e) => setFormTurnover(e.target.value)}
+                        placeholder="e.g. ₹85 Lakhs"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-[#150B42] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Team size
+                      </label>
+                      <input
+                        type="text"
+                        value={formEmployees}
+                        onChange={(e) => setFormEmployees(e.target.value)}
+                        placeholder="e.g. 12 Staff"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-[#150B42] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                      Business highlights &amp; compliance notes
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formDescription}
+                      onChange={(e) => setFormDescription(e.target.value)}
+                      placeholder="Key licenses, zero liabilities, client contracts, or bank account status"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-[#150B42] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                    />
+                  </div>
                 </div>
 
                 {/* Records Card */}
@@ -1208,7 +1358,49 @@ export const SellerPortal: React.FC = () => {
 
                 {/* Documents Card */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-3">
-                  <h2 className="text-[16px] font-extrabold text-[#150B42]">Documents</h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[16px] font-extrabold text-[#150B42]">Documents</h2>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                        checkedDocIds.length + uploadedFiles.length >= 3
+                          ? 'bg-[#DCFCE7] text-[#065F46]'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {checkedDocIds.length + uploadedFiles.length} / 4 required ready
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {REQUIRED_SELLER_DOCS.map((docItem) => {
+                      const checked = checkedDocIds.includes(docItem.id);
+                      return (
+                        <button
+                          key={docItem.id}
+                          type="button"
+                          onClick={() =>
+                            setCheckedDocIds((prev) =>
+                              checked ? prev.filter((id) => id !== docItem.id) : [...prev, docItem.id]
+                            )
+                          }
+                          className={`text-left px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                            checked
+                              ? 'border-[#0D9488]/40 bg-[#ECFDF5] text-[#065F46]'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span
+                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
+                              checked ? 'bg-[#0D9488] text-white' : 'border border-slate-300 bg-white'
+                            }`}
+                          >
+                            {checked && <Check className="w-3 h-3" />}
+                          </span>
+                          <span className="truncate">{docItem.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   <input
                     ref={fileInputRef}
@@ -1323,6 +1515,26 @@ export const SellerPortal: React.FC = () => {
                     <p className="text-xl font-extrabold text-[#150B42] mt-3">
                       {formPriceLakh ? `₹${formPriceLakh} lakh` : 'Asking price'}
                     </p>
+                    <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Details filled</span>
+                        <span className={`font-bold ${formYear.trim() && formPriceLakh.trim() && formTurnover.trim() ? 'text-[#065F46]' : 'text-amber-700'}`}>
+                          {formYear.trim() && formPriceLakh.trim() && formTurnover.trim() ? 'Complete' : 'Missing fields'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Documents attached</span>
+                        <span className={`font-bold ${checkedDocIds.length + uploadedFiles.length >= 3 ? 'text-[#065F46]' : 'text-amber-700'}`}>
+                          {checkedDocIds.length + uploadedFiles.length} files
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">ROC &amp; GST</span>
+                        <span className="font-bold text-[#150B42]">
+                          {formRocUpToDate ? 'ROC ok' : 'ROC pending'} • {formGstActive ? 'GST active' : 'GST pending'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

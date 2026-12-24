@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
@@ -153,6 +153,9 @@ export const CustomerPortal: React.FC = () => {
   const {
     currentUser,
     logout,
+    professionals,
+    savedCandidateIds,
+    toggleSaveCandidate,
     sharedServiceRequests,
     createCustomerServiceRequest,
     customerDecideProposal,
@@ -233,25 +236,27 @@ export const CustomerPortal: React.FC = () => {
   const [selectedThreadId, setSelectedThreadId] = useState<string>('srv:cust-req-3');
   const [msgInput, setMsgInput] = useState('');
 
-  // ---------------- SAVED PROFESSIONALS STATE ----------------
-  const [savedPros, setSavedPros] = useState<SavedProfessionalItem[]>([
-    {
-      id: 'saved-pv',
-      initials: 'PV',
-      name: 'Priya Venkatesh',
-      roleCityLine: 'Practising Company Secretary, FCS, Chennai',
-      skillsLine: 'Auditing, Company law, Mergers and FDI'
-    },
-    {
-      id: 'saved-rs',
-      initials: 'RS',
-      name: 'Rajesh Sharma',
-      roleCityLine: 'Chartered Accountant, Hyderabad',
-      skillsLine: 'Taxation, Auditing, Accounting, Virtual CFO, Registrations'
-    }
-  ]);
+  // ---------------- SAVED PROFESSIONALS STATE (synced with /directory savedCandidateIds) ----------------
+  const savedPros: SavedProfessionalItem[] = professionals
+    .filter((p) => savedCandidateIds.includes(p.id))
+    .map((p) => {
+      const clean = p.name.replace(/^(CA|CS|CMA)\s+/i, '').trim();
+      const initials = clean
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+      return {
+        id: p.id,
+        initials,
+        name: clean,
+        roleCityLine: `${p.title.split('|')[0].trim()}, ${p.location}`,
+        skillsLine: p.skills.slice(0, 4).join(', ')
+      };
+    });
 
-  // ---------------- ACCOUNT STATE ----------------
+  // ---------------- ACCOUNT STATE (persisted in localStorage) ----------------
   const [accountName, setAccountName] = useState(
     currentUser.fullName === 'Guest Visitor' ? 'Meera Iyer' : currentUser.fullName || 'Meera Iyer'
   );
@@ -271,6 +276,54 @@ export const CustomerPortal: React.FC = () => {
     'I get a message': true,
     'An invitation is declined': false
   });
+  const [hydratedAccount, setHydratedAccount] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('taxdestinations_customer_account_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          accountName?: string;
+          accountPhone?: string;
+          accountEmail?: string;
+          accountCity?: string;
+          accountCompany?: string;
+          accountGst?: string;
+          notifyPrefs?: Record<string, boolean>;
+        };
+        if (parsed.accountName) setAccountName(parsed.accountName);
+        if (parsed.accountPhone) setAccountPhone(parsed.accountPhone);
+        if (parsed.accountEmail) setAccountEmail(parsed.accountEmail);
+        if (parsed.accountCity) setAccountCity(parsed.accountCity);
+        if (parsed.accountCompany) setAccountCompany(parsed.accountCompany);
+        if (typeof parsed.accountGst === 'string') setAccountGst(parsed.accountGst);
+        if (parsed.notifyPrefs) setNotifyPrefs(parsed.notifyPrefs);
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setHydratedAccount(true);
+    }
+  }, []);
+
+  const persistCustomerAccount = (prefsOverride?: Record<string, boolean>) => {
+    try {
+      localStorage.setItem(
+        'taxdestinations_customer_account_v1',
+        JSON.stringify({
+          accountName,
+          accountPhone,
+          accountEmail,
+          accountCity,
+          accountCompany,
+          accountGst,
+          notifyPrefs: prefsOverride || notifyPrefs
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // ---------------- NEW REQUEST FORM STATE ----------------
   const [newCatId, setNewCatId] = useState<string>('taxation');
@@ -1038,7 +1091,7 @@ export const CustomerPortal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          setSavedPros((prev) => prev.filter((item) => item.id !== pro.id));
+                          toggleSaveCandidate(pro.id);
                           showToast(`Removed ${pro.name} from saved professionals.`);
                         }}
                         className="text-sm font-semibold text-slate-600 hover:text-[#150B42] transition-colors cursor-pointer"
@@ -1074,6 +1127,7 @@ export const CustomerPortal: React.FC = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (hydratedAccount) persistCustomerAccount();
                 showToast('Account settings saved.');
               }}
               className="space-y-5"
@@ -1169,9 +1223,11 @@ export const CustomerPortal: React.FC = () => {
                       <button
                         key={label}
                         type="button"
-                        onClick={() =>
-                          setNotifyPrefs((prev) => ({ ...prev, [label]: !prev[label] }))
-                        }
+                        onClick={() => {
+                          const next = { ...notifyPrefs, [label]: !notifyPrefs[label] };
+                          setNotifyPrefs(next);
+                          if (hydratedAccount) persistCustomerAccount(next);
+                        }}
                         className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#150B42] text-white border-[#150B42]'

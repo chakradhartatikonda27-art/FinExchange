@@ -681,7 +681,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   ]);
 
-  const [savedCandidateIds, setSavedCandidateIds] = useState<string[]>([]);
+  const [savedCandidateIds, setSavedCandidateIds] = useState<string[]>(['prof-02', 'prof-03']);
   const [companyLocations, setCompanyLocations] = useState<string[]>(['Hyderabad', 'Chennai', 'Visakhapatnam']);
   const [recruiterEmails, setRecruiterEmails] = useState<string[]>(['meera@example.com']);
   const [pausedCompanyIds, setPausedCompanyIds] = useState<string[]>([]);
@@ -1139,6 +1139,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addCompany = (newCompData: Partial<CompanyListing>): CompanyListing => {
+    const docs = newCompData.documents || [
+      {
+        id: `doc-inc-${Date.now()}`,
+        title: 'Certificate of Incorporation (COI)',
+        type: 'INC_CERT' as const,
+        fileName: 'COI_Verified.pdf',
+        fileSize: '1.4 MB',
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ];
+    const hasDetails = Boolean(
+      newCompData.listingTitle &&
+      newCompData.registeredCity &&
+      (newCompData.annualTurnover || newCompData.description)
+    );
     const created: CompanyListing = {
       id: `comp-${Date.now()}`,
       sellerId: currentUser.id,
@@ -1155,18 +1172,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       askingPrice: newCompData.askingPrice || 2500000,
       askingPriceDisplay: newCompData.askingPriceDisplay || '₹25.0 Lakhs',
       businessStatus: newCompData.businessStatus || 'Active Business',
+      annualTurnover: newCompData.annualTurnover,
+      employeeCount: newCompData.employeeCount,
+      debtStatus: newCompData.debtStatus,
+      workingCapitalStatus: newCompData.workingCapitalStatus,
       gstRegistered: newCompData.gstRegistered ?? true,
       complianceStatus: newCompData.complianceStatus || 'Up-to-Date (ROC & GST)',
       description: newCompData.description || 'Verified entity available for corporate acquisition.',
-      isVerified: true,
-      verifications: {
+      isVerified: newCompData.verifications
+        ? newCompData.verifications.rocVerified && newCompData.verifications.gstVerified
+        : true,
+      verifications: newCompData.verifications || {
         identityVerified: true,
-        companyDetailsVerified: true,
-        rocVerified: true,
-        gstVerified: true,
-        documentsVerified: true
+        companyDetailsVerified: hasDetails,
+        rocVerified: newCompData.complianceStatus !== 'Pending Filings',
+        gstVerified: newCompData.gstRegistered ?? true,
+        documentsVerified: docs.length >= 3
       },
-      documentsCount: 4,
+      documents: docs,
+      documentsCount: newCompData.documentsCount ?? docs.length,
       postedAt: 'Just now',
       enquiriesCount: 0,
       ndaStatus: 'NOT_REQUESTED',
@@ -1720,7 +1744,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         PAUSED_COMPANIES_STORAGE_KEY,
         DEAL_PIPELINE_STORAGE_KEY,
         SHARED_SERVICES_STORAGE_KEY,
-        PORTAL_MESSAGES_STORAGE_KEY
+        PORTAL_MESSAGES_STORAGE_KEY,
+        'taxdestinations_prof_portal_v1',
+        'taxdestinations_customer_account_v1',
+        'taxdestinations_seller_offers_v1'
       ].forEach(k => localStorage.removeItem(k));
     } catch {
       // Ignore storage errors
@@ -1729,11 +1756,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setJobs(SEED_JOBS);
     setCompanies(SEED_COMPANIES);
     setBuyRequests(SEED_BUY_REQUESTS);
+    setProfessionals(SEED_PROFESSIONALS);
     setCommunityQuestions(SEED_QUESTIONS);
     setServiceRequirements(SEED_SERVICE_REQUIREMENTS);
     setSavedJobIds(['job-solenis-01']);
     setSavedCompanyIds(['comp-sale-01', 'comp-sale-02']);
-    setSavedCandidateIds([]);
+    setSavedCandidateIds(['prof-02', 'prof-03']);
     setPausedCompanyIds([]);
     setSharedDealEnquiries(INITIAL_SHARED_DEAL_ENQUIRIES);
     setSharedServiceRequests(INITIAL_SHARED_SERVICE_REQUESTS);

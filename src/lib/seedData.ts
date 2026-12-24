@@ -510,6 +510,38 @@ Active company clean ROC.`
       documentsVerified: false
     },
     documentsCount: 4,
+    documents: [
+      {
+        id: 'doc-ph-01',
+        title: 'Certificate of Incorporation (COI)',
+        type: 'INC_CERT',
+        fileName: 'COI_Pharma_2021_MUM.pdf',
+        fileSize: '1.4 MB',
+        uploadedAt: '2024-03-10',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-ph-02',
+        title: 'GST REG-06 Registration Certificate',
+        type: 'GST_CERT',
+        fileName: 'GST_27AABCP8821D1Z5.pdf',
+        fileSize: '780 KB',
+        uploadedAt: '2024-03-11',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-ph-03',
+        title: 'ROC Annual Returns (AOC-4 & MGT-7)',
+        type: 'ROC_RETURN',
+        fileName: 'ROC_Annual_FY24.pdf',
+        fileSize: '2.1 MB',
+        uploadedAt: '2024-03-12',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
     postedAt: '2 days ago',
     enquiriesCount: 8,
     ndaStatus: 'NOT_REQUESTED',
@@ -548,8 +580,397 @@ Clean ROC and GST filings done`
       documentsVerified: true
     },
     documentsCount: 7,
+    documents: [
+      {
+        id: 'doc-lg-01',
+        title: 'LLP Incorporation & Partnership Agreement',
+        type: 'INC_CERT',
+        fileName: 'LLP_Deed_2014_BLR.pdf',
+        fileSize: '2.2 MB',
+        uploadedAt: '2024-02-18',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-lg-02',
+        title: 'GST REG-06 Certificate & Return Summary',
+        type: 'GST_CERT',
+        fileName: 'GST_29AAKFL5521H1Z2.pdf',
+        fileSize: '910 KB',
+        uploadedAt: '2024-02-19',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-lg-03',
+        title: 'ROC Form 8 & Form 11 Filings',
+        type: 'ROC_RETURN',
+        fileName: 'LLP_Form8_Form11_FY24.pdf',
+        fileSize: '1.6 MB',
+        uploadedAt: '2024-02-20',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-lg-04',
+        title: 'Audited Financials & ITR FY22-FY24',
+        type: 'AUDITED_PL',
+        fileName: 'Audited_Financials_3Yrs.pdf',
+        fileSize: '4.1 MB',
+        uploadedAt: '2024-02-21',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
     postedAt: '4 days ago',
     enquiriesCount: 22,
+    ndaStatus: 'NOT_REQUESTED'
+  },
+  {
+    id: 'comp-sale-04',
+    sellerId: 'usr-006',
+    sellerName: 'Vikram Desai (Director)',
+    sellerEmail: 'seller@taxdestinations.in',
+    sellerPhone: '+91 98220 77889',
+    sellerContactVisibility: 'PLATFORM_ONLY',
+    listingTitle: 'ISO-Certified Precision Manufacturing Pvt Ltd',
+    companyType: 'Private Limited',
+    industry: 'Manufacturing',
+    incorporationYear: 2017,
+    registeredCity: 'Pune',
+    registeredState: 'Maharashtra',
+    askingPrice: 6500000,
+    askingPriceDisplay: '₹65.0 Lakhs',
+    businessStatus: 'Active Business',
+    annualTurnover: '₹3.2 Crores',
+    employeeCount: '35+ Staff',
+    debtStatus: 'Zero Term Debt',
+    workingCapitalStatus: '₹42 Lakhs Net Working Capital',
+    gstRegistered: true,
+    complianceStatus: 'Up-to-Date (ROC & GST)',
+    description: 'Running precision auto-component manufacturing company in Pune MIDC with active Tier-1 OEM vendor codes, ISO 9001 certification, clean ROC/GST compliance, and full audited financials.',
+    isVerified: true,
+    verifications: {
+      identityVerified: true,
+      companyDetailsVerified: true,
+      rocVerified: true,
+      gstVerified: true,
+      documentsVerified: true
+    },
+    documentsCount: 5,
+    documents: [
+      {
+        id: 'doc-mfg-01',
+        title: 'Certificate of Incorporation & MOA/AOA',
+        type: 'INC_CERT',
+        fileName: 'COI_MOA_AOA_Pune_2017.pdf',
+        fileSize: '2.5 MB',
+        uploadedAt: '2024-04-02',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-mfg-02',
+        title: 'GST Registration & GSTR-3B Compliance Report',
+        type: 'GST_CERT',
+        fileName: 'GST_27AACCM4120K1Z8.pdf',
+        fileSize: '950 KB',
+        uploadedAt: '2024-04-03',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-mfg-03',
+        title: 'ROC Annual Returns (AOC-4 & MGT-7)',
+        type: 'ROC_RETURN',
+        fileName: 'ROC_Filings_FY24.pdf',
+        fileSize: '1.9 MB',
+        uploadedAt: '2024-04-04',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-mfg-04',
+        title: 'Audited Balance Sheet & ITR-6 (3 Years)',
+        type: 'AUDITED_PL',
+        fileName: 'Audited_BS_ITR6_Pune.pdf',
+        fileSize: '4.6 MB',
+        uploadedAt: '2024-04-05',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
+    postedAt: '3 days ago',
+    enquiriesCount: 11,
+    ndaStatus: 'NOT_REQUESTED'
+  },
+  {
+    id: 'comp-sale-05',
+    sellerId: 'usr-006',
+    sellerName: 'Vikram Desai (Director)',
+    sellerEmail: 'seller@taxdestinations.in',
+    sellerPhone: '+91 98220 77889',
+    sellerContactVisibility: 'PLATFORM_ONLY',
+    listingTitle: 'Vintage Financial Services & Wealth Advisory Pvt Ltd',
+    companyType: 'Private Limited',
+    industry: 'Financial Services',
+    incorporationYear: 2016,
+    registeredCity: 'Delhi NCR',
+    registeredState: 'Delhi',
+    askingPrice: 8500000,
+    askingPriceDisplay: '₹85.0 Lakhs',
+    businessStatus: 'Clean Track Record',
+    annualTurnover: '₹1.1 Crores',
+    employeeCount: '8 Advisors',
+    debtStatus: 'Zero Debt',
+    gstRegistered: true,
+    complianceStatus: 'Up-to-Date (ROC & GST)',
+    description: '8-year vintage financial advisory and corporate treasury private limited company in Delhi NCR. Unblemished compliance record, zero regulatory notices, ready for immediate shareholding transfer.',
+    isVerified: true,
+    verifications: {
+      identityVerified: true,
+      companyDetailsVerified: true,
+      rocVerified: true,
+      gstVerified: true,
+      documentsVerified: true
+    },
+    documentsCount: 4,
+    documents: [
+      {
+        id: 'doc-fin-01',
+        title: 'Certificate of Incorporation (CIN)',
+        type: 'INC_CERT',
+        fileName: 'COI_FinServ_2016_DEL.pdf',
+        fileSize: '1.3 MB',
+        uploadedAt: '2024-04-10',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-fin-02',
+        title: 'GST REG-06 Certificate',
+        type: 'GST_CERT',
+        fileName: 'GST_07AAACF9012M1Z4.pdf',
+        fileSize: '740 KB',
+        uploadedAt: '2024-04-11',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-fin-03',
+        title: 'ROC Compliance & Shareholding Register',
+        type: 'ROC_RETURN',
+        fileName: 'ROC_Shareholding_FY24.pdf',
+        fileSize: '2.0 MB',
+        uploadedAt: '2024-04-12',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-fin-04',
+        title: 'Audited Financial Statements FY24',
+        type: 'AUDITED_PL',
+        fileName: 'Audited_FinServ_FY24.pdf',
+        fileSize: '3.2 MB',
+        uploadedAt: '2024-04-13',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
+    postedAt: '5 days ago',
+    enquiriesCount: 9,
+    ndaStatus: 'NOT_REQUESTED'
+  },
+  {
+    id: 'comp-sale-06',
+    sellerId: 'usr-007',
+    sellerName: 'Suresh Rao',
+    sellerContactVisibility: 'PLATFORM_ONLY',
+    listingTitle: 'Active Healthcare & Diagnostic Clinic Pvt Ltd',
+    companyType: 'Private Limited',
+    industry: 'Healthcare',
+    incorporationYear: 2018,
+    registeredCity: 'Chennai',
+    registeredState: 'Tamil Nadu',
+    askingPrice: 3800000,
+    askingPriceDisplay: '₹38.0 Lakhs',
+    businessStatus: 'Active Business',
+    annualTurnover: '₹95 Lakhs',
+    employeeCount: '18 Staff',
+    gstRegistered: true,
+    complianceStatus: 'Up-to-Date (ROC & GST)',
+    description: 'Accredited diagnostic and outpatient healthcare Pvt Ltd in Chennai with clean tax returns, active TPA empanelments, and full ROC compliance.',
+    isVerified: true,
+    verifications: {
+      identityVerified: true,
+      companyDetailsVerified: true,
+      rocVerified: true,
+      gstVerified: true,
+      documentsVerified: true
+    },
+    documentsCount: 4,
+    documents: [
+      {
+        id: 'doc-hc-01',
+        title: 'Certificate of Incorporation (COI)',
+        type: 'INC_CERT',
+        fileName: 'COI_Health_2018_CHE.pdf',
+        fileSize: '1.5 MB',
+        uploadedAt: '2024-04-14',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-hc-02',
+        title: 'GST Registration Certificate',
+        type: 'GST_CERT',
+        fileName: 'GST_33AABCH3312K1Z1.pdf',
+        fileSize: '790 KB',
+        uploadedAt: '2024-04-14',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-hc-03',
+        title: 'ROC Annual Filings & Audited Financials',
+        type: 'AUDITED_PL',
+        fileName: 'ROC_Audited_Chennai_FY24.pdf',
+        fileSize: '3.0 MB',
+        uploadedAt: '2024-04-15',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
+    postedAt: '6 days ago',
+    enquiriesCount: 6,
+    ndaStatus: 'NOT_REQUESTED'
+  },
+  {
+    id: 'comp-sale-07',
+    sellerId: 'usr-007',
+    sellerName: 'Suresh Rao',
+    sellerContactVisibility: 'PLATFORM_ONLY',
+    listingTitle: 'Industrial Trading & Distribution LLP',
+    companyType: 'LLP',
+    industry: 'Trading & Distribution',
+    incorporationYear: 2020,
+    registeredCity: 'Ahmedabad',
+    registeredState: 'Gujarat',
+    askingPrice: 1800000,
+    askingPriceDisplay: '₹18.0 Lakhs',
+    businessStatus: 'Active Business',
+    annualTurnover: '₹72 Lakhs',
+    employeeCount: '12 Staff',
+    gstRegistered: true,
+    complianceStatus: 'Up-to-Date (ROC & GST)',
+    description: 'B2B industrial supplies and trading LLP registered in Ahmedabad with active IEC import-export code, GST compliance, and clean bank track record.',
+    isVerified: true,
+    verifications: {
+      identityVerified: true,
+      companyDetailsVerified: true,
+      rocVerified: true,
+      gstVerified: true,
+      documentsVerified: true
+    },
+    documentsCount: 3,
+    documents: [
+      {
+        id: 'doc-tr-01',
+        title: 'LLP Certificate & Incorporation Agreement',
+        type: 'INC_CERT',
+        fileName: 'LLP_Trading_2020_AMD.pdf',
+        fileSize: '1.7 MB',
+        uploadedAt: '2024-04-16',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-tr-02',
+        title: 'GST & IEC Registration Certificates',
+        type: 'GST_CERT',
+        fileName: 'GST_IEC_24AAKFT1209J1Z5.pdf',
+        fileSize: '860 KB',
+        uploadedAt: '2024-04-16',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-tr-03',
+        title: 'Audited Financials FY24',
+        type: 'AUDITED_PL',
+        fileName: 'Financials_AMD_FY24.pdf',
+        fileSize: '2.4 MB',
+        uploadedAt: '2024-04-16',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
+    postedAt: '1 week ago',
+    enquiriesCount: 4,
+    ndaStatus: 'NOT_REQUESTED'
+  },
+  {
+    id: 'comp-sale-08',
+    sellerId: 'usr-006',
+    sellerName: 'Vikram Desai',
+    sellerContactVisibility: 'PLATFORM_ONLY',
+    listingTitle: 'Corporate Advisory & Management Consulting Pvt Ltd',
+    companyType: 'Private Limited',
+    industry: 'Consulting',
+    incorporationYear: 2019,
+    registeredCity: 'Mumbai',
+    registeredState: 'Maharashtra',
+    askingPrice: 2900000,
+    askingPriceDisplay: '₹29.0 Lakhs',
+    businessStatus: 'Active Business',
+    annualTurnover: '₹58 Lakhs',
+    employeeCount: '10 Consultants',
+    gstRegistered: true,
+    complianceStatus: 'Up-to-Date (ROC & GST)',
+    description: 'Established corporate advisory and risk consulting entity in Mumbai with empanelled SME clients, zero debt, and up-to-date ROC & GST filings.',
+    isVerified: true,
+    verifications: {
+      identityVerified: true,
+      companyDetailsVerified: true,
+      rocVerified: true,
+      gstVerified: true,
+      documentsVerified: true
+    },
+    documentsCount: 3,
+    documents: [
+      {
+        id: 'doc-co-01',
+        title: 'Certificate of Incorporation (COI)',
+        type: 'INC_CERT',
+        fileName: 'COI_Consulting_2019_MUM.pdf',
+        fileSize: '1.2 MB',
+        uploadedAt: '2024-04-17',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-co-02',
+        title: 'GST Registration Certificate',
+        type: 'GST_CERT',
+        fileName: 'GST_27AABCC7721Q1Z9.pdf',
+        fileSize: '720 KB',
+        uploadedAt: '2024-04-17',
+        isConfidential: true,
+        ndaRequired: true
+      },
+      {
+        id: 'doc-co-03',
+        title: 'ROC & Audited P&L FY24',
+        type: 'AUDITED_PL',
+        fileName: 'ROC_Audited_MUM_FY24.pdf',
+        fileSize: '2.8 MB',
+        uploadedAt: '2024-04-17',
+        isConfidential: true,
+        ndaRequired: true
+      }
+    ],
+    postedAt: '1 week ago',
+    enquiriesCount: 7,
     ndaStatus: 'NOT_REQUESTED'
   }
 ];
@@ -580,6 +1001,19 @@ export const SEED_BUY_REQUESTS: AcquisitionRequest[] = [
     minCompanyAgeYears: 3,
     specificRequirements: 'Urgent requirement for registered financial services company with clean balance sheet and tax clearances.',
     postedAt: '3 days ago'
+  },
+  {
+    id: 'buy-req-03',
+    buyerId: 'usr-008',
+    buyerName: 'Anand Varma (Angel Investor)',
+    preferredIndustry: 'Manufacturing',
+    preferredLocation: 'Pune or Chennai',
+    budgetMin: 4000000,
+    budgetMax: 9000000,
+    budgetDisplay: '₹40L – ₹90L',
+    minCompanyAgeYears: 4,
+    specificRequirements: 'Seeking ISO-certified manufacturing Private Limited entity with active GST and clean ROC annual filings.',
+    postedAt: '2 days ago'
   }
 ];
 
