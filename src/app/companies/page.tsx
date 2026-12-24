@@ -359,7 +359,7 @@ export default function CompaniesPage() {
                       </div>
                       <span className="px-2.5 py-0.5 rounded-md bg-[#EFEAFE] text-[#532BE2] text-[11px] font-bold">
                         {MANDATORY_ACQUISITION_DOCS.filter(m =>
-                          companyDocs.some(d => d.title.toLowerCase().includes(m.title.slice(0, 10).toLowerCase()) || d.type === m.type)
+                          companyDocs.some(d => d.isMandatory !== false && d.title.toLowerCase().includes(m.title.slice(0, 10).toLowerCase()))
                         ).length} / 10 uploaded
                       </span>
                     </div>

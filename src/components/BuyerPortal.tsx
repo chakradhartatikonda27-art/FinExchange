@@ -825,13 +825,14 @@ export const BuyerPortal: React.FC = () => {
                   <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-4 shadow-card">
                     {(() => {
                       const companyDocs = detailCompany.documents || [];
+                      const mandatoryDocs = companyDocs.filter(d => d.isMandatory !== false);
                       const attachedMandatoryTitles = new Set(
-                        companyDocs.filter(d => d.isMandatory !== false).map(d => d.title.toLowerCase())
+                        mandatoryDocs.map(d => d.title.toLowerCase())
                       );
                       const optionalDocs = companyDocs.filter(d => d.isMandatory === false);
                       const mandatoryUploadedCount = MANDATORY_ACQUISITION_DOCS.filter(
                         m => attachedMandatoryTitles.has(m.title.toLowerCase()) ||
-                          companyDocs.some(d => d.type === m.type)
+                          mandatoryDocs.some(d => d.title.toLowerCase().includes(m.title.slice(0, 10).toLowerCase()))
                       ).length;
 
                       return (
