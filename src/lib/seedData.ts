@@ -509,7 +509,7 @@ Active company clean ROC.`
       gstVerified: true,
       documentsVerified: false
     },
-    documentsCount: 4,
+    documentsCount: 3,
     documents: [
       {
         id: 'doc-ph-01',
@@ -579,7 +579,7 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 7,
+    documentsCount: 4,
     documents: [
       {
         id: 'doc-lg-01',
@@ -657,7 +657,7 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 5,
+    documentsCount: 4,
     documents: [
       {
         id: 'doc-mfg-01',
@@ -808,7 +808,7 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 4,
+    documentsCount: 3,
     documents: [
       {
         id: 'doc-hc-01',
