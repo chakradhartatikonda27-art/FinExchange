@@ -21,7 +21,10 @@ import {
   TopicChannel,
   MarketSignalItem,
   ProfessionalServiceRequirement,
-  CandidateProfile
+  CandidateProfile,
+  SharedDealEnquiry,
+  SharedServiceRequest,
+  SharedPortalMessage
 } from '../types';
 import { 
   INITIAL_USER, 
@@ -112,6 +115,55 @@ interface AppContextType {
   createSavedSearch: (title: string, type: 'JOB' | 'COMPANY' | 'PROFESSIONAL', queryText: string) => void;
   verifyListing: (id: string, type: 'JOB' | 'COMPANY') => void;
   markNotificationRead: (id: string) => void;
+  pausedCompanyIds: string[];
+  togglePauseCompanyListing: (companyId: string) => void;
+  sharedDealEnquiries: SharedDealEnquiry[];
+  submitDealEnquiry: (payload: {
+    companyId: string;
+    title: string;
+    industry: string;
+    subtitle: string;
+    summaryLine: string;
+    buyingForLabel: string;
+    yourPriceDisplay: string;
+    message: string;
+  }) => SharedDealEnquiry;
+  sellerAcceptDealEnquiry: (dealId: string) => void;
+  sellerDeclineDealEnquiry: (dealId: string) => void;
+  buyerSignDealNda: (dealId: string, signerName: string) => void;
+  buyerSubmitDealOffer: (dealId: string, offerAmount: string) => void;
+  sellerDecideDealOffer: (dealId: string, accept: boolean) => void;
+  sharedServiceRequests: SharedServiceRequest[];
+  createCustomerServiceRequest: (payload: {
+    title: string;
+    categoryId: string;
+    invitedProfessionalName?: string;
+    budget: string;
+    city: string;
+    details: string;
+  }) => SharedServiceRequest;
+  respondToServiceWork: (payload: {
+    requestId: string;
+    professionalName: string;
+    qualificationLine: string;
+    feeDisplay: string;
+    note: string;
+  }) => void;
+  customerDecideProposal: (requestId: string, proposalId: string, accept: boolean) => void;
+  customerUpdateRequestStatus: (
+    requestId: string,
+    nextStatusTab: 'OPEN' | 'IN_PROGRESS' | 'CLOSED',
+    badgeText: string,
+    badgeTone: SharedServiceRequest['badgeTone']
+  ) => void;
+  sharedPortalMessages: SharedPortalMessage[];
+  sendPortalMessage: (
+    channelKey: string,
+    senderName: string,
+    senderRole: SharedPortalMessage['senderRole'],
+    text: string
+  ) => void;
+  resetDemoData: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -122,6 +174,210 @@ const CANDIDATE_PROFILES_KEY = 'taxdestinations_candidate_profiles_v1';
 const JOBS_STORAGE_KEY = 'taxdestinations_jobs_v1';
 const APPLICATIONS_STORAGE_KEY = 'taxdestinations_applications_v1';
 const SAVED_JOBS_STORAGE_KEY = 'taxdestinations_saved_jobs_v1';
+const COMPANIES_STORAGE_KEY = 'taxdestinations_companies_v1';
+const BUY_REQUESTS_STORAGE_KEY = 'taxdestinations_buy_requests_v1';
+const SAVED_COMPANIES_STORAGE_KEY = 'taxdestinations_saved_companies_v1';
+const SAVED_CANDIDATES_STORAGE_KEY = 'taxdestinations_saved_candidates_v1';
+const QUESTIONS_STORAGE_KEY = 'taxdestinations_questions_v1';
+const PAUSED_COMPANIES_STORAGE_KEY = 'taxdestinations_paused_companies_v1';
+const DEAL_PIPELINE_STORAGE_KEY = 'taxdestinations_deal_pipeline_v1';
+const SHARED_SERVICES_STORAGE_KEY = 'taxdestinations_shared_services_v1';
+const PORTAL_MESSAGES_STORAGE_KEY = 'taxdestinations_portal_messages_v1';
+
+const INITIAL_SHARED_DEAL_ENQUIRIES: SharedDealEnquiry[] = [
+  {
+    id: 'deal-enq-1',
+    companyId: 'comp-sale-01',
+    title: 'IT services company',
+    industry: 'IT & Software',
+    subtitle: 'Private limited, registered 2019, Hyderabad',
+    summaryLine: '₹25 lakh, Hyderabad',
+    buyerId: 'usr-008',
+    buyerName: 'Arjun Mehta',
+    buyerInitials: 'AM',
+    buyingForLabel: 'Direct buyer',
+    yourPriceDisplay: '₹25 lakh',
+    message: 'Looking for an active Hyderabad IT Pvt Ltd company with clean ROC filings.',
+    sellerAccepted: true,
+    declined: false,
+    ndaSigned: false,
+    ndaSignerName: '',
+    offerSent: false,
+    createdAt: 'Yesterday'
+  },
+  {
+    id: 'deal-enq-2',
+    companyId: 'comp-sale-01',
+    title: 'IT services company',
+    industry: 'IT & Software',
+    subtitle: 'Private limited, registered 2019, Hyderabad',
+    summaryLine: '₹25 lakh, Hyderabad',
+    buyerId: 'usr-buyer-ns',
+    buyerName: 'Nikhil Shah',
+    buyerInitials: 'NS',
+    buyingForLabel: 'Buying for a client',
+    yourPriceDisplay: '₹25 lakh',
+    message: 'My client wants an IT company in Hyderabad. Can we see the filings?',
+    sellerAccepted: false,
+    declined: false,
+    ndaSigned: false,
+    ndaSignerName: '',
+    offerSent: false,
+    createdAt: '3 hours ago'
+  },
+  {
+    id: 'deal-enq-3',
+    companyId: 'comp-sale-01',
+    title: 'IT services company',
+    industry: 'IT & Software',
+    subtitle: 'Private limited, registered 2019, Hyderabad',
+    summaryLine: '₹25 lakh, Hyderabad',
+    buyerId: 'usr-buyer-fk',
+    buyerName: 'Farah Khan',
+    buyerInitials: 'FK',
+    buyingForLabel: 'Buying for herself',
+    yourPriceDisplay: '₹25 lakh',
+    message: 'I have checked the documents and want to go ahead.',
+    sellerAccepted: true,
+    declined: false,
+    ndaSigned: true,
+    ndaSignerName: 'Farah Khan',
+    offerSent: true,
+    offerAmount: '₹22 lakh',
+    offerAccepted: false,
+    createdAt: '1 hour ago'
+  },
+  {
+    id: 'deal-enq-4',
+    companyId: 'comp-sale-03',
+    title: 'Logistics and transport LLP',
+    industry: 'Logistics',
+    subtitle: 'LLP, registered 2014, Bengaluru',
+    summaryLine: '₹45 lakh, Bengaluru',
+    buyerId: 'usr-008',
+    buyerName: 'Anand Varma',
+    buyerInitials: 'AV',
+    buyingForLabel: 'Direct buyer',
+    yourPriceDisplay: '₹45 lakh',
+    message: 'Interested in logistics LLP with clean GST filings.',
+    sellerAccepted: false,
+    declined: false,
+    ndaSigned: false,
+    ndaSignerName: '',
+    offerSent: false,
+    createdAt: '2 hours ago'
+  }
+];
+
+const INITIAL_SHARED_SERVICE_REQUESTS: SharedServiceRequest[] = [
+  {
+    id: 'cust-req-1',
+    customerId: 'usr-015',
+    customerName: 'Meera Iyer',
+    customerCompany: 'Solenis GSS India Pvt Ltd',
+    title: 'GST returns',
+    categoryId: 'taxation',
+    subtitle: 'Sent to all matching professionals',
+    statusTab: 'OPEN',
+    badgeText: '1 new',
+    badgeTone: 'lavender',
+    budget: '₹60,000 a month',
+    city: 'Hyderabad',
+    details: 'A CA or tax specialist for monthly GST work.',
+    proposals: [
+      {
+        id: 'prop-1',
+        professionalId: 'prof-01',
+        initials: 'RS',
+        professionalName: 'Rajesh Sharma',
+        qualificationLine: 'Chartered Accountant, Hyderabad',
+        priceDisplay: '₹55,000 a month',
+        note: 'I can take this up from next month and handle filing and reconciliation.',
+        status: 'PENDING'
+      }
+    ],
+    createdAt: '2 hours ago'
+  },
+  {
+    id: 'cust-req-2',
+    customerId: 'usr-015',
+    customerName: 'Meera Iyer',
+    customerCompany: 'Solenis GSS India Pvt Ltd',
+    title: 'Secretarial audit',
+    categoryId: 'auditing',
+    subtitle: 'Invited Priya Venkatesh',
+    statusTab: 'OPEN',
+    badgeText: 'Waiting',
+    badgeTone: 'amber',
+    budget: '₹40,000 for the project',
+    city: 'Hyderabad',
+    details: 'Annual secretarial audit and ROC compliance certificate for FY25.',
+    invitedProfessionalName: 'Priya Venkatesh',
+    proposals: [],
+    createdAt: 'Today'
+  },
+  {
+    id: 'cust-req-3',
+    customerId: 'usr-015',
+    customerName: 'Meera Iyer',
+    customerCompany: 'Solenis GSS India Pvt Ltd',
+    title: 'Monthly MIS reports',
+    categoryId: 'mis',
+    subtitle: 'With Vikramaditya Rao',
+    statusTab: 'IN_PROGRESS',
+    badgeText: 'Accepted',
+    badgeTone: 'green',
+    budget: 'Not added',
+    city: 'Hyderabad',
+    details: 'Monthly reports for the management team.',
+    assignedProfessional: 'Vikramaditya Rao',
+    proposals: [],
+    createdAt: 'Yesterday'
+  }
+];
+
+const INITIAL_PORTAL_MESSAGES: SharedPortalMessage[] = [
+  {
+    id: 'pm-1',
+    channelKey: 'deal:comp-sale-01',
+    senderName: 'Anand Varma',
+    senderRole: 'BUYER',
+    text: 'Is the GST registration active?',
+    createdAt: '10:15 AM'
+  },
+  {
+    id: 'pm-2',
+    channelKey: 'deal:comp-sale-01',
+    senderName: 'Vikram Desai',
+    senderRole: 'SELLER',
+    text: 'Yes. Please sign the NDA and you can see the documents.',
+    createdAt: '10:18 AM'
+  },
+  {
+    id: 'pm-3',
+    channelKey: 'deal:offer:farah',
+    senderName: 'Farah Khan',
+    senderRole: 'BUYER',
+    text: 'I have sent my offer. Please let me know.',
+    createdAt: '11:05 AM'
+  },
+  {
+    id: 'pm-4',
+    channelKey: 'srv:cust-req-3',
+    senderName: 'Meera Iyer',
+    senderRole: 'CUSTOMER',
+    text: 'Thank you for accepting. When can you start?',
+    createdAt: 'Yesterday'
+  },
+  {
+    id: 'pm-5',
+    channelKey: 'srv:cust-req-3',
+    senderName: 'Vikramaditya Rao',
+    senderRole: 'PROFESSIONAL',
+    text: "I can start on Monday. Please share last month's reports.",
+    createdAt: 'Yesterday'
+  }
+];
 
 const DEFAULT_DEMO_CANDIDATE_PROFILE: CandidateProfile = {
   fullName: 'Karthik Raja',
@@ -221,6 +477,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
       setCandidateProfilesMap(loadedProfiles);
+
+      const savedCompaniesRaw = localStorage.getItem(COMPANIES_STORAGE_KEY);
+      if (savedCompaniesRaw) {
+        const parsed = JSON.parse(savedCompaniesRaw) as CompanyListing[];
+        if (Array.isArray(parsed) && parsed.length > 0) setCompanies(parsed);
+      }
+
+      const savedBuyReqsRaw = localStorage.getItem(BUY_REQUESTS_STORAGE_KEY);
+      if (savedBuyReqsRaw) {
+        const parsed = JSON.parse(savedBuyReqsRaw) as AcquisitionRequest[];
+        if (Array.isArray(parsed)) setBuyRequests(parsed);
+      }
+
+      const savedCompanyIdsRaw = localStorage.getItem(SAVED_COMPANIES_STORAGE_KEY);
+      if (savedCompanyIdsRaw) {
+        const parsed = JSON.parse(savedCompanyIdsRaw) as string[];
+        if (Array.isArray(parsed)) setSavedCompanyIds(parsed);
+      }
+
+      const savedCandIdsRaw = localStorage.getItem(SAVED_CANDIDATES_STORAGE_KEY);
+      if (savedCandIdsRaw) {
+        const parsed = JSON.parse(savedCandIdsRaw) as string[];
+        if (Array.isArray(parsed)) setSavedCandidateIds(parsed);
+      }
+
+      const savedQuestionsRaw = localStorage.getItem(QUESTIONS_STORAGE_KEY);
+      if (savedQuestionsRaw) {
+        const parsed = JSON.parse(savedQuestionsRaw) as CommunityQuestion[];
+        if (Array.isArray(parsed) && parsed.length > 0) setCommunityQuestions(parsed);
+      }
+
+      const savedPausedRaw = localStorage.getItem(PAUSED_COMPANIES_STORAGE_KEY);
+      if (savedPausedRaw) {
+        const parsed = JSON.parse(savedPausedRaw) as string[];
+        if (Array.isArray(parsed)) setPausedCompanyIds(parsed);
+      }
+
+      const savedDealsRaw = localStorage.getItem(DEAL_PIPELINE_STORAGE_KEY);
+      if (savedDealsRaw) {
+        const parsed = JSON.parse(savedDealsRaw) as SharedDealEnquiry[];
+        if (Array.isArray(parsed)) setSharedDealEnquiries(parsed);
+      }
+
+      const savedSrvsRaw = localStorage.getItem(SHARED_SERVICES_STORAGE_KEY);
+      if (savedSrvsRaw) {
+        const parsed = JSON.parse(savedSrvsRaw) as SharedServiceRequest[];
+        if (Array.isArray(parsed)) setSharedServiceRequests(parsed);
+      }
+
+      const savedMsgsRaw = localStorage.getItem(PORTAL_MESSAGES_STORAGE_KEY);
+      if (savedMsgsRaw) {
+        const parsed = JSON.parse(savedMsgsRaw) as SharedPortalMessage[];
+        if (Array.isArray(parsed)) setSharedPortalMessages(parsed);
+      }
 
       const savedSession = localStorage.getItem(AUTH_SESSION_KEY);
       if (savedSession) {
@@ -374,6 +684,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [savedCandidateIds, setSavedCandidateIds] = useState<string[]>([]);
   const [companyLocations, setCompanyLocations] = useState<string[]>(['Hyderabad', 'Chennai', 'Visakhapatnam']);
   const [recruiterEmails, setRecruiterEmails] = useState<string[]>(['meera@example.com']);
+  const [pausedCompanyIds, setPausedCompanyIds] = useState<string[]>([]);
+  const [sharedDealEnquiries, setSharedDealEnquiries] = useState<SharedDealEnquiry[]>(INITIAL_SHARED_DEAL_ENQUIRIES);
+  const [sharedServiceRequests, setSharedServiceRequests] = useState<SharedServiceRequest[]>(INITIAL_SHARED_SERVICE_REQUESTS);
+  const [sharedPortalMessages, setSharedPortalMessages] = useState<SharedPortalMessage[]>(INITIAL_PORTAL_MESSAGES);
 
   const [candidateProfilesMap, setCandidateProfilesMap] = useState<Record<string, CandidateProfile>>({
     'usr-999': DEFAULT_DEMO_CANDIDATE_PROFILE
@@ -399,6 +713,78 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Ignore storage errors
     }
   }, [applications, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(COMPANIES_STORAGE_KEY, JSON.stringify(companies));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [companies, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(BUY_REQUESTS_STORAGE_KEY, JSON.stringify(buyRequests));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [buyRequests, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(SAVED_CANDIDATES_STORAGE_KEY, JSON.stringify(savedCandidateIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [savedCandidateIds, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(communityQuestions));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [communityQuestions, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(PAUSED_COMPANIES_STORAGE_KEY, JSON.stringify(pausedCompanyIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [pausedCompanyIds, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(DEAL_PIPELINE_STORAGE_KEY, JSON.stringify(sharedDealEnquiries));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sharedDealEnquiries, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(SHARED_SERVICES_STORAGE_KEY, JSON.stringify(sharedServiceRequests));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sharedServiceRequests, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(PORTAL_MESSAGES_STORAGE_KEY, JSON.stringify(sharedPortalMessages));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sharedPortalMessages, hasHydratedStorage]);
 
   const hasProfileForUser = (userId: string): boolean => {
     return checkProfileComplete(candidateProfilesMap[userId]);
@@ -492,7 +878,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Ignore storage errors
     }
   }, [savedJobIds, hasHydratedStorage]);
-  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>(['comp-sale-01']);
+  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>(['comp-sale-01', 'comp-sale-02']);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(SAVED_COMPANIES_STORAGE_KEY, JSON.stringify(savedCompanyIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [savedCompanyIds, hasHydratedStorage]);
   const [comparedCompanyIds, setComparedCompanyIds] = useState<string[]>([]);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([
     {
@@ -1050,6 +1445,293 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
   };
 
+  const togglePauseCompanyListing = (companyId: string) => {
+    setPausedCompanyIds(prev =>
+      prev.includes(companyId) ? prev.filter(id => id !== companyId) : [...prev, companyId]
+    );
+  };
+
+  const submitDealEnquiry = (payload: {
+    companyId: string;
+    title: string;
+    industry: string;
+    subtitle: string;
+    summaryLine: string;
+    buyingForLabel: string;
+    yourPriceDisplay: string;
+    message: string;
+  }): SharedDealEnquiry => {
+    const cleanName = currentUser.fullName === 'Guest Visitor' ? 'Anand Varma' : currentUser.fullName;
+    const initials = cleanName
+      .split(' ')
+      .map(s => s[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    const existing = sharedDealEnquiries.find(
+      d => d.companyId === payload.companyId && d.buyerId === currentUser.id && !d.declined
+    );
+    if (existing) return existing;
+
+    const newDeal: SharedDealEnquiry = {
+      id: `deal-enq-${Date.now()}`,
+      companyId: payload.companyId,
+      title: payload.title,
+      industry: payload.industry,
+      subtitle: payload.subtitle,
+      summaryLine: payload.summaryLine,
+      buyerId: currentUser.id,
+      buyerName: cleanName,
+      buyerInitials: initials,
+      buyingForLabel: payload.buyingForLabel,
+      yourPriceDisplay: payload.yourPriceDisplay,
+      message: payload.message,
+      sellerAccepted: false,
+      declined: false,
+      ndaSigned: false,
+      ndaSignerName: '',
+      offerSent: false,
+      createdAt: 'Just now'
+    };
+
+    setSharedDealEnquiries(prev => [newDeal, ...prev]);
+    submitCompanyEnquiry(payload.companyId, payload.message, payload.yourPriceDisplay);
+    return newDeal;
+  };
+
+  const sellerAcceptDealEnquiry = (dealId: string) => {
+    setSharedDealEnquiries(prev =>
+      prev.map(d => (d.id === dealId ? { ...d, sellerAccepted: true, declined: false } : d))
+    );
+  };
+
+  const sellerDeclineDealEnquiry = (dealId: string) => {
+    setSharedDealEnquiries(prev =>
+      prev.map(d => (d.id === dealId ? { ...d, declined: true } : d))
+    );
+  };
+
+  const buyerSignDealNda = (dealId: string, signerName: string) => {
+    setSharedDealEnquiries(prev =>
+      prev.map(d =>
+        d.id === dealId
+          ? { ...d, ndaSigned: true, ndaSignerName: signerName }
+          : d
+      )
+    );
+  };
+
+  const buyerSubmitDealOffer = (dealId: string, offerAmount: string) => {
+    const deal = sharedDealEnquiries.find(d => d.id === dealId);
+    if (deal) {
+      submitTermSheet({
+        companyId: deal.companyId,
+        companyTitle: deal.title,
+        proposedValuation: 2450000,
+        proposedValuationDisplay: offerAmount
+      });
+    }
+    setSharedDealEnquiries(prev =>
+      prev.map(d =>
+        d.id === dealId
+          ? { ...d, offerSent: true, offerAmount, offerAccepted: false }
+          : d
+      )
+    );
+  };
+
+  const sellerDecideDealOffer = (dealId: string, accept: boolean) => {
+    setSharedDealEnquiries(prev =>
+      prev.map(d =>
+        d.id === dealId
+          ? { ...d, offerAccepted: accept, declined: !accept }
+          : d
+      )
+    );
+  };
+
+  const createCustomerServiceRequest = (payload: {
+    title: string;
+    categoryId: string;
+    invitedProfessionalName?: string;
+    budget: string;
+    city: string;
+    details: string;
+  }): SharedServiceRequest => {
+    const reqId = `cust-req-${Date.now()}`;
+    const customerName = currentUser.fullName === 'Guest Visitor' ? 'Meera Iyer' : currentUser.fullName;
+    const customerCompany = currentUser.companyName || 'Solenis GSS India Pvt Ltd';
+
+    const newReq: SharedServiceRequest = {
+      id: reqId,
+      customerId: currentUser.id,
+      customerName,
+      customerCompany,
+      title: payload.title,
+      categoryId: payload.categoryId,
+      subtitle: payload.invitedProfessionalName
+        ? `Invited ${payload.invitedProfessionalName}`
+        : 'Sent to all matching professionals',
+      statusTab: 'OPEN',
+      badgeText: 'Waiting',
+      badgeTone: 'amber',
+      budget: payload.budget || 'Not added',
+      city: payload.city || 'Hyderabad',
+      details: payload.details,
+      invitedProfessionalName: payload.invitedProfessionalName,
+      proposals: [],
+      createdAt: 'Just now'
+    };
+
+    setSharedServiceRequests(prev => [newReq, ...prev]);
+    addServiceRequirement({
+      serviceType: 'GST Consultant',
+      industry: payload.categoryId,
+      location: payload.city || 'Hyderabad',
+      budgetDisplay: payload.budget || 'Negotiable',
+      description: `${payload.title}: ${payload.details}`
+    });
+    return newReq;
+  };
+
+  const respondToServiceWork = (payload: {
+    requestId: string;
+    professionalName: string;
+    qualificationLine: string;
+    feeDisplay: string;
+    note: string;
+  }) => {
+    const cleanName = payload.professionalName.replace(/^(CA|CS|CMA)\s+/i, '');
+    const initials = cleanName
+      .split(' ')
+      .map(s => s[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    setSharedServiceRequests(prev =>
+      prev.map(req => {
+        if (req.id !== payload.requestId) return req;
+        const nextProposal = {
+          id: `prop-${Date.now()}`,
+          professionalId: currentUser.id,
+          initials,
+          professionalName: cleanName,
+          qualificationLine: payload.qualificationLine,
+          priceDisplay: payload.feeDisplay || 'On request',
+          note: payload.note || 'I can handle this requirement.',
+          status: 'PENDING' as const
+        };
+        const pendingCount = req.proposals.filter(p => p.status === 'PENDING').length + 1;
+        return {
+          ...req,
+          badgeText: `${pendingCount} new`,
+          badgeTone: 'lavender',
+          proposals: [nextProposal, ...req.proposals]
+        };
+      })
+    );
+  };
+
+  const customerDecideProposal = (requestId: string, proposalId: string, accept: boolean) => {
+    setSharedServiceRequests(prev =>
+      prev.map(req => {
+        if (req.id !== requestId) return req;
+        const target = req.proposals.find(p => p.id === proposalId);
+        if (!target) return req;
+        if (accept) {
+          return {
+            ...req,
+            statusTab: 'IN_PROGRESS',
+            subtitle: `With ${target.professionalName}`,
+            badgeText: 'Accepted',
+            badgeTone: 'green',
+            assignedProfessional: target.professionalName,
+            proposals: req.proposals.map(p =>
+              p.id === proposalId ? { ...p, status: 'ACCEPTED' } : p
+            )
+          };
+        }
+        return {
+          ...req,
+          badgeText: 'Waiting',
+          badgeTone: 'amber',
+          proposals: req.proposals.map(p =>
+            p.id === proposalId ? { ...p, status: 'DECLINED' } : p
+          )
+        };
+      })
+    );
+  };
+
+  const customerUpdateRequestStatus = (
+    requestId: string,
+    nextStatusTab: 'OPEN' | 'IN_PROGRESS' | 'CLOSED',
+    badgeText: string,
+    badgeTone: SharedServiceRequest['badgeTone']
+  ) => {
+    setSharedServiceRequests(prev =>
+      prev.map(req =>
+        req.id === requestId ? { ...req, statusTab: nextStatusTab, badgeText, badgeTone } : req
+      )
+    );
+  };
+
+  const sendPortalMessage = (
+    channelKey: string,
+    senderName: string,
+    senderRole: SharedPortalMessage['senderRole'],
+    text: string
+  ) => {
+    const msg: SharedPortalMessage = {
+      id: `pm-${Date.now()}`,
+      channelKey,
+      senderName,
+      senderRole,
+      text,
+      createdAt: 'Just now'
+    };
+    setSharedPortalMessages(prev => [...prev, msg]);
+  };
+
+  const resetDemoData = () => {
+    try {
+      [
+        REGISTERED_ACCOUNTS_KEY,
+        CANDIDATE_PROFILES_KEY,
+        JOBS_STORAGE_KEY,
+        APPLICATIONS_STORAGE_KEY,
+        SAVED_JOBS_STORAGE_KEY,
+        COMPANIES_STORAGE_KEY,
+        BUY_REQUESTS_STORAGE_KEY,
+        SAVED_COMPANIES_STORAGE_KEY,
+        SAVED_CANDIDATES_STORAGE_KEY,
+        QUESTIONS_STORAGE_KEY,
+        PAUSED_COMPANIES_STORAGE_KEY,
+        DEAL_PIPELINE_STORAGE_KEY,
+        SHARED_SERVICES_STORAGE_KEY,
+        PORTAL_MESSAGES_STORAGE_KEY
+      ].forEach(k => localStorage.removeItem(k));
+    } catch {
+      // Ignore storage errors
+    }
+    setAccounts(DEMO_ACCOUNTS);
+    setJobs(SEED_JOBS);
+    setCompanies(SEED_COMPANIES);
+    setBuyRequests(SEED_BUY_REQUESTS);
+    setCommunityQuestions(SEED_QUESTIONS);
+    setServiceRequirements(SEED_SERVICE_REQUIREMENTS);
+    setSavedJobIds(['job-solenis-01']);
+    setSavedCompanyIds(['comp-sale-01', 'comp-sale-02']);
+    setSavedCandidateIds([]);
+    setPausedCompanyIds([]);
+    setSharedDealEnquiries(INITIAL_SHARED_DEAL_ENQUIRIES);
+    setSharedServiceRequests(INITIAL_SHARED_SERVICE_REQUESTS);
+    setSharedPortalMessages(INITIAL_PORTAL_MESSAGES);
+    setCandidateProfilesMap({ 'usr-999': DEFAULT_DEMO_CANDIDATE_PROFILE });
+  };
+
   const sanitizedJobs = jobs.map(j => sanitizeJobListing(j, currentUser));
   const sanitizedCompanies = companies.map(c => {
     const hasApprovedNda = enquiries.some(
@@ -1124,7 +1806,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearComparedCompanies,
         createSavedSearch,
         verifyListing,
-        markNotificationRead
+        markNotificationRead,
+        pausedCompanyIds,
+        togglePauseCompanyListing,
+        sharedDealEnquiries,
+        submitDealEnquiry,
+        sellerAcceptDealEnquiry,
+        sellerDeclineDealEnquiry,
+        buyerSignDealNda,
+        buyerSubmitDealOffer,
+        sellerDecideDealOffer,
+        sharedServiceRequests,
+        createCustomerServiceRequest,
+        respondToServiceWork,
+        customerDecideProposal,
+        customerUpdateRequestStatus,
+        sharedPortalMessages,
+        sendPortalMessage,
+        resetDemoData
       }}
     >
       {children}

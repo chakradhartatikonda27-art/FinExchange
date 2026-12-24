@@ -426,3 +426,66 @@ export interface ProfessionalServiceRequirement {
   description: string;
   postedAt: string;
 }
+
+export interface SharedDealEnquiry {
+  id: string;
+  companyId: string;
+  title: string;
+  industry: string;
+  subtitle: string;
+  summaryLine: string;
+  buyerId: string;
+  buyerName: string;
+  buyerInitials: string;
+  buyingForLabel: string;
+  yourPriceDisplay: string;
+  message: string;
+  sellerAccepted: boolean;
+  declined: boolean;
+  ndaSigned: boolean;
+  ndaSignerName: string;
+  offerSent: boolean;
+  offerAmount?: string;
+  offerAccepted?: boolean;
+  createdAt: string;
+}
+
+export interface SharedServiceProposal {
+  id: string;
+  professionalId: string;
+  initials: string;
+  professionalName: string;
+  qualificationLine: string;
+  priceDisplay: string;
+  note: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+}
+
+export interface SharedServiceRequest {
+  id: string;
+  customerId: string;
+  customerName: string;
+  customerCompany: string;
+  title: string;
+  categoryId: string;
+  subtitle: string;
+  statusTab: 'OPEN' | 'IN_PROGRESS' | 'CLOSED';
+  badgeText: string;
+  badgeTone: 'lavender' | 'amber' | 'green' | 'slate';
+  budget: string;
+  city: string;
+  details: string;
+  invitedProfessionalName?: string;
+  assignedProfessional?: string;
+  proposals: SharedServiceProposal[];
+  createdAt: string;
+}
+
+export interface SharedPortalMessage {
+  id: string;
+  channelKey: string; // e.g., 'deal:<companyId>:<buyerName>' or 'srv:<requestId>'
+  senderName: string;
+  senderRole: 'BUYER' | 'SELLER' | 'CUSTOMER' | 'PROFESSIONAL';
+  text: string;
+  createdAt: string;
+}

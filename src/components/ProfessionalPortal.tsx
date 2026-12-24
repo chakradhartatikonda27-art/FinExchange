@@ -301,7 +301,11 @@ export const ProfessionalPortal: React.FC = () => {
     logout,
     communityQuestions,
     addCommunityQuestion,
-    addCommunityAnswer
+    addCommunityAnswer,
+    sharedServiceRequests,
+    respondToServiceWork,
+    sharedPortalMessages,
+    sendPortalMessage
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<ProfNavTab>('SERVICES');
@@ -337,19 +341,9 @@ export const ProfessionalPortal: React.FC = () => {
   const [askCategory, setAskCategory] = useState<'ROC & Companies Act' | 'GST' | 'Income Tax' | 'Audit'>('ROC & Companies Act');
   const [askBody, setAskBody] = useState('');
 
-  // Messages Tab states
-  const [threads, setThreads] = useState([
-    {
-      id: 'thr-1',
-      sender: 'Meera Iyer',
-      company: 'Solenis GSS India Pvt Ltd',
-      unread: true,
-      messages: [
-        { fromThem: true, text: 'Hello Priya, we have sent you an invitation for our secretarial audit.' }
-      ]
-    }
-  ]);
-  const [selectedThreadId, setSelectedThreadId] = useState('thr-1');
+  // Messages Tab states (connected via sharedPortalMessages)
+  const [readProChannels, setReadProChannels] = useState<string[]>([]);
+  const [selectedThreadId, setSelectedThreadId] = useState('srv:cust-req-3');
   const [replyInput, setReplyInput] = useState('');
 
   // Profile & Edit Profile states
@@ -394,10 +388,52 @@ export const ProfessionalPortal: React.FC = () => {
     area => !myServices.some(s => s.areaId === area.id)
   );
 
-  // Derived Work items
-  const openWorkList = INITIAL_WORK_ITEMS.filter(w => !w.isInvitation && !respondedWork[w.id]);
-  const invitationsList = INITIAL_WORK_ITEMS.filter(w => w.isInvitation && !respondedWork[w.id]);
-  const respondedList = INITIAL_WORK_ITEMS.filter(w => Boolean(respondedWork[w.id]));
+  // Derived Work items (merged with cross-portal sharedServiceRequests)
+  const cleanProfName = (profData.fullName || currentUser.fullName)
+    .replace(/^(CA|CS|CMA)\s+/i, '')
+    .trim()
+    .toLowerCase();
+
+  const sharedWorkItems: WorkItem[] = sharedServiceRequests
+    .filter(req => req.statusTab !== 'CLOSED')
+    .map(req => {
+      const feeFull = req.budget && req.budget !== 'Not added' ? req.budget : 'Negotiable';
+      const feeShort = feeFull.split(' ')[0] || feeFull;
+      return {
+        id: req.id,
+        title: req.title,
+        clientName: `${req.customerName} (${req.customerCompany})`,
+        feeShort,
+        feeFull,
+        workType: req.categoryId === 'mis' ? 'Retainer' : 'Project',
+        needsQual: req.invitedProfessionalName ? 'CS' : 'CA or Specialist',
+        subtitle: req.invitedProfessionalName
+          ? `Invited by ${req.customerName} • ${req.city}`
+          : `${req.subtitle} • ${req.city}`,
+        location: req.city,
+        description: req.details,
+        isInvitation: Boolean(req.invitedProfessionalName)
+      };
+    });
+
+  const combinedWorkItems: WorkItem[] = [...sharedWorkItems, ...INITIAL_WORK_ITEMS];
+
+  const derivedRespondedWork: Record<string, { fee: string; msg: string }> = { ...respondedWork };
+  sharedServiceRequests.forEach(req => {
+    const matchedProp = req.proposals.find(
+      p => p.professionalId === currentUser.id || p.professionalName.toLowerCase() === cleanProfName
+    );
+    if (matchedProp && !derivedRespondedWork[req.id]) {
+      derivedRespondedWork[req.id] = {
+        fee: matchedProp.priceDisplay,
+        msg: matchedProp.note
+      };
+    }
+  });
+
+  const openWorkList = combinedWorkItems.filter(w => !w.isInvitation && !derivedRespondedWork[w.id]);
+  const invitationsList = combinedWorkItems.filter(w => w.isInvitation && !derivedRespondedWork[w.id]);
+  const respondedList = combinedWorkItems.filter(w => Boolean(derivedRespondedWork[w.id]));
   const visibleWorkList =
     workSubTab === 'OPEN_WORK'
       ? openWorkList
@@ -417,6 +453,30 @@ export const ProfessionalPortal: React.FC = () => {
   });
   const activeQuestion =
     filteredQuestions.find(q => q.id === selectedQuestionId) || filteredQuestions[0] || null;
+
+  const serviceChannelKeys = Array.from(
+    new Set([
+      'srv:cust-req-3',
+      ...sharedPortalMessages
+        .filter(m => m.channelKey.startsWith('srv:'))
+        .map(m => m.channelKey)
+    ])
+  );
+  const threads = serviceChannelKeys.map(ch => {
+    const msgs = sharedPortalMessages.filter(m => m.channelKey === ch);
+    const reqId = ch.replace('srv:', '');
+    const req = sharedServiceRequests.find(r => r.id === reqId);
+    const customerMsg = msgs.find(m => m.senderRole === 'CUSTOMER');
+    const sender = req?.customerName || customerMsg?.senderName || 'Meera Iyer';
+    const company = req ? `${req.customerCompany} • ${req.title}` : 'Solenis GSS India Pvt Ltd';
+    return {
+      id: ch,
+      sender,
+      company,
+      unread: !readProChannels.includes(ch) && msgs.some(m => m.senderRole === 'CUSTOMER'),
+      messages: msgs.map(m => ({ fromThem: m.senderRole === 'CUSTOMER', text: m.text }))
+    };
+  });
 
   const unreadMessagesCount = threads.filter(t => t.unread).length;
   const activeThread = threads.find(t => t.id === selectedThreadId) || threads[0];
@@ -467,13 +527,24 @@ export const ProfessionalPortal: React.FC = () => {
   const handleSendWorkResponse = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeWorkItem) return;
+    const feeValue = workResponseFee || activeWorkItem.feeFull;
+    const msgValue = workResponseMsg || 'Available to discuss and share a structured proposal.';
     setRespondedWork(prev => ({
       ...prev,
       [activeWorkItem.id]: {
-        fee: workResponseFee || activeWorkItem.feeFull,
-        msg: workResponseMsg || 'Available to discuss and share a structured proposal.'
+        fee: feeValue,
+        msg: msgValue
       }
     }));
+    if (sharedServiceRequests.some(r => r.id === activeWorkItem.id)) {
+      respondToServiceWork({
+        requestId: activeWorkItem.id,
+        professionalName: profData.fullName,
+        qualificationLine: `${profData.title}, ${profData.cities[0] || 'Chennai'}`,
+        feeDisplay: feeValue,
+        note: msgValue
+      });
+    }
     setWorkResponseFee('');
     setWorkResponseMsg('');
     showToast(`Response sent for ${activeWorkItem.title}`);
@@ -501,13 +572,8 @@ export const ProfessionalPortal: React.FC = () => {
     e.preventDefault();
     if (!replyInput.trim() || !activeThread) return;
     const text = replyInput.trim();
-    setThreads(prev =>
-      prev.map(t =>
-        t.id === activeThread.id
-          ? { ...t, unread: false, messages: [...t.messages, { fromThem: false, text }] }
-          : t
-      )
-    );
+    sendPortalMessage(activeThread.id, profData.fullName, 'PROFESSIONAL', text);
+    setReadProChannels(prev => (prev.includes(activeThread.id) ? prev : [...prev, activeThread.id]));
     setReplyInput('');
   };
 
@@ -1295,10 +1361,10 @@ export const ProfessionalPortal: React.FC = () => {
                       {activeWorkItem.description}
                     </p>
 
-                    {respondedWork[activeWorkItem.id] ? (
+                    {derivedRespondedWork[activeWorkItem.id] ? (
                       <div className="bg-[#D9F3E9] text-[#0E7A56] rounded-xl p-4 text-xs space-y-1">
-                        <p className="font-extrabold">Response sent ({respondedWork[activeWorkItem.id].fee})</p>
-                        <p>{respondedWork[activeWorkItem.id].msg}</p>
+                        <p className="font-extrabold">Response sent ({derivedRespondedWork[activeWorkItem.id].fee})</p>
+                        <p>{derivedRespondedWork[activeWorkItem.id].msg}</p>
                       </div>
                     ) : (
                       <form onSubmit={handleSendWorkResponse} className="space-y-3.5 pt-2 border-t border-[#F0EEF8]">
@@ -1461,9 +1527,7 @@ export const ProfessionalPortal: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setSelectedThreadId(thr.id);
-                          setThreads(prev =>
-                            prev.map(x => (x.id === thr.id ? { ...x, unread: false } : x))
-                          );
+                          setReadProChannels(prev => (prev.includes(thr.id) ? prev : [...prev, thr.id]));
                         }}
                         className={`w-full text-left p-4 space-y-1 transition-colors ${
                           isSelected ? 'bg-[#EFEAFE]/70' : 'hover:bg-[#FAF9FE]'

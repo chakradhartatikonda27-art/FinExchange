@@ -150,7 +150,16 @@ const renderCategoryIcon = (categoryId: string, sizeClass = 'w-4 h-4') => {
 
 export const CustomerPortal: React.FC = () => {
   const router = useRouter();
-  const { currentUser, logout, addServiceRequirement } = useApp();
+  const {
+    currentUser,
+    logout,
+    sharedServiceRequests,
+    createCustomerServiceRequest,
+    customerDecideProposal,
+    customerUpdateRequestStatus,
+    sharedPortalMessages,
+    sendPortalMessage
+  } = useApp();
 
   const [activeTab, setActiveTab] = useState<CustomerNavTab>('REQUESTS');
   const [requestFilterTab, setRequestFilterTab] = useState<RequestTabFilter>('OPEN');
@@ -162,77 +171,66 @@ export const CustomerPortal: React.FC = () => {
     setTimeout(() => setToastMsg(null), 3200);
   };
 
-  // ---------------- REQUESTS STATE ----------------
-  const [requests, setRequests] = useState<CustomerRequestItem[]>([
-    {
-      id: 'cust-req-1',
-      title: 'GST returns',
-      categoryId: 'taxation',
-      subtitle: 'Sent to all matching professionals',
-      statusTab: 'OPEN',
-      badgeText: '1 new',
-      badgeTone: 'lavender',
-      budget: '₹60,000 a month',
-      city: 'Hyderabad',
-      details: 'A CA or tax specialist for monthly GST work.',
-      proposals: [
-        {
-          id: 'prop-1',
-          initials: 'RS',
-          professionalName: 'Rajesh Sharma',
-          qualificationLine: 'Chartered Accountant, Hyderabad',
-          priceDisplay: '₹55,000 a month',
-          note: 'I can take this up from next month and handle filing and reconciliation.',
-          status: 'PENDING'
-        }
-      ]
-    },
-    {
-      id: 'cust-req-2',
-      title: 'Secretarial audit',
-      categoryId: 'auditing',
-      subtitle: 'Invited Priya Venkatesh',
-      statusTab: 'OPEN',
-      badgeText: 'Waiting',
-      badgeTone: 'amber',
-      budget: '₹40,000 for the project',
-      city: 'Hyderabad',
-      details: 'Annual secretarial audit and ROC compliance certificate for FY25.',
-      proposals: []
-    },
-    {
-      id: 'cust-req-3',
-      title: 'Monthly MIS reports',
-      categoryId: 'mis',
-      subtitle: 'With Vikramaditya Rao',
-      statusTab: 'IN_PROGRESS',
-      badgeText: 'Accepted',
-      badgeTone: 'green',
-      budget: 'Not added',
-      city: 'Hyderabad',
-      details: 'Monthly reports for the management team.',
-      assignedProfessional: 'Vikramaditya Rao',
-      proposals: []
-    }
-  ]);
+  // ---------------- REQUESTS STATE (connected via sharedServiceRequests) ----------------
+  const requests: CustomerRequestItem[] = sharedServiceRequests.map(r => ({
+    id: r.id,
+    title: r.title,
+    categoryId: r.categoryId,
+    subtitle: r.subtitle,
+    statusTab: r.statusTab,
+    badgeText: r.badgeText,
+    badgeTone: r.badgeTone,
+    budget: r.budget,
+    city: r.city,
+    details: r.details,
+    assignedProfessional: r.assignedProfessional,
+    proposals: r.proposals.map(p => ({
+      id: p.id,
+      initials: p.initials,
+      professionalName: p.professionalName,
+      qualificationLine: p.qualificationLine,
+      priceDisplay: p.priceDisplay,
+      note: p.note,
+      status: p.status
+    }))
+  }));
 
-  const [selectedRequestId, setSelectedRequestId] = useState<string>('cust-req-1');
+  const [selectedRequestId, setSelectedRequestId] = useState<string>(requests[0]?.id || 'cust-req-1');
 
-  // ---------------- MESSAGES STATE ----------------
-  const [threads, setThreads] = useState([
-    {
-      id: 'cust-thr-1',
-      initials: 'VR',
-      name: 'Vikramaditya Rao',
-      subtitle: 'Monthly MIS reports',
-      unread: true,
-      messages: [
-        { fromMe: true, text: 'Thank you for accepting. When can you start?' },
-        { fromMe: false, text: "I can start on Monday. Please share last month's reports." }
-      ]
-    }
-  ]);
-  const [selectedThreadId, setSelectedThreadId] = useState<string>('cust-thr-1');
+  // ---------------- MESSAGES STATE (connected via sharedPortalMessages) ----------------
+  const [readCustomerChannels, setReadCustomerChannels] = useState<string[]>([]);
+  const serviceChannelKeys = Array.from(
+    new Set([
+      'srv:cust-req-3',
+      ...sharedPortalMessages
+        .filter(m => m.channelKey.startsWith('srv:'))
+        .map(m => m.channelKey)
+    ])
+  );
+  const threads = serviceChannelKeys.map(ch => {
+    const msgs = sharedPortalMessages.filter(m => m.channelKey === ch);
+    const reqId = ch.replace('srv:', '');
+    const req = sharedServiceRequests.find(r => r.id === reqId);
+    const proName =
+      req?.assignedProfessional ||
+      msgs.find(m => m.senderRole === 'PROFESSIONAL')?.senderName ||
+      'Vikramaditya Rao';
+    const initials = proName
+      .split(' ')
+      .map(s => s[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+    return {
+      id: ch,
+      initials,
+      name: proName,
+      subtitle: req?.title || 'Monthly MIS reports',
+      unread: !readCustomerChannels.includes(ch) && msgs.some(m => m.senderRole === 'PROFESSIONAL'),
+      messages: msgs.map(m => ({ fromMe: m.senderRole === 'CUSTOMER', text: m.text }))
+    };
+  });
+  const [selectedThreadId, setSelectedThreadId] = useState<string>('srv:cust-req-3');
   const [msgInput, setMsgInput] = useState('');
 
   // ---------------- SAVED PROFESSIONALS STATE ----------------
@@ -303,60 +301,24 @@ export const CustomerPortal: React.FC = () => {
   const activeCategoryMeta =
     SERVICE_CATEGORIES.find((c) => c.id === newCatId) || SERVICE_CATEGORIES[0];
 
-  const openMessagesWith = (name: string, subtitle: string, initialMsg?: string) => {
-    const initials = name
-      .split(' ')
-      .map((s) => s[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-    const existing = threads.find((t) => t.name === name);
-    if (existing) {
-      if (initialMsg) {
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.id === existing.id
-              ? { ...t, unread: false, messages: [...t.messages, { fromMe: true, text: initialMsg }] }
-              : t
-          )
-        );
-      }
-      setSelectedThreadId(existing.id);
-    } else {
-      const newId = `cust-thr-${Date.now()}`;
-      setThreads((prev) => [
-        {
-          id: newId,
-          initials,
-          name,
-          subtitle,
-          unread: false,
-          messages: initialMsg ? [{ fromMe: true, text: initialMsg }] : []
-        },
-        ...prev
-      ]);
-      setSelectedThreadId(newId);
+  const openMessagesWith = (name: string, _subtitle: string, initialMsg?: string) => {
+    const matched = threads.find((t) => t.name === name);
+    const channelKey = matched?.id || 'srv:cust-req-3';
+    if (initialMsg) {
+      sendPortalMessage(channelKey, accountName, 'CUSTOMER', initialMsg);
     }
+    setReadCustomerChannels(prev => (prev.includes(channelKey) ? prev : [...prev, channelKey]));
+    setSelectedThreadId(channelKey);
     setActiveTab('MESSAGES');
   };
 
   const handleAcceptProposal = (requestId: string, proposal: CustomerProposal) => {
-    setRequests((prev) =>
-      prev.map((req) =>
-        req.id === requestId
-          ? {
-              ...req,
-              statusTab: 'IN_PROGRESS',
-              subtitle: `With ${proposal.professionalName}`,
-              badgeText: 'Accepted',
-              badgeTone: 'green',
-              assignedProfessional: proposal.professionalName,
-              proposals: req.proposals.map((p) =>
-                p.id === proposal.id ? { ...p, status: 'ACCEPTED' } : p
-              )
-            }
-          : req
-      )
+    customerDecideProposal(requestId, proposal.id, true);
+    sendPortalMessage(
+      `srv:${requestId}`,
+      accountName,
+      'CUSTOMER',
+      `Accepted your proposal for ${requests.find(r => r.id === requestId)?.title || 'this work'}. When can you start?`
     );
     setRequestFilterTab('IN_PROGRESS');
     setSelectedRequestId(requestId);
@@ -364,20 +326,7 @@ export const CustomerPortal: React.FC = () => {
   };
 
   const handleDeclineProposal = (requestId: string, proposalId: string) => {
-    setRequests((prev) =>
-      prev.map((req) =>
-        req.id === requestId
-          ? {
-              ...req,
-              badgeText: 'Waiting',
-              badgeTone: 'amber',
-              proposals: req.proposals.map((p) =>
-                p.id === proposalId ? { ...p, status: 'DECLINED' } : p
-              )
-            }
-          : req
-      )
-    );
+    customerDecideProposal(requestId, proposalId, false);
     showToast('Response declined.');
   };
 
@@ -388,11 +337,7 @@ export const CustomerPortal: React.FC = () => {
     badgeTone: CustomerRequestItem['badgeTone'],
     toastText: string
   ) => {
-    setRequests((prev) =>
-      prev.map((req) =>
-        req.id === requestId ? { ...req, statusTab: nextTab, badgeText, badgeTone } : req
-      )
-    );
+    customerUpdateRequestStatus(requestId, nextTab, badgeText, badgeTone);
     setRequestFilterTab(nextTab);
     setSelectedRequestId(requestId);
     showToast(toastText);
@@ -402,64 +347,29 @@ export const CustomerPortal: React.FC = () => {
     e.preventDefault();
     const activeThr = threads.find((t) => t.id === selectedThreadId) || threads[0];
     if (!msgInput.trim() || !activeThr) return;
-    const text = msgInput.trim();
-    setThreads((prev) =>
-      prev.map((t) =>
-        t.id === activeThr.id
-          ? { ...t, unread: false, messages: [...t.messages, { fromMe: true, text }] }
-          : t
-      )
-    );
+    sendPortalMessage(activeThr.id, accountName, 'CUSTOMER', msgInput.trim());
+    setReadCustomerChannels(prev => (prev.includes(activeThr.id) ? prev : [...prev, activeThr.id]));
     setMsgInput('');
   };
 
   const handleSubmitNewRequest = (e: React.FormEvent) => {
     e.preventDefault();
-    const newId = `cust-req-${Date.now()}`;
-    const targetSubtitle =
-      sendToMode === 'SPECIFIC'
-        ? `Invited ${inviteTargetName}`
-        : 'Sent to all matching professionals';
+    const detailsText =
+      newDetails.trim() ||
+      `Looking for a verified ${activeCategoryMeta.label.toLowerCase()} professional for ${newService.toLowerCase()}.`;
 
-    const createdReq: CustomerRequestItem = {
-      id: newId,
+    const createdReq = createCustomerServiceRequest({
       title: newService,
       categoryId: newCatId,
-      subtitle: targetSubtitle,
-      statusTab: 'OPEN',
-      badgeText: 'Waiting',
-      badgeTone: 'amber',
+      invitedProfessionalName: sendToMode === 'SPECIFIC' ? inviteTargetName : undefined,
       budget: newBudget.trim() || 'Not added',
       city: accountCity || 'Hyderabad',
-      details:
-        newDetails.trim() ||
-        `Looking for a verified ${activeCategoryMeta.label.toLowerCase()} professional for ${newService.toLowerCase()}.`,
-      proposals: []
-    };
-
-    const mappedServiceType =
-      newCatId === 'virtual-cfo'
-        ? 'Virtual CFO'
-        : newCatId === 'auditing'
-        ? 'Internal Auditor'
-        : newCatId === 'company-law' || newCatId === 'mergers'
-        ? 'ROC Compliance Specialist'
-        : newCatId === 'taxation'
-        ? 'GST Consultant'
-        : 'Taxation Advisor';
-
-    setRequests((prev) => [createdReq, ...prev]);
-    addServiceRequirement({
-      serviceType: mappedServiceType,
-      industry: activeCategoryMeta.label,
-      location: accountCity || 'Hyderabad',
-      budgetDisplay: newBudget.trim() || 'Negotiable',
-      description: `${newService}: ${createdReq.details}`
+      details: detailsText
     });
 
     setActiveTab('REQUESTS');
     setRequestFilterTab('OPEN');
-    setSelectedRequestId(newId);
+    setSelectedRequestId(createdReq.id);
     setNewBudget('');
     setNewDetails('');
     setSendToMode('ALL');
@@ -1021,11 +931,7 @@ export const CustomerPortal: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setSelectedThreadId(thr.id);
-                        setThreads((prev) =>
-                          prev.map((item) =>
-                            item.id === thr.id ? { ...item, unread: false } : item
-                          )
-                        );
+                        setReadCustomerChannels(prev => (prev.includes(thr.id) ? prev : [...prev, thr.id]));
                       }}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3.5 cursor-pointer ${
                         isSelected

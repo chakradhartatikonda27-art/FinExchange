@@ -168,7 +168,7 @@ export default function DirectoryPage() {
     professionals,
     savedCandidateIds,
     toggleSaveCandidate,
-    addServiceRequirement
+    createCustomerServiceRequest
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -415,17 +415,18 @@ export default function DirectoryPage() {
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      addServiceRequirement({
-                        serviceType:
-                          activeProfile.primaryQualification === 'CFO'
-                            ? 'Virtual CFO'
-                            : activeProfile.primaryQualification === 'CS'
-                            ? 'ROC Compliance Specialist'
-                            : 'Taxation Advisor',
-                        industry: inviteService || 'Advisory',
-                        location: activeProfile.location,
-                        budgetDisplay: inviteBudget.trim() || 'Negotiable',
-                        description:
+                      createCustomerServiceRequest({
+                        title: inviteService || 'Consultation',
+                        categoryId:
+                          activeProfile.primaryQualification === 'CS'
+                            ? 'company-law'
+                            : activeProfile.primaryQualification === 'CFO'
+                            ? 'mis'
+                            : 'taxation',
+                        invitedProfessionalName: cleanName,
+                        budget: inviteBudget.trim() || 'Negotiable',
+                        city: activeProfile.location,
+                        details:
                           inviteDetails.trim() ||
                           `Direct invitation to ${cleanName} for ${inviteService}`
                       });

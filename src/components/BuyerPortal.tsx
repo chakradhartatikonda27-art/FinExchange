@@ -39,8 +39,13 @@ export const BuyerPortal: React.FC = () => {
     comparedCompanyIds,
     toggleCompareCompany,
     clearComparedCompanies,
-    submitCompanyEnquiry,
-    submitTermSheet
+    pausedCompanyIds,
+    sharedDealEnquiries,
+    submitDealEnquiry,
+    buyerSignDealNda,
+    buyerSubmitDealOffer,
+    sharedPortalMessages,
+    sendPortalMessage
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<BuyerNavTab>('COMPANIES');
@@ -61,34 +66,11 @@ export const BuyerPortal: React.FC = () => {
   const [enquiryMsg, setEnquiryMsg] = useState('');
   const [enquirySentIds, setEnquirySentIds] = useState<string[]>([]);
 
-  // My enquiries (2-pane NDA flow)
-  const [enquiryItems, setEnquiryItems] = useState([
-    {
-      id: 'buy-enq-1',
-      companyId: 'comp-sale-01',
-      title: 'IT services company',
-      industry: 'IT & Software',
-      subtitle: 'Private limited, registered 2019, Hyderabad',
-      summaryLine: '₹25 lakh, Hyderabad',
-      sellerAccepted: true,
-      ndaSigned: false,
-      ndaSignerName: '',
-      offerSent: false
-    },
-    {
-      id: 'buy-enq-2',
-      companyId: 'comp-sale-03',
-      title: 'Logistics and transport LLP',
-      industry: 'Logistics',
-      subtitle: 'LLP, registered 2014, Bengaluru',
-      summaryLine: '₹45 lakh, Bengaluru',
-      sellerAccepted: false,
-      ndaSigned: false,
-      ndaSignerName: '',
-      offerSent: false
-    }
-  ]);
-  const [selectedEnquiryId, setSelectedEnquiryId] = useState('buy-enq-1');
+  // My enquiries (connected two-way NDA flow via AppContext)
+  const enquiryItems = sharedDealEnquiries.filter(
+    e => !e.declined && (e.buyerId === currentUser.id || e.id === 'deal-enq-1' || e.id === 'deal-enq-4')
+  );
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState(enquiryItems[0]?.id || 'deal-enq-1');
   const [ndaNameInput, setNdaNameInput] = useState('');
   const [isNdaTextOpen, setIsNdaTextOpen] = useState(false);
 
@@ -102,22 +84,32 @@ export const BuyerPortal: React.FC = () => {
   const [reqCities, setReqCities] = useState<string[]>(['Hyderabad']);
   const [reqNotes, setReqNotes] = useState('');
 
-  // Messages
-  const [threads, setThreads] = useState([
-    {
-      id: 'buyer-thr-1',
-      badge: 'IT',
-      title: 'Seller, IT services company',
-      subtitle: 'IT services company, Hyderabad',
-      unread: true,
-      messages: [
-        { fromMe: true, text: 'Is the GST registration active?' },
-        { fromMe: false, text: 'Yes. Please sign the NDA and you can see the documents.' }
-      ]
-    }
-  ]);
-  const [selectedThreadId, setSelectedThreadId] = useState('buyer-thr-1');
+  // Messages (connected to sharedPortalMessages)
+  const [readChannelKeys, setReadChannelKeys] = useState<string[]>([]);
+  const [selectedThreadId, setSelectedThreadId] = useState('deal:comp-sale-01');
   const [msgInput, setMsgInput] = useState('');
+
+  const buyerDealChannels = Array.from(
+    new Set([
+      'deal:comp-sale-01',
+      ...sharedPortalMessages
+        .filter(m => m.channelKey.startsWith('deal:') && !m.channelKey.startsWith('deal:offer:'))
+        .map(m => m.channelKey)
+    ])
+  );
+
+  const threads = buyerDealChannels.map(ch => {
+    const msgs = sharedPortalMessages.filter(m => m.channelKey === ch);
+    const matchedDeal = sharedDealEnquiries.find(d => `deal:${d.companyId}` === ch);
+    return {
+      id: ch,
+      badge: matchedDeal?.industry.slice(0, 2).toUpperCase() || 'IT',
+      title: `Seller, ${matchedDeal?.title || 'IT services company'}`,
+      subtitle: matchedDeal ? `${matchedDeal.title}, ${matchedDeal.summaryLine.split(', ').pop() || 'Hyderabad'}` : 'IT services company, Hyderabad',
+      unread: !readChannelKeys.includes(ch) && msgs.some(m => m.senderRole === 'SELLER'),
+      messages: msgs.map(m => ({ fromMe: m.senderRole === 'BUYER', text: m.text }))
+    };
+  });
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -138,6 +130,7 @@ export const BuyerPortal: React.FC = () => {
   };
 
   const filteredCompanies = companies.filter(company => {
+    if (pausedCompanyIds.includes(company.id)) return false;
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -171,56 +164,33 @@ export const BuyerPortal: React.FC = () => {
     e.preventDefault();
     if (!detailCompany) return;
     const text = `[Buying for: ${buyingFor}] ${enquiryMsg.trim() || 'Interested in compliance details and NDA review.'}`;
-    submitCompanyEnquiry(detailCompany.id, text, detailCompany.askingPriceDisplay);
+    const created = submitDealEnquiry({
+      companyId: detailCompany.id,
+      title: getShortTitle(detailCompany),
+      industry: detailCompany.industry,
+      subtitle: `${detailCompany.companyType === 'Private Limited' ? 'Private limited' : detailCompany.companyType}, registered ${detailCompany.incorporationYear}, ${detailCompany.registeredCity}`,
+      summaryLine: `${formatLakhPrice(detailCompany.askingPrice, detailCompany.askingPriceDisplay)}, ${detailCompany.registeredCity}`,
+      buyingForLabel: buyingFor === 'A client' ? 'Buying for a client' : 'Direct buyer',
+      yourPriceDisplay: formatLakhPrice(detailCompany.askingPrice, detailCompany.askingPriceDisplay),
+      message: text
+    });
     setEnquirySentIds(prev => [...prev, detailCompany.id]);
+    setSelectedEnquiryId(created.id);
     setEnquiryMsg('');
-
-    // Add to Enquiries list if not already present
-    if (!enquiryItems.some(ei => ei.companyId === detailCompany.id)) {
-      const newEnqItem = {
-        id: `buy-enq-${Date.now()}`,
-        companyId: detailCompany.id,
-        title: getShortTitle(detailCompany),
-        industry: detailCompany.industry,
-        subtitle: `${detailCompany.companyType === 'Private Limited' ? 'Private limited' : detailCompany.companyType}, registered ${detailCompany.incorporationYear}, ${detailCompany.registeredCity}`,
-        summaryLine: `${formatLakhPrice(detailCompany.askingPrice, detailCompany.askingPriceDisplay)}, ${detailCompany.registeredCity}`,
-        sellerAccepted: false,
-        ndaSigned: false,
-        ndaSignerName: '',
-        offerSent: false
-      };
-      setEnquiryItems(prev => [newEnqItem, ...prev]);
-    }
     showToast(`Enquiry sent for ${getShortTitle(detailCompany)}`);
   };
 
   const handleSignNda = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEnquiryItem || !ndaNameInput.trim()) return;
-    setEnquiryItems(prev =>
-      prev.map(item =>
-        item.id === selectedEnquiryItem.id
-          ? { ...item, ndaSigned: true, ndaSignerName: ndaNameInput.trim() }
-          : item
-      )
-    );
+    buyerSignDealNda(selectedEnquiryItem.id, ndaNameInput.trim());
     setNdaNameInput('');
     showToast(`NDA signed for ${selectedEnquiryItem.title}`);
   };
 
   const handleSendOffer = () => {
     if (!selectedEnquiryItem) return;
-    submitTermSheet({
-      companyId: selectedEnquiryItem.companyId,
-      companyTitle: selectedEnquiryItem.title,
-      proposedValuation: 2450000,
-      proposedValuationDisplay: '₹24.5 lakh'
-    });
-    setEnquiryItems(prev =>
-      prev.map(item =>
-        item.id === selectedEnquiryItem.id ? { ...item, offerSent: true } : item
-      )
-    );
+    buyerSubmitDealOffer(selectedEnquiryItem.id, selectedEnquiryItem.yourPriceDisplay || '₹24.5 lakh');
     showToast(`Acquisition offer submitted for ${selectedEnquiryItem.title}`);
   };
 
@@ -251,13 +221,13 @@ export const BuyerPortal: React.FC = () => {
     e.preventDefault();
     if (!msgInput.trim() || !activeThread) return;
     const text = msgInput.trim();
-    setThreads(prev =>
-      prev.map(t =>
-        t.id === activeThread.id
-          ? { ...t, unread: false, messages: [...t.messages, { fromMe: true, text }] }
-          : t
-      )
+    sendPortalMessage(
+      activeThread.id,
+      currentUser.fullName === 'Guest Visitor' ? 'Anand Varma' : currentUser.fullName,
+      'BUYER',
+      text
     );
+    setReadChannelKeys(prev => [...prev, activeThread.id]);
     setMsgInput('');
   };
 
@@ -1402,9 +1372,7 @@ export const BuyerPortal: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setSelectedThreadId(thr.id);
-                          setThreads(prev =>
-                            prev.map(x => (x.id === thr.id ? { ...x, unread: false } : x))
-                          );
+                          setReadChannelKeys(prev => (prev.includes(thr.id) ? prev : [...prev, thr.id]));
                         }}
                         className={`w-full text-left p-4 flex items-center space-x-3 transition-colors ${
                           isSelected ? 'bg-[#EFEAFE]/70' : 'hover:bg-[#FAF9FE]'

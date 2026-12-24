@@ -88,7 +88,15 @@ export const SellerPortal: React.FC = () => {
     logout,
     companies,
     addCompany,
-    buyRequests
+    buyRequests,
+    pausedCompanyIds,
+    togglePauseCompanyListing,
+    sharedDealEnquiries,
+    sellerAcceptDealEnquiry,
+    sellerDeclineDealEnquiry,
+    sellerDecideDealOffer,
+    sharedPortalMessages,
+    sendPortalMessage
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<SellerNavTab>('MY_COMPANIES');
@@ -109,67 +117,67 @@ export const SellerPortal: React.FC = () => {
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
     myCompanyList[0]?.id || 'comp-sale-01'
   );
-  const [pausedMap, setPausedMap] = useState<Record<string, boolean>>({});
   const [maskedNameMap, setMaskedNameMap] = useState<Record<string, boolean>>({
     'comp-sale-01': true
   });
 
-  // ---------------- ENQUIRIES STATE ----------------
-  const [enquiriesList, setEnquiriesList] = useState<SellerEnquiryItem[]>([
-    {
-      id: 'sel-enq-1',
-      companyId: 'comp-sale-01',
-      initials: 'NS',
-      buyerName: 'Nikhil Shah',
-      buyingForLabel: 'Buying for a client',
-      companyTitle: 'IT services company',
-      yourPriceDisplay: '₹25 lakh',
-      message: 'My client wants an IT company in Hyderabad. Can we see the filings?',
-      status: 'NEW'
-    },
-    {
-      id: 'sel-enq-2',
-      companyId: 'comp-sale-01',
-      initials: 'FK',
-      buyerName: 'Farah Khan',
-      buyingForLabel: 'Buying for herself',
-      companyTitle: 'IT services company',
-      yourPriceDisplay: '₹25 lakh',
-      message: 'I have checked the documents and want to go ahead.',
-      status: 'OFFER_RECEIVED',
-      offerAmount: '₹22 lakh'
-    },
-    {
-      id: 'sel-enq-3',
-      companyId: 'comp-sale-01',
-      initials: 'AM',
-      buyerName: 'Arjun Mehta',
-      buyingForLabel: 'Direct buyer',
-      companyTitle: 'IT services company',
-      yourPriceDisplay: '₹25 lakh',
-      message: 'Looking for an active Hyderabad IT Pvt Ltd company with clean ROC filings.',
-      status: 'WAITING_NDA'
-    }
-  ]);
-  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string>('sel-enq-1');
+  // ---------------- ENQUIRIES STATE (connected via sharedDealEnquiries) ----------------
+  const sellerCompanyIds = new Set(myCompanyList.map(c => c.id));
+  const enquiriesList: SellerEnquiryItem[] = sharedDealEnquiries
+    .filter(d => sellerCompanyIds.has(d.companyId) || d.companyId === 'comp-sale-01')
+    .map(d => {
+      let status: SellerEnquiryStatus = 'NEW';
+      if (d.declined) status = 'DECLINED';
+      else if (d.offerAccepted) status = 'OFFER_ACCEPTED';
+      else if (d.offerSent) status = 'OFFER_RECEIVED';
+      else if (d.sellerAccepted) status = 'WAITING_NDA';
+      return {
+        id: d.id,
+        companyId: d.companyId,
+        initials: d.buyerInitials,
+        buyerName: d.buyerName,
+        buyingForLabel: d.buyingForLabel,
+        companyTitle: d.title,
+        yourPriceDisplay: d.yourPriceDisplay,
+        message: d.message,
+        status,
+        offerAmount: d.offerAmount
+      };
+    });
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string>('deal-enq-2');
 
   // ---------------- BUYERS LOOKING STATE ----------------
   const [offeredBuyerIds, setOfferedBuyerIds] = useState<string[]>([]);
 
-  // ---------------- MESSAGES STATE ----------------
-  const [threads, setThreads] = useState([
-    {
-      id: 'sel-thr-1',
-      initials: 'FK',
-      buyerName: 'Farah Khan',
+  // ---------------- MESSAGES STATE (connected via sharedPortalMessages) ----------------
+  const [readSellerChannels, setReadSellerChannels] = useState<string[]>([]);
+  const sellerChannelKeys = Array.from(
+    new Set([
+      'deal:offer:farah',
+      ...sharedPortalMessages
+        .filter(m => m.channelKey.startsWith('deal:'))
+        .map(m => m.channelKey)
+    ])
+  );
+  const threads = sellerChannelKeys.map(ch => {
+    const msgs = sharedPortalMessages.filter(m => m.channelKey === ch);
+    const firstBuyer = msgs.find(m => m.senderRole === 'BUYER')?.senderName || (ch === 'deal:offer:farah' ? 'Farah Khan' : 'Anand Varma');
+    const initials = firstBuyer
+      .split(' ')
+      .map(p => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+    return {
+      id: ch,
+      initials,
+      buyerName: firstBuyer,
       subtitle: 'IT services company, Hyderabad',
-      unread: true,
-      messages: [
-        { fromMe: false, text: 'I have sent my offer. Please let me know.' }
-      ]
-    }
-  ]);
-  const [selectedThreadId, setSelectedThreadId] = useState<string>('sel-thr-1');
+      unread: !readSellerChannels.includes(ch) && msgs.some(m => m.senderRole === 'BUYER'),
+      messages: msgs.map(m => ({ fromMe: m.senderRole === 'SELLER', text: m.text }))
+    };
+  });
+  const [selectedThreadId, setSelectedThreadId] = useState<string>('deal:offer:farah');
   const [msgInput, setMsgInput] = useState('');
 
   // ---------------- LIST A COMPANY FORM STATE ----------------
@@ -198,47 +206,35 @@ export const SellerPortal: React.FC = () => {
   ).length;
   const unreadMessagesCount = threads.filter((t) => t.unread).length;
 
-  const openChatWithBuyer = (buyerName: string, subtitle: string, initialPrompt?: string) => {
-    const initials = buyerName
-      .split(' ')
-      .map((p) => p[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-    const existing = threads.find((t) => t.buyerName === buyerName);
-    if (existing) {
-      if (initialPrompt) {
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.id === existing.id
-              ? { ...t, unread: false, messages: [...t.messages, { fromMe: true, text: initialPrompt }] }
-              : t
-          )
-        );
-      }
-      setSelectedThreadId(existing.id);
-    } else {
-      const newId = `sel-thr-${Date.now()}`;
-      setThreads((prev) => [
-        {
-          id: newId,
-          initials,
-          buyerName,
-          subtitle,
-          unread: false,
-          messages: initialPrompt ? [{ fromMe: true, text: initialPrompt }] : []
-        },
-        ...prev
-      ]);
-      setSelectedThreadId(newId);
+  const openChatWithBuyer = (buyerName: string, _subtitle: string, initialPrompt?: string) => {
+    const matchedThread = threads.find(t => t.buyerName === buyerName);
+    const channelKey = matchedThread?.id || 'deal:comp-sale-01';
+    if (initialPrompt) {
+      sendPortalMessage(
+        channelKey,
+        currentUser.fullName === 'Guest Visitor' ? 'Vikram Desai' : currentUser.fullName,
+        'SELLER',
+        initialPrompt
+      );
     }
+    setReadSellerChannels(prev => (prev.includes(channelKey) ? prev : [...prev, channelKey]));
+    setSelectedThreadId(channelKey);
     setActiveTab('MESSAGES');
   };
 
   const handleEnquiryStatusChange = (id: string, nextStatus: SellerEnquiryStatus, toastText: string) => {
-    setEnquiriesList((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, status: nextStatus } : e))
-    );
+    if (nextStatus === 'WAITING_NDA') {
+      sellerAcceptDealEnquiry(id);
+    } else if (nextStatus === 'OFFER_ACCEPTED') {
+      sellerDecideDealOffer(id, true);
+    } else if (nextStatus === 'DECLINED') {
+      const target = enquiriesList.find(e => e.id === id);
+      if (target?.status === 'OFFER_RECEIVED') {
+        sellerDecideDealOffer(id, false);
+      } else {
+        sellerDeclineDealEnquiry(id);
+      }
+    }
     showToast(toastText);
   };
 
@@ -246,13 +242,13 @@ export const SellerPortal: React.FC = () => {
     e.preventDefault();
     if (!msgInput.trim() || !selectedThread) return;
     const text = msgInput.trim();
-    setThreads((prev) =>
-      prev.map((t) =>
-        t.id === selectedThread.id
-          ? { ...t, unread: false, messages: [...t.messages, { fromMe: true, text }] }
-          : t
-      )
+    sendPortalMessage(
+      selectedThread.id,
+      currentUser.fullName === 'Guest Visitor' ? 'Vikram Desai' : currentUser.fullName,
+      'SELLER',
+      text
     );
+    setReadSellerChannels(prev => (prev.includes(selectedThread.id) ? prev : [...prev, selectedThread.id]));
     setMsgInput('');
   };
 
@@ -554,7 +550,7 @@ export const SellerPortal: React.FC = () => {
               <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-3 space-y-2.5 shadow-xs">
                 {myCompanyList.map((comp) => {
                   const isSelected = selectedCompany?.id === comp.id;
-                  const isPaused = Boolean(pausedMap[comp.id]);
+                  const isPaused = pausedCompanyIds.includes(comp.id);
                   const title = getShortCompanyTitle(comp);
                   return (
                     <button
@@ -662,11 +658,8 @@ export const SellerPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        const currentlyPaused = Boolean(pausedMap[selectedCompany.id]);
-                        setPausedMap((prev) => ({
-                          ...prev,
-                          [selectedCompany.id]: !currentlyPaused
-                        }));
+                        const currentlyPaused = pausedCompanyIds.includes(selectedCompany.id);
+                        togglePauseCompanyListing(selectedCompany.id);
                         showToast(
                           currentlyPaused
                             ? 'Listing is live again.'
@@ -675,7 +668,7 @@ export const SellerPortal: React.FC = () => {
                       }}
                       className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#150B42] text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      {pausedMap[selectedCompany.id] ? 'Resume listing' : 'Pause listing'}
+                      {pausedCompanyIds.includes(selectedCompany.id) ? 'Resume listing' : 'Pause listing'}
                     </button>
                   </div>
                 </div>
@@ -972,11 +965,7 @@ export const SellerPortal: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setSelectedThreadId(thr.id);
-                        setThreads((prev) =>
-                          prev.map((item) =>
-                            item.id === thr.id ? { ...item, unread: false } : item
-                          )
-                        );
+                        setReadSellerChannels(prev => (prev.includes(thr.id) ? prev : [...prev, thr.id]));
                       }}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3.5 cursor-pointer ${
                         isSelected

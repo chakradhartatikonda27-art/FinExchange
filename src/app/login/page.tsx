@@ -83,7 +83,8 @@ export default function LoginPage() {
     loginWithDemoRole,
     registerAccount,
     switchWorkspace,
-    hasProfileForUser
+    hasProfileForUser,
+    resetDemoData
   } = useApp();
 
   const [mode, setMode] = useState<AuthScreenMode>('SIGN_IN');
@@ -474,11 +475,24 @@ export default function LoginPage() {
 
               {/* Divider + Demo Account Grid */}
               <div className="pt-4 border-t border-slate-200 space-y-3">
-                <div>
-                  <p className="text-sm font-extrabold text-[#150B42]">Try a demo account</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    For the client demo only. Remove before launch.
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-extrabold text-[#150B42]">Try a demo account</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      For the client demo only. Remove before launch.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetDemoData();
+                      setErrorMsg('');
+                      setInfoMsg('Demo data restored to default state.');
+                    }}
+                    className="text-[11px] font-bold text-[#6D28D9] hover:underline shrink-0 cursor-pointer touch-manipulation"
+                  >
+                    Reset demo data
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
