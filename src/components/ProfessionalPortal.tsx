@@ -395,7 +395,13 @@ export const ProfessionalPortal: React.FC = () => {
     .toLowerCase();
 
   const sharedWorkItems: WorkItem[] = sharedServiceRequests
-    .filter(req => req.statusTab !== 'CLOSED')
+    .filter(req => {
+      if (req.statusTab === 'CLOSED') return false;
+      if (req.invitedProfessionalName) {
+        return req.invitedProfessionalName.toLowerCase() === cleanProfName;
+      }
+      return true;
+    })
     .map(req => {
       const feeFull = req.budget && req.budget !== 'Not added' ? req.budget : 'Negotiable';
       const feeShort = feeFull.split(' ')[0] || feeFull;

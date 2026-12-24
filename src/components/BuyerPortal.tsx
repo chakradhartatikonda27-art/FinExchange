@@ -68,7 +68,7 @@ export const BuyerPortal: React.FC = () => {
 
   // My enquiries (connected two-way NDA flow via AppContext)
   const enquiryItems = sharedDealEnquiries.filter(
-    e => !e.declined && (e.buyerId === currentUser.id || e.id === 'deal-enq-1' || e.id === 'deal-enq-4')
+    e => !e.declined && (e.buyerId === currentUser.id || e.id === 'deal-enq-1')
   );
   const [selectedEnquiryId, setSelectedEnquiryId] = useState(enquiryItems[0]?.id || 'deal-enq-1');
   const [ndaNameInput, setNdaNameInput] = useState('');

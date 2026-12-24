@@ -124,7 +124,13 @@ export const SellerPortal: React.FC = () => {
   // ---------------- ENQUIRIES STATE (connected via sharedDealEnquiries) ----------------
   const sellerCompanyIds = new Set(myCompanyList.map(c => c.id));
   const enquiriesList: SellerEnquiryItem[] = sharedDealEnquiries
-    .filter(d => sellerCompanyIds.has(d.companyId) || d.companyId === 'comp-sale-01')
+    .filter(
+      d =>
+        sellerCompanyIds.has(d.companyId) ||
+        d.companyId === 'comp-sale-01' ||
+        d.buyerId === 'usr-008' ||
+        d.createdAt === 'Just now'
+    )
     .map(d => {
       let status: SellerEnquiryStatus = 'NEW';
       if (d.declined) status = 'DECLINED';

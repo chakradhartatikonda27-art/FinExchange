@@ -193,9 +193,9 @@ const INITIAL_SHARED_DEAL_ENQUIRIES: SharedDealEnquiry[] = [
     subtitle: 'Private limited, registered 2019, Hyderabad',
     summaryLine: '₹25 lakh, Hyderabad',
     buyerId: 'usr-008',
-    buyerName: 'Arjun Mehta',
-    buyerInitials: 'AM',
-    buyingForLabel: 'Direct buyer',
+    buyerName: 'Anand Varma',
+    buyerInitials: 'AV',
+    buyingForLabel: 'Buying for himself',
     yourPriceDisplay: '₹25 lakh',
     message: 'Looking for an active Hyderabad IT Pvt Ltd company with clean ROC filings.',
     sellerAccepted: true,
@@ -254,9 +254,9 @@ const INITIAL_SHARED_DEAL_ENQUIRIES: SharedDealEnquiry[] = [
     industry: 'Logistics',
     subtitle: 'LLP, registered 2014, Bengaluru',
     summaryLine: '₹45 lakh, Bengaluru',
-    buyerId: 'usr-008',
-    buyerName: 'Anand Varma',
-    buyerInitials: 'AV',
+    buyerId: 'usr-buyer-rs',
+    buyerName: 'Rohan Sinha',
+    buyerInitials: 'RS',
     buyingForLabel: 'Direct buyer',
     yourPriceDisplay: '₹45 lakh',
     message: 'Interested in logistics LLP with clean GST filings.',
@@ -1472,7 +1472,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const existing = sharedDealEnquiries.find(
       d => d.companyId === payload.companyId && d.buyerId === currentUser.id && !d.declined
     );
-    if (existing) return existing;
+    if (existing) {
+      const updated = {
+        ...existing,
+        buyingForLabel: payload.buyingForLabel,
+        message: payload.message || existing.message,
+        createdAt: 'Just now'
+      };
+      setSharedDealEnquiries(prev => prev.map(d => (d.id === existing.id ? updated : d)));
+      return updated;
+    }
 
     const newDeal: SharedDealEnquiry = {
       id: `deal-enq-${Date.now()}`,
