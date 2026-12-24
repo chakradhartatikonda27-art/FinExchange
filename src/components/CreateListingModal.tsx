@@ -1,139 +1,625 @@
 'use client';
 
-import React from 'react';
-import { Briefcase, Building2, TrendingUp, Users, Sparkles, X, ClipboardList } from 'lucide-react';
+import React, { useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { parseRawWhatsappPost } from '../lib/aiParser';
+import { CompanyListing, JobListing, ListingCategory } from '../types';
+import {
+  Sparkles,
+  Briefcase,
+  Tag,
+  Search,
+  ClipboardList,
+  Users,
+  X,
+  Check,
+  ArrowLeft
+} from 'lucide-react';
+
+export type ListingOptionType =
+  | 'JOB'
+  | 'SELL_COMPANY'
+  | 'BUY_COMPANY'
+  | 'PROFESSIONAL_SERVICE'
+  | 'WHATSAPP_AI'
+  | 'SERVICE_REQUIREMENT';
 
 interface CreateListingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectOption: (option: 'JOB' | 'SELL_COMPANY' | 'BUY_COMPANY' | 'PROFESSIONAL_SERVICE' | 'WHATSAPP_AI' | 'SERVICE_REQUIREMENT') => void;
+  onSelectOption: (option: ListingOptionType) => void;
 }
 
-export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, onClose, onSelectOption }) => {
+interface ParsedSummary {
+  category: ListingCategory;
+  mappedOption: Exclude<ListingOptionType, 'WHATSAPP_AI'>;
+  headlineLabel: string;
+  field1Label: string;
+  field1Value: string;
+  field2Label: string;
+  field2Value: string;
+  field3Label: string;
+  field3Value: string;
+  field4Label: string;
+  field4Value: string;
+  title: string;
+  companyName: string;
+  salaryOrBudget: string;
+}
+
+export const CreateListingModal: React.FC<CreateListingModalProps> = ({
+  isOpen,
+  onClose,
+  onSelectOption
+}) => {
+  const { addJob, addCompany, addBuyRequest, addServiceRequirement } = useApp();
+
+  const [selectedOption, setSelectedOption] = useState<Exclude<ListingOptionType, 'WHATSAPP_AI'> | null>(
+    null
+  );
+  const [whatsappText, setWhatsappText] = useState('');
+  const [parsedSummary, setParsedSummary] = useState<ParsedSummary | null>(null);
+  const [isReviewingForm, setIsReviewingForm] = useState(false);
+  const [publishedBanner, setPublishedBanner] = useState<string | null>(null);
+
+  // Editable pre-filled fields for "Continue to the form"
+  const [formTitle, setFormTitle] = useState('');
+  const [formSubEntity, setFormSubEntity] = useState('');
+  const [formCity, setFormCity] = useState('');
+  const [formExtra, setFormExtra] = useState('');
+  const [formPayOrBudget, setFormPayOrBudget] = useState('');
+
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/70 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Header */}
-        <div className="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <span className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-base">+</span>
-            <div>
-              <h3 className="text-base font-bold text-white">Create Listing</h3>
-              <p className="text-xs text-slate-300">Select what you want to post on Tax Destinations</p>
-            </div>
+  const resetAndClose = () => {
+    setSelectedOption(null);
+    setWhatsappText('');
+    setParsedSummary(null);
+    setIsReviewingForm(false);
+    setPublishedBanner(null);
+    onClose();
+  };
+
+  const handleFillInForMe = () => {
+    const input =
+      whatsappText.trim() ||
+      'Need CA with 2 to 4 years audit experience in Hyderabad, salary 12 LPA';
+    const result = parseRawWhatsappPost(input);
+    const ef = result.extractedFields;
+
+    let mappedOption: Exclude<ListingOptionType, 'WHATSAPP_AI'> = 'JOB';
+    let headlineLabel = 'job opening';
+    let summary: ParsedSummary;
+
+    if (result.category === 'COMPANY_FOR_SALE') {
+      mappedOption = 'SELL_COMPANY';
+      headlineLabel = 'company for sale';
+      summary = {
+        category: result.category,
+        mappedOption,
+        headlineLabel,
+        field1Label: 'Type',
+        field1Value: ef.companyType || 'Private limited',
+        field2Label: 'Industry',
+        field2Value: ef.department || 'IT & Software',
+        field3Label: 'City',
+        field3Value:
+          ef.location && ef.location !== 'Location not specified' ? ef.location : 'Hyderabad',
+        field4Label: 'Asking price',
+        field4Value:
+          ef.askingPrice && ef.askingPrice !== 'Asking price not specified'
+            ? ef.askingPrice
+            : '₹25 lakh',
+        title: `${ef.companyType || 'Private Limited'} company in ${
+          ef.location && ef.location !== 'Location not specified' ? ef.location : 'Hyderabad'
+        }`,
+        companyName: ef.incorporationYear || '2019',
+        salaryOrBudget: ef.askingPrice || '₹25 lakh'
+      };
+    } else if (result.category === 'COMPANY_WANTED') {
+      mappedOption = 'BUY_COMPANY';
+      headlineLabel = 'buyer requirement';
+      summary = {
+        category: result.category,
+        mappedOption,
+        headlineLabel,
+        field1Label: 'Type',
+        field1Value: 'Company wanted',
+        field2Label: 'Industry',
+        field2Value: ef.department || 'IT & Software',
+        field3Label: 'City',
+        field3Value:
+          ef.location && ef.location !== 'Location not specified' ? ef.location : 'Hyderabad',
+        field4Label: 'Budget',
+        field4Value:
+          ef.askingPrice && ef.askingPrice !== 'Asking price not specified'
+            ? ef.askingPrice
+            : 'Up to ₹50 lakh',
+        title: 'Company acquisition requirement',
+        companyName: ef.department || 'IT & Software',
+        salaryOrBudget: ef.askingPrice || '₹50 lakh'
+      };
+    } else if (result.category === 'PROFESSIONAL_SERVICE') {
+      const lower = input.toLowerCase();
+      const isOffering =
+        lower.includes('offering') ||
+        lower.includes('available for') ||
+        lower.includes('practising') ||
+        lower.includes('practicing');
+      mappedOption = isOffering ? 'PROFESSIONAL_SERVICE' : 'SERVICE_REQUIREMENT';
+      headlineLabel = isOffering ? 'service offer' : 'professional service request';
+      summary = {
+        category: result.category,
+        mappedOption,
+        headlineLabel,
+        field1Label: 'Type',
+        field1Value: isOffering ? 'Offer your services' : 'Need a professional',
+        field2Label: 'Service',
+        field2Value: ef.department || 'GST & Tax advisory',
+        field3Label: 'City',
+        field3Value:
+          ef.location && ef.location !== 'Location not specified' ? ef.location : 'Hyderabad',
+        field4Label: 'Budget',
+        field4Value:
+          ef.salary && ef.salary !== 'Salary not specified' ? ef.salary : '₹60,000 a month',
+        title: ef.title || 'GST & Tax Advisory',
+        companyName: ef.companyName || 'Advisory mandate',
+        salaryOrBudget: ef.salary || '₹60,000 a month'
+      };
+    } else {
+      mappedOption = 'JOB';
+      headlineLabel =
+        result.category === 'INTERNSHIP' ? 'articleship / internship opening' : 'job opening';
+      const qualText = Array.isArray(ef.qualification)
+        ? ef.qualification.join(', ')
+        : ef.qualification || 'CA';
+      const expText =
+        ef.experience && ef.experience !== 'Experience not specified'
+          ? ef.experience
+          : '2 to 4 years';
+      const cityText =
+        ef.location && ef.location !== 'Location not specified' ? ef.location : 'Hyderabad';
+
+      summary = {
+        category: result.category,
+        mappedOption,
+        headlineLabel,
+        field1Label: 'Type',
+        field1Value: result.category === 'INTERNSHIP' ? 'Articleship opening' : 'Job opening',
+        field2Label: 'Qualification',
+        field2Value: qualText,
+        field3Label: 'City',
+        field3Value: cityText,
+        field4Label: 'Experience',
+        field4Value: expText,
+        title: ef.title || 'Chartered Accountant',
+        companyName:
+          ef.companyName && ef.companyName !== 'Company name not specified'
+            ? ef.companyName
+            : 'Hiring Firm',
+        salaryOrBudget:
+          ef.salary && ef.salary !== 'Salary not specified' ? ef.salary : 'Salary Negotiable'
+      };
+    }
+
+    setParsedSummary(summary);
+    setSelectedOption(summary.mappedOption);
+    setFormTitle(summary.title);
+    setFormSubEntity(summary.field2Value);
+    setFormCity(summary.field3Value);
+    setFormExtra(summary.field4Value);
+    setFormPayOrBudget(summary.salaryOrBudget);
+  };
+
+  const handlePublishReviewedForm = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!parsedSummary) return;
+
+    if (parsedSummary.mappedOption === 'JOB') {
+      addJob({
+        title: formTitle || parsedSummary.title,
+        companyName: parsedSummary.companyName,
+        category: parsedSummary.category === 'INTERNSHIP' ? 'INTERNSHIP' : 'JOB',
+        qualification: (formSubEntity
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean) || ['CA']) as JobListing['qualification'],
+        location: formCity || 'Hyderabad',
+        salaryDisplay: formPayOrBudget || 'Salary Negotiable',
+        description: whatsappText || `${formTitle} in ${formCity}`,
+        rawWhatsappSource: whatsappText,
+        isAiGenerated: true
+      });
+    } else if (parsedSummary.mappedOption === 'SELL_COMPANY') {
+      addCompany({
+        listingTitle: formTitle || parsedSummary.title,
+        companyType: (parsedSummary.field1Value === 'LLP'
+          ? 'LLP'
+          : 'Private Limited') as CompanyListing['companyType'],
+        registeredCity: formCity || 'Hyderabad',
+        askingPriceDisplay: formPayOrBudget || '₹25 lakh',
+        description: whatsappText || formTitle,
+        rawWhatsappSource: whatsappText
+      });
+    } else if (parsedSummary.mappedOption === 'BUY_COMPANY') {
+      addBuyRequest({
+        preferredIndustry: formSubEntity || 'IT & Software',
+        preferredLocation: formCity || 'Hyderabad',
+        budgetDisplay: formPayOrBudget || 'Up to ₹50 lakh',
+        specificRequirements: whatsappText || formTitle
+      });
+    } else {
+      addServiceRequirement({
+        serviceType: 'GST Consultant',
+        industry: formSubEntity || 'Taxation',
+        location: formCity || 'Hyderabad',
+        budgetDisplay: formPayOrBudget || 'Negotiable',
+        description: whatsappText || formTitle
+      });
+    }
+
+    setPublishedBanner(`Published "${formTitle || parsedSummary.title}" to Tax Destinations.`);
+    setTimeout(() => {
+      resetAndClose();
+    }, 1200);
+  };
+
+  const handleContinueSelection = () => {
+    if (!selectedOption) return;
+    const option = selectedOption;
+    resetAndClose();
+    onSelectOption(option);
+  };
+
+  const renderRadioCircle = (isSelected: boolean) => (
+    <span
+      className={`w-5 h-5 rounded-full border-[1.75px] flex items-center justify-center shrink-0 transition-colors ${
+        isSelected ? 'border-[#6D28D9] bg-[#6D28D9]' : 'border-slate-300 bg-white'
+      }`}
+    >
+      {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+    </span>
+  );
+
+  const renderOptionCard = (
+    optionKey: Exclude<ListingOptionType, 'WHATSAPP_AI'>,
+    title: string,
+    description: string,
+    icon: React.ReactNode
+  ) => {
+    const isSelected = selectedOption === optionKey;
+    return (
+      <button
+        type="button"
+        onClick={() => setSelectedOption(optionKey)}
+        className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3.5 cursor-pointer touch-manipulation ${
+          isSelected
+            ? 'border-[1.5px] border-[#6D28D9] bg-white shadow-xs'
+            : 'border-slate-200/90 bg-white hover:border-[#C4B5F7]'
+        }`}
+      >
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+              isSelected ? 'bg-[#6D28D9] text-white' : 'bg-[#F3EEFF] text-[#6D28D9]'
+            }`}
+          >
+            {icon}
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
-            <X className="w-5 h-5" />
+          <div className="min-w-0">
+            <p className="text-[14px] font-extrabold text-[#150B42] leading-snug">{title}</p>
+            <p className="text-xs text-slate-500 mt-0.5 leading-snug">{description}</p>
+          </div>
+        </div>
+        {renderRadioCircle(isSelected)}
+      </button>
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#150B42]/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="post-listing-title"
+    >
+      <div className="bg-white text-[#150B42] rounded-3xl shadow-2xl w-full max-w-[700px] border border-slate-200/80 my-auto max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        {/* Top Header */}
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2
+              id="post-listing-title"
+              className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#150B42]"
+            >
+              Post a listing
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">What do you want to post?</p>
+          </div>
+          <button
+            type="button"
+            onClick={resetAndClose}
+            aria-label="Close Post a listing modal"
+            className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#150B42] flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* 5 Clean Creation Options */}
-        <div className="p-6 space-y-3">
-          
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('WHATSAPP_AI');
-            }}
-            className="w-full p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-brand-50 border-2 border-blue-300 hover:border-blue-500 transition-all text-left flex items-start space-x-3.5 group shadow-xs"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <Sparkles className="w-5 h-5 text-blue-100 animate-pulse" />
+        {publishedBanner ? (
+          <div className="p-5 rounded-2xl bg-[#ECFDF5] border border-emerald-200 text-[#065F46] text-sm font-bold flex items-center gap-2.5">
+            <Check className="w-5 h-5 shrink-0" />
+            <span>{publishedBanner}</span>
+          </div>
+        ) : isReviewingForm && parsedSummary ? (
+          /* Pre-filled Editable Verification Step triggered by "Continue to the form" */
+          <form onSubmit={handlePublishReviewedForm} className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setIsReviewingForm(false)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D28D9] hover:underline cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Post a listing
+            </button>
+
+            <div className="bg-[#F6F4FE] rounded-2xl p-5 space-y-4 border border-[#E7E5F2]">
+              <p className="text-sm font-bold text-[#0F766E] flex items-center gap-1.5">
+                <Check className="w-4 h-4 stroke-[2.5]" />
+                Check your {parsedSummary.headlineLabel} details before publishing
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-[#150B42] mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#150B42] mb-1">
+                    {parsedSummary.field2Label}
+                  </label>
+                  <input
+                    type="text"
+                    value={formSubEntity}
+                    onChange={(e) => setFormSubEntity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#150B42] mb-1">City</label>
+                  <input
+                    type="text"
+                    value={formCity}
+                    onChange={(e) => setFormCity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#150B42] mb-1">
+                    {parsedSummary.field4Label}
+                  </label>
+                  <input
+                    type="text"
+                    value={formExtra}
+                    onChange={(e) => setFormExtra(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#150B42] mb-1">
+                    Pay / Budget
+                  </label>
+                  <input
+                    type="text"
+                    value={formPayOrBudget}
+                    onChange={(e) => setFormPayOrBudget(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+                </div>
+              </div>
             </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block flex items-center space-x-1">
-                <span>✨ Paste WhatsApp Post (Instant AI)</span>
-                <span className="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-full">FASTEST</span>
+
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                onClick={resetAndClose}
+                className="px-4 py-2.5 min-h-[44px] text-sm font-bold text-[#150B42] hover:text-[#6D28D9] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-bold transition-colors cursor-pointer"
+              >
+                Publish listing
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            {/* Top Soft Lavender AI WhatsApp Box */}
+            <div className="bg-[#F6F4FE] rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-extrabold text-[#150B42]">
+                    Paste a WhatsApp post
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    We fill in the form for you. You check it before it goes live.
+                  </p>
+                </div>
+              </div>
+
+              {parsedSummary ? (
+                /* Parsed AI Detection Preview Card (Image 1) */
+                <div className="bg-white rounded-xl border border-slate-200/80 p-4 space-y-4">
+                  <p className="text-sm font-bold text-[#0F766E] flex items-center gap-1.5">
+                    <Check className="w-4 h-4 stroke-[2.5]" />
+                    This looks like a {parsedSummary.headlineLabel}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-xs sm:text-sm">
+                    <div>
+                      <p className="text-xs text-slate-500">{parsedSummary.field1Label}</p>
+                      <p className="font-bold text-[#150B42] mt-0.5">{parsedSummary.field1Value}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">{parsedSummary.field2Label}</p>
+                      <p className="font-bold text-[#150B42] mt-0.5">{parsedSummary.field2Value}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">{parsedSummary.field3Label}</p>
+                      <p className="font-bold text-[#150B42] mt-0.5">{parsedSummary.field3Value}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">{parsedSummary.field4Label}</p>
+                      <p className="font-bold text-[#150B42] mt-0.5">{parsedSummary.field4Value}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setIsReviewingForm(true)}
+                      className="px-4 py-2.5 min-h-[42px] rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+                    >
+                      Continue to the form
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setParsedSummary(null);
+                        setSelectedOption(null);
+                      }}
+                      className="px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#150B42] text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+                    >
+                      Choose another type
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* Empty / Input State (Images 2 & 3) */
+                <div className="space-y-3">
+                  <textarea
+                    rows={3}
+                    value={whatsappText}
+                    onChange={(e) => setWhatsappText(e.target.value)}
+                    placeholder="Paste the message here"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#150B42] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleFillInForMe}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Fill in for me
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="relative flex items-center justify-center py-0.5">
+              <div className="border-t border-slate-200 w-full" />
+              <span className="bg-white px-3 text-xs font-semibold text-slate-500 shrink-0 relative">
+                Or choose what to post
               </span>
-              <span className="text-xs text-slate-600">Paste raw text from WhatsApp & let AI structure details automatically</span>
+              <div className="border-t border-slate-200 w-full" />
             </div>
-          </button>
 
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('JOB');
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-all text-left flex items-center space-x-3.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">💼 Job / Articleship Opening</span>
-              <span className="text-xs text-slate-500">Recruit CAs, CMAs, CSs or Finance Interns</span>
-            </div>
-          </button>
+            {/* Categorized Option Cards */}
+            <div className="space-y-4">
+              {/* Group 1: Jobs */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-600">Jobs</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {renderOptionCard(
+                    'JOB',
+                    'Job or articleship opening',
+                    'Hire CAs, CSs, CMAs or finance interns',
+                    <Briefcase className="w-4 h-4" />
+                  )}
+                </div>
+              </div>
 
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('SELL_COMPANY');
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-all text-left flex items-center space-x-3.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">🏢 Company for Sale</span>
-              <span className="text-xs text-slate-500">List registered Pvt Ltd or LLP entity for acquisition</span>
-            </div>
-          </button>
+              {/* Group 2: Companies */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-600">Companies</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {renderOptionCard(
+                    'SELL_COMPANY',
+                    'Company for sale',
+                    'List a private limited company or LLP',
+                    <Tag className="w-4 h-4" />
+                  )}
+                  {renderOptionCard(
+                    'BUY_COMPANY',
+                    'Company you want to buy',
+                    'Your budget, industry and cities',
+                    <Search className="w-4 h-4" />
+                  )}
+                </div>
+              </div>
 
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('BUY_COMPANY');
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-all text-left flex items-center space-x-3.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <TrendingUp className="w-5 h-5" />
+              {/* Group 3: Professional services */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-600">Professional services</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {renderOptionCard(
+                    'SERVICE_REQUIREMENT',
+                    'Need a professional',
+                    'Hire a Virtual CFO, GST expert or auditor',
+                    <ClipboardList className="w-4 h-4" />
+                  )}
+                  {renderOptionCard(
+                    'PROFESSIONAL_SERVICE',
+                    'Offer your services',
+                    'Audit, GST, CFO or company law work',
+                    <Users className="w-4 h-4" />
+                  )}
+                </div>
+              </div>
             </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">🔎 Company Acquisition Requirement</span>
-              <span className="text-xs text-slate-500">Post target acquisition budget & location parameters</span>
-            </div>
-          </button>
 
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('SERVICE_REQUIREMENT');
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-all text-left flex items-center space-x-3.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <ClipboardList className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">📋 Professional Service Need</span>
-              <span className="text-xs text-slate-500">Hire Virtual CFO, GST Specialist, or Statutory Auditor</span>
-            </div>
-          </button>
+            {/* Footer Action Buttons */}
+            <div className="flex items-center justify-end gap-4 pt-2">
+              <button
+                type="button"
+                onClick={resetAndClose}
+                className="px-3 py-2 min-h-[44px] text-sm font-bold text-[#150B42] hover:text-[#6D28D9] transition-colors cursor-pointer touch-manipulation"
+              >
+                Cancel
+              </button>
 
-          <button
-            onClick={() => {
-              onClose();
-              onSelectOption('PROFESSIONAL_SERVICE');
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-all text-left flex items-center space-x-3.5 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <Users className="w-5 h-5" />
+              <button
+                type="button"
+                disabled={!selectedOption}
+                onClick={handleContinueSelection}
+                className={`min-w-[152px] px-6 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-colors touch-manipulation ${
+                  selectedOption
+                    ? 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer shadow-xs'
+                    : 'bg-[#736B92] text-white/95 cursor-not-allowed'
+                }`}
+              >
+                {selectedOption ? 'Continue' : 'Choose a type'}
+              </button>
             </div>
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">👤 Professional Service / Consultancy Profile</span>
-              <span className="text-xs text-slate-500">Offer retainer audit, GST or Virtual CFO consulting</span>
-            </div>
-          </button>
-
-        </div>
-
+          </>
+        )}
       </div>
     </div>
   );
