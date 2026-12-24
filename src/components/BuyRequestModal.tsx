@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { MANDATORY_ACQUISITION_DOCS, OPTIONAL_ACQUISITION_DOCS } from '../lib/acquisitionDocs';
 import { Building2, X, Send, CheckCircle2 } from 'lucide-react';
 
 interface BuyRequestModalProps {
@@ -17,6 +18,8 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
   const [budgetDisplay, setBudgetDisplay] = useState('₹20L – ₹50L');
   const [minCompanyAgeYears, setMinCompanyAgeYears] = useState(3);
   const [specificRequirements, setSpecificRequirements] = useState('');
+  const [requireAllMandatory, setRequireAllMandatory] = useState(true);
+  const [optionalDocIds, setOptionalDocIds] = useState<string[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (!isOpen) return null;
@@ -28,7 +31,9 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
       preferredLocation,
       budgetDisplay,
       minCompanyAgeYears: Number(minCompanyAgeYears),
-      specificRequirements: specificRequirements || 'Active company clean balance sheet requirement.'
+      specificRequirements: specificRequirements || 'Active company clean balance sheet requirement.',
+      requiredDocuments: requireAllMandatory ? MANDATORY_ACQUISITION_DOCS.map(d => d.title) : [],
+      optionalDocuments: OPTIONAL_ACQUISITION_DOCS.filter(d => optionalDocIds.includes(d.id)).map(d => d.title)
     });
     setIsSuccess(true);
     setTimeout(() => {
@@ -124,6 +129,44 @@ export const BuyRequestModal: React.FC<BuyRequestModalProps> = ({ isOpen, onClos
               placeholder="Specify ROC compliance status, active GST requirement, turnover minimums..."
               className="w-full p-2.5 rounded-lg border border-slate-300 text-xs font-normal"
             />
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700">Due Diligence Documents</span>
+              <label className="flex items-center space-x-1.5 text-[11px] font-bold text-emerald-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={requireAllMandatory}
+                  onChange={(e) => setRequireAllMandatory(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                <span>All 10 Mandatory Docs Required</span>
+              </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {OPTIONAL_ACQUISITION_DOCS.map(opt => {
+                const checked = optionalDocIds.includes(opt.id);
+                return (
+                  <label
+                    key={opt.id}
+                    className="flex items-center space-x-2 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setOptionalDocIds(prev =>
+                          checked ? prev.filter(id => id !== opt.id) : [...prev, opt.id]
+                        )
+                      }
+                      className="rounded border-slate-300 text-blue-600"
+                    />
+                    <span className="truncate text-slate-700">{opt.title}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           <div className="pt-3 flex justify-end space-x-2">

@@ -1187,7 +1187,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         companyDetailsVerified: hasDetails,
         rocVerified: newCompData.complianceStatus !== 'Pending Filings',
         gstVerified: newCompData.gstRegistered ?? true,
-        documentsVerified: docs.length >= 3
+        documentsVerified: docs.filter(d => d.isMandatory !== false).length >= 10
       },
       documents: docs,
       documentsCount: newCompData.documentsCount ?? docs.length,
@@ -1212,6 +1212,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       budgetDisplay: reqData.budgetDisplay || '₹10L – ₹50L',
       minCompanyAgeYears: reqData.minCompanyAgeYears || 3,
       specificRequirements: reqData.specificRequirements || 'Clean entity requirement.',
+      requiredDocuments: reqData.requiredDocuments,
+      optionalDocuments: reqData.optionalDocuments,
       postedAt: 'Just now'
     };
     setBuyRequests(prev => [created, ...prev]);

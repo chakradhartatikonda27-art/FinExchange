@@ -7,6 +7,11 @@ import { useApp } from '../context/AppContext';
 import { CompanyListing } from '../types';
 import { CompanyIndustryArtwork } from './Illustrations';
 import {
+  MANDATORY_ACQUISITION_DOCS,
+  OPTIONAL_ACQUISITION_DOCS,
+  buildAcquisitionDocuments
+} from '../lib/acquisitionDocs';
+import {
   Building2,
   Users,
   SearchCheck,
@@ -70,13 +75,6 @@ const CITY_STATE_MAP: Record<string, string> = {
   Ahmedabad: 'Gujarat',
   Visakhapatnam: 'Andhra Pradesh'
 };
-
-const REQUIRED_SELLER_DOCS = [
-  { id: 'DOC_COI', title: 'Certificate of Incorporation (COI) & MOA/AOA', type: 'INC_CERT' as const },
-  { id: 'DOC_GST', title: 'GST REG-06 Registration Certificate', type: 'GST_CERT' as const },
-  { id: 'DOC_ROC', title: 'ROC Annual Filings (AOC-4 & MGT-7)', type: 'ROC_RETURN' as const },
-  { id: 'DOC_FIN', title: 'Audited Financials & ITR Statements', type: 'AUDITED_PL' as const }
-];
 
 const formatInrShort = (amount: number): string => {
   if (amount >= 10000000) {
@@ -223,12 +221,15 @@ export const SellerPortal: React.FC = () => {
   const [formBusinessStatus, setFormBusinessStatus] = useState<CompanyListing['businessStatus']>('Active Business');
   const [formTurnover, setFormTurnover] = useState<string>('');
   const [formEmployees, setFormEmployees] = useState<string>('');
+  const [formDebtStatus, setFormDebtStatus] = useState<string>('Zero active loans, clean litigation record');
   const [formDescription, setFormDescription] = useState<string>('');
   const [formRocUpToDate, setFormRocUpToDate] = useState<boolean>(true);
   const [formGstActive, setFormGstActive] = useState<boolean>(true);
   const [formHideNameUntilNda, setFormHideNameUntilNda] = useState<boolean>(true);
-  const [checkedDocIds, setCheckedDocIds] = useState<string[]>(['DOC_COI', 'DOC_GST', 'DOC_ROC']);
+  const [checkedDocIds, setCheckedDocIds] = useState<string[]>([]);
+  const [checkedOptionalIds, setCheckedOptionalIds] = useState<string[]>([]);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+  const [formValidationError, setFormValidationError] = useState<string | null>(null);
 
   const selectedCompany =
     myCompanyList.find((c) => c.id === selectedCompanyId) || myCompanyList[0];
@@ -304,6 +305,21 @@ export const SellerPortal: React.FC = () => {
 
   const handleSubmitNewCompany = (e: React.FormEvent) => {
     e.preventDefault();
+    const missingMandatory = MANDATORY_ACQUISITION_DOCS.filter(d => !checkedDocIds.includes(d.id));
+    if (missingMandatory.length > 0) {
+      setFormValidationError(
+        `Mandatory documents required: please confirm all 10 Company Acquisition – Mandatory Documents before publishing (${missingMandatory.length} remaining).`
+      );
+      return;
+    }
+    if (!formYear.trim() || !formPriceLakh.trim() || !formTurnover.trim()) {
+      setFormValidationError(
+        'Mandatory company details required: please fill Year registered, Asking price (lakh ₹), and Annual turnover.'
+      );
+      return;
+    }
+    setFormValidationError(null);
+
     const yearNum = Number(formYear) || 2019;
     const priceLakhNum = Number(formPriceLakh) || 25;
     const priceInr = priceLakhNum * 100000;
@@ -312,29 +328,14 @@ export const SellerPortal: React.FC = () => {
       typeMeta.value === 'LLP' ? 'LLP' : 'company'
     }`;
 
-    const checklistDocs = REQUIRED_SELLER_DOCS.filter(d => checkedDocIds.includes(d.id)).map(d => ({
-      id: `${d.id}-${Date.now()}`,
-      title: d.title,
-      type: d.type,
-      fileName: `${d.id}_${formCity}.pdf`,
-      fileSize: '1.2 MB',
-      uploadedAt: new Date().toISOString().slice(0, 10),
-      isConfidential: true,
-      ndaRequired: true
-    }));
-    const customUploadedDocs = uploadedFiles.map((fileName, idx) => ({
-      id: `up-doc-${Date.now()}-${idx}`,
-      title: fileName,
-      type: 'LEGAL_DOC' as const,
-      fileName,
-      fileSize: '1.0 MB',
-      uploadedAt: new Date().toISOString().slice(0, 10),
-      isConfidential: true,
-      ndaRequired: true
-    }));
-    const finalDocs = [...checklistDocs, ...customUploadedDocs];
+    const finalDocs = buildAcquisitionDocuments(
+      `sel-${Date.now()}`,
+      checkedDocIds,
+      checkedOptionalIds,
+      uploadedFiles
+    );
     const detailsComplete = Boolean(formYear.trim() && formPriceLakh.trim() && formTurnover.trim());
-    const docsComplete = finalDocs.length >= 3;
+    const docsComplete = checkedDocIds.length === MANDATORY_ACQUISITION_DOCS.length;
 
     const created = addCompany({
       listingTitle: generatedTitle,
@@ -348,6 +349,7 @@ export const SellerPortal: React.FC = () => {
       businessStatus: formBusinessStatus,
       annualTurnover: formTurnover.trim() || 'Disclosed under NDA',
       employeeCount: formEmployees.trim() || '5–15 Staff',
+      debtStatus: formDebtStatus.trim() || 'Zero Debt / Clean',
       description:
         formDescription.trim() ||
         `${formBusinessStatus} ${selectedIndustryMeta.mapped} ${typeMeta.value} incorporated in ${yearNum} at ${formCity}.`,
@@ -373,12 +375,10 @@ export const SellerPortal: React.FC = () => {
     setFormTurnover('');
     setFormEmployees('');
     setFormDescription('');
+    setCheckedDocIds([]);
+    setCheckedOptionalIds([]);
     setUploadedFiles([]);
-    showToast(
-      docsComplete && detailsComplete
-        ? 'Company submitted with complete details and documents.'
-        : 'Company published. Add any remaining details or documents anytime.'
-    );
+    showToast('Company published with all 10 mandatory acquisition documents.');
   };
 
   const buyerMandates = buyRequests.map((req) => ({
@@ -388,6 +388,8 @@ export const SellerPortal: React.FC = () => {
     subtitle: `${req.preferredLocation}, ${req.minCompanyAgeYears} years or older`,
     notes: req.specificRequirements,
     budgetLabel: req.budgetDisplay,
+    requiredCount: req.requiredDocuments?.length || 10,
+    optionalDocs: req.optionalDocuments || [],
     matchesCompany: myCompanyList.find(
       (c) =>
         !pausedCompanyIds.includes(c.id) &&
@@ -702,24 +704,46 @@ export const SellerPortal: React.FC = () => {
                     </div>
                     <div className="py-3.5 flex items-start gap-6">
                       <span className="w-32 shrink-0 text-slate-500">Documents</span>
-                      <div className="space-y-1">
-                        <span className="font-bold text-[#150B42] block">
-                          {selectedCompany.documents?.length || selectedCompany.documentsCount} files (
-                          {selectedCompany.verifications?.documentsVerified !== false ? 'Complete' : 'Incomplete'}
-                          )
-                        </span>
-                        {selectedCompany.documents && selectedCompany.documents.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {selectedCompany.documents.map(doc => (
-                              <span
-                                key={doc.id}
-                                className="px-2 py-0.5 rounded-md bg-[#F3EEFF] text-[#4C1D95] text-[11px] font-semibold"
-                              >
-                                {doc.title}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                      <div className="space-y-2 flex-1 min-w-0">
+                        {(() => {
+                          const allDocs = selectedCompany.documents || [];
+                          const mandatoryDocs = allDocs.filter(d => d.isMandatory !== false);
+                          const optionalDocs = allDocs.filter(d => d.isMandatory === false);
+                          return (
+                            <>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                                    mandatoryDocs.length >= 10
+                                      ? 'bg-[#DCFCE7] text-[#065F46]'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  Mandatory: {Math.min(mandatoryDocs.length, 10)} / 10
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                  Optional: {optionalDocs.length} attached
+                                </span>
+                              </div>
+                              {allDocs.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                  {allDocs.map(doc => (
+                                    <span
+                                      key={doc.id}
+                                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                                        doc.isMandatory === false
+                                          ? 'bg-slate-100 text-slate-700'
+                                          : 'bg-[#F3EEFF] text-[#4C1D95]'
+                                      }`}
+                                    >
+                                      {doc.title}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
                     <div className="py-3.5 flex items-center gap-6">
@@ -999,6 +1023,16 @@ export const SellerPortal: React.FC = () => {
                         </h2>
                         <p className="text-sm text-slate-500 mt-0.5">{req.subtitle}</p>
                         <p className="text-sm text-[#150B42] mt-2 leading-relaxed">{req.notes}</p>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#065F46] text-[11px] font-bold">
+                            {req.requiredCount} Mandatory Docs Required
+                          </span>
+                          {req.optionalDocs.map((opt) => (
+                            <span key={opt} className="px-2 py-0.5 rounded-md bg-[#F3EEFF] text-[#4C1D95] text-[11px] font-semibold">
+                              + {opt}
+                            </span>
+                          ))}
+                        </div>
                         {matchedTitle && (
                           <p className="text-[13px] font-semibold text-[#0F766E] mt-2.5 flex items-center gap-1.5">
                             <Check className="w-4 h-4 stroke-[2.5]" />
@@ -1354,52 +1388,143 @@ export const SellerPortal: React.FC = () => {
                       </div>
                     </div>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                      Loans, liabilities &amp; legal cases status (Mandatory #10)
+                    </label>
+                    <input
+                      type="text"
+                      value={formDebtStatus}
+                      onChange={(e) => setFormDebtStatus(e.target.value)}
+                      placeholder="e.g. Zero active loans, no pending litigation or tax disputes"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-[#150B42] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/25 focus:border-[#6D28D9]"
+                    />
+                  </div>
                 </div>
 
-                {/* Documents Card */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-extrabold text-[#150B42]">Documents</h2>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
-                        checkedDocIds.length + uploadedFiles.length >= 3
-                          ? 'bg-[#DCFCE7] text-[#065F46]'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {checkedDocIds.length + uploadedFiles.length} / 4 required ready
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {REQUIRED_SELLER_DOCS.map((docItem) => {
-                      const checked = checkedDocIds.includes(docItem.id);
-                      return (
+                {/* Documents Card: 10 Mandatory + Optional */}
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-5">
+                  {/* Mandatory 10 */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-[16px] font-extrabold text-[#150B42]">
+                          Company Acquisition – Mandatory Documents
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          All 10 mandatory documents must be confirmed before publishing.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
                         <button
-                          key={docItem.id}
                           type="button"
-                          onClick={() =>
-                            setCheckedDocIds((prev) =>
-                              checked ? prev.filter((id) => id !== docItem.id) : [...prev, docItem.id]
-                            )
-                          }
-                          className={`text-left px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                            checked
-                              ? 'border-[#0D9488]/40 bg-[#ECFDF5] text-[#065F46]'
-                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          onClick={() => {
+                            const allIds = MANDATORY_ACQUISITION_DOCS.map(d => d.id);
+                            setCheckedDocIds(
+                              checkedDocIds.length === allIds.length ? [] : allIds
+                            );
+                            setFormValidationError(null);
+                          }}
+                          className="text-xs font-bold text-[#6D28D9] hover:underline cursor-pointer"
+                        >
+                          {checkedDocIds.length === MANDATORY_ACQUISITION_DOCS.length
+                            ? 'Clear all'
+                            : 'Confirm all 10 mandatory'}
+                        </button>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                            checkedDocIds.length === MANDATORY_ACQUISITION_DOCS.length
+                              ? 'bg-[#DCFCE7] text-[#065F46]'
+                              : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          <span
-                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
-                              checked ? 'bg-[#0D9488] text-white' : 'border border-slate-300 bg-white'
+                          {checkedDocIds.length} / 10 mandatory
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {MANDATORY_ACQUISITION_DOCS.map((docItem) => {
+                        const checked = checkedDocIds.includes(docItem.id);
+                        return (
+                          <button
+                            key={docItem.id}
+                            type="button"
+                            onClick={() => {
+                              setFormValidationError(null);
+                              setCheckedDocIds((prev) =>
+                                checked ? prev.filter((id) => id !== docItem.id) : [...prev, docItem.id]
+                              );
+                            }}
+                            className={`text-left px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                              checked
+                                ? 'border-[#0D9488]/40 bg-[#ECFDF5] text-[#065F46]'
+                                : 'border-amber-200/80 bg-[#FFFBEB]/40 text-[#150B42] hover:bg-slate-50'
                             }`}
                           >
-                            {checked && <Check className="w-3 h-3" />}
-                          </span>
-                          <span className="truncate">{docItem.title}</span>
-                        </button>
-                      );
-                    })}
+                            <span
+                              className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
+                                checked ? 'bg-[#0D9488] text-white' : 'border border-slate-300 bg-white'
+                              }`}
+                            >
+                              {checked && <Check className="w-3 h-3" />}
+                            </span>
+                            <span className="truncate">
+                              {docItem.order}. {docItem.title}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Optional Documents */}
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-extrabold text-[#150B42]">
+                          Optional Supporting Documents
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Add extra contracts, board approvals, or licenses to speed up due diligence.
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                        {checkedOptionalIds.length + uploadedFiles.length} optional
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {OPTIONAL_ACQUISITION_DOCS.map((optDoc) => {
+                        const checked = checkedOptionalIds.includes(optDoc.id);
+                        return (
+                          <button
+                            key={optDoc.id}
+                            type="button"
+                            onClick={() =>
+                              setCheckedOptionalIds((prev) =>
+                                checked ? prev.filter((id) => id !== optDoc.id) : [...prev, optDoc.id]
+                              )
+                            }
+                            className={`text-left px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                              checked
+                                ? 'border-[#6D28D9]/40 bg-[#F3EEFF] text-[#4C1D95]'
+                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span
+                              className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
+                                checked ? 'bg-[#6D28D9] text-white' : 'border border-slate-300 bg-white'
+                              }`}
+                            >
+                              {checked && <Check className="w-3 h-3" />}
+                            </span>
+                            <span className="truncate">{optDoc.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <input
@@ -1476,6 +1601,13 @@ export const SellerPortal: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Validation Alert if Mandatory Items Missing */}
+                {formValidationError && (
+                  <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-3 text-xs font-semibold">
+                    {formValidationError}
+                  </div>
+                )}
+
                 {/* Submit Row */}
                 <div className="flex items-center gap-4 pt-1">
                   <button
@@ -1523,9 +1655,15 @@ export const SellerPortal: React.FC = () => {
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Documents attached</span>
-                        <span className={`font-bold ${checkedDocIds.length + uploadedFiles.length >= 3 ? 'text-[#065F46]' : 'text-amber-700'}`}>
-                          {checkedDocIds.length + uploadedFiles.length} files
+                        <span className="text-slate-500">Mandatory docs</span>
+                        <span className={`font-bold ${checkedDocIds.length === 10 ? 'text-[#065F46]' : 'text-amber-700'}`}>
+                          {checkedDocIds.length} / 10 ready
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Optional docs</span>
+                        <span className="font-bold text-[#150B42]">
+                          {checkedOptionalIds.length + uploadedFiles.length} files
                         </span>
                       </div>
                       <div className="flex items-center justify-between">

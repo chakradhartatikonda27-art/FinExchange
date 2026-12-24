@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { SellCompanyWizard } from '../../components/SellCompanyWizard';
 import { BuyRequestModal } from '../../components/BuyRequestModal';
 import { CompanyIndustryArtwork, ITBuildingIllustration } from '../../components/Illustrations';
+import { MANDATORY_ACQUISITION_DOCS } from '../../lib/acquisitionDocs';
 import { CompanyListing } from '../../types';
 import {
   Search,
@@ -340,28 +341,70 @@ export default function CompaniesPage() {
               </div>
             </div>
 
-            {/* Locked Documents */}
-            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-              <div>
-                <h2 className="text-sm font-extrabold text-[#170D45]">Documents</h2>
-                <p className="text-xs text-[#5D5B76] mt-0.5">
-                  {detailCompany.documents?.length || docCount} files open after you sign the NDA.
-                </p>
-              </div>
-              <div className="space-y-2">
-                {(detailCompany.documents && detailCompany.documents.length > 0
-                  ? detailCompany.documents.map(d => d.title)
-                  : ['Certificate of Incorporation (COI)', 'GST REG-06 Certificate', 'ROC Annual Filings']
-                ).map((docTitle, i) => (
-                  <div
-                    key={`${docTitle}-${i}`}
-                    className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
-                    <span>{docTitle}</span>
-                  </div>
-                ))}
-              </div>
+            {/* Locked Documents: Mandatory (10) & Optional */}
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-4 shadow-card">
+              {(() => {
+                const companyDocs = detailCompany.documents || [];
+                const optionalDocs = companyDocs.filter(d => d.isMandatory === false);
+                return (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm font-extrabold text-[#170D45]">
+                          Company Acquisition – Mandatory Documents
+                        </h2>
+                        <p className="text-xs text-[#5D5B76] mt-0.5">
+                          Unlock after signing the NDA inside your Company Buyer portal.
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#EFEAFE] text-[#532BE2] text-[11px] font-bold">
+                        {MANDATORY_ACQUISITION_DOCS.filter(m =>
+                          companyDocs.some(d => d.title.toLowerCase().includes(m.title.slice(0, 10).toLowerCase()) || d.type === m.type)
+                        ).length} / 10 uploaded
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {MANDATORY_ACQUISITION_DOCS.map((mDoc) => {
+                        const isPresent = companyDocs.some(
+                          d => d.title.toLowerCase().includes(mDoc.title.slice(0, 10).toLowerCase())
+                        );
+                        return (
+                          <div
+                            key={mDoc.id}
+                            className={`rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold ${
+                              isPresent ? 'bg-[#F6F4FE] text-[#170D45]' : 'bg-[#FFFBEB] text-[#92400E]'
+                            }`}
+                          >
+                            <span className="flex items-center space-x-2 min-w-0">
+                              <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
+                              <span className="truncate">{mDoc.order}. {mDoc.title}</span>
+                            </span>
+                            <span className="text-[10px] shrink-0">{isPresent ? 'NDA locked' : 'Pending'}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {optionalDocs.length > 0 && (
+                      <div className="pt-3 border-t border-[#F0EEF8] space-y-2">
+                        <h3 className="text-xs font-extrabold text-[#170D45]">
+                          Optional Supporting Documents ({optionalDocs.length})
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {optionalDocs.map((doc) => (
+                            <div
+                              key={doc.id}
+                              className="bg-[#FAF9FE] border border-[#E7E5F2] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#170D45]"
+                            >
+                              <span className="truncate">{doc.title}</span>
+                              <span className="text-[10px] text-[#5D5B76] shrink-0">Optional</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import { JobListing, CompanyListing, ProfessionalProfile, AcquisitionRequest, User, DemoAccount, CommunityQuestion, TopicChannel, MarketSignalItem, ProfessionalServiceRequirement } from '../types';
+import { buildAcquisitionDocuments, MANDATORY_ACQUISITION_DOCS } from './acquisitionDocs';
 
 export const INITIAL_USER: User = {
   id: 'usr-001',
@@ -439,39 +440,12 @@ export const SEED_COMPANIES: CompanyListing[] = [
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 3,
-    documents: [
-      {
-        id: 'doc-inc-01',
-        title: 'ROC Certificate of Incorporation (Form 1)',
-        type: 'INC_CERT',
-        fileName: 'ROC_INC_2019_HYD_4021.pdf',
-        fileSize: '1.8 MB',
-        uploadedAt: '2024-02-10',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-gst-02',
-        title: 'GST REG-06 Registration Certificate',
-        type: 'GST_CERT',
-        fileName: 'GSTIN_36AAACX1234F1Z9.pdf',
-        fileSize: '850 KB',
-        uploadedAt: '2024-02-11',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-pl-03',
-        title: 'Audited Financial Statements & Tax Return FY24',
-        type: 'AUDITED_PL',
-        fileName: 'Audited_PL_BalanceSheet_FY24.pdf',
-        fileSize: '3.4 MB',
-        uploadedAt: '2024-03-01',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 12,
+    documents: buildAcquisitionDocuments(
+      'it01',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_01', 'OPT_02']
+    ),
     postedAt: '1 day ago',
     enquiriesCount: 14,
     ndaStatus: 'NOT_REQUESTED',
@@ -509,39 +483,12 @@ Active company clean ROC.`
       gstVerified: true,
       documentsVerified: false
     },
-    documentsCount: 3,
-    documents: [
-      {
-        id: 'doc-ph-01',
-        title: 'Certificate of Incorporation (COI)',
-        type: 'INC_CERT',
-        fileName: 'COI_Pharma_2021_MUM.pdf',
-        fileSize: '1.4 MB',
-        uploadedAt: '2024-03-10',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-ph-02',
-        title: 'GST REG-06 Registration Certificate',
-        type: 'GST_CERT',
-        fileName: 'GST_27AABCP8821D1Z5.pdf',
-        fileSize: '780 KB',
-        uploadedAt: '2024-03-11',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-ph-03',
-        title: 'ROC Annual Returns (AOC-4 & MGT-7)',
-        type: 'ROC_RETURN',
-        fileName: 'ROC_Annual_FY24.pdf',
-        fileSize: '2.1 MB',
-        uploadedAt: '2024-03-12',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 8,
+    documents: buildAcquisitionDocuments(
+      'ph02',
+      ['MAND_01', 'MAND_02', 'MAND_03', 'MAND_04', 'MAND_05', 'MAND_06', 'MAND_07'],
+      ['OPT_03']
+    ),
     postedAt: '2 days ago',
     enquiriesCount: 8,
     ndaStatus: 'NOT_REQUESTED',
@@ -579,49 +526,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 4,
-    documents: [
-      {
-        id: 'doc-lg-01',
-        title: 'LLP Incorporation & Partnership Agreement',
-        type: 'INC_CERT',
-        fileName: 'LLP_Deed_2014_BLR.pdf',
-        fileSize: '2.2 MB',
-        uploadedAt: '2024-02-18',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-lg-02',
-        title: 'GST REG-06 Certificate & Return Summary',
-        type: 'GST_CERT',
-        fileName: 'GST_29AAKFL5521H1Z2.pdf',
-        fileSize: '910 KB',
-        uploadedAt: '2024-02-19',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-lg-03',
-        title: 'ROC Form 8 & Form 11 Filings',
-        type: 'ROC_RETURN',
-        fileName: 'LLP_Form8_Form11_FY24.pdf',
-        fileSize: '1.6 MB',
-        uploadedAt: '2024-02-20',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-lg-04',
-        title: 'Audited Financials & ITR FY22-FY24',
-        type: 'AUDITED_PL',
-        fileName: 'Audited_Financials_3Yrs.pdf',
-        fileSize: '4.1 MB',
-        uploadedAt: '2024-02-21',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 12,
+    documents: buildAcquisitionDocuments(
+      'lg03',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_02', 'OPT_04']
+    ),
     postedAt: '4 days ago',
     enquiriesCount: 22,
     ndaStatus: 'NOT_REQUESTED'
@@ -657,49 +567,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 4,
-    documents: [
-      {
-        id: 'doc-mfg-01',
-        title: 'Certificate of Incorporation & MOA/AOA',
-        type: 'INC_CERT',
-        fileName: 'COI_MOA_AOA_Pune_2017.pdf',
-        fileSize: '2.5 MB',
-        uploadedAt: '2024-04-02',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-mfg-02',
-        title: 'GST Registration & GSTR-3B Compliance Report',
-        type: 'GST_CERT',
-        fileName: 'GST_27AACCM4120K1Z8.pdf',
-        fileSize: '950 KB',
-        uploadedAt: '2024-04-03',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-mfg-03',
-        title: 'ROC Annual Returns (AOC-4 & MGT-7)',
-        type: 'ROC_RETURN',
-        fileName: 'ROC_Filings_FY24.pdf',
-        fileSize: '1.9 MB',
-        uploadedAt: '2024-04-04',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-mfg-04',
-        title: 'Audited Balance Sheet & ITR-6 (3 Years)',
-        type: 'AUDITED_PL',
-        fileName: 'Audited_BS_ITR6_Pune.pdf',
-        fileSize: '4.6 MB',
-        uploadedAt: '2024-04-05',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 13,
+    documents: buildAcquisitionDocuments(
+      'mfg04',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_02', 'OPT_03', 'OPT_04']
+    ),
     postedAt: '3 days ago',
     enquiriesCount: 11,
     ndaStatus: 'NOT_REQUESTED'
@@ -734,49 +607,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 4,
-    documents: [
-      {
-        id: 'doc-fin-01',
-        title: 'Certificate of Incorporation (CIN)',
-        type: 'INC_CERT',
-        fileName: 'COI_FinServ_2016_DEL.pdf',
-        fileSize: '1.3 MB',
-        uploadedAt: '2024-04-10',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-fin-02',
-        title: 'GST REG-06 Certificate',
-        type: 'GST_CERT',
-        fileName: 'GST_07AAACF9012M1Z4.pdf',
-        fileSize: '740 KB',
-        uploadedAt: '2024-04-11',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-fin-03',
-        title: 'ROC Compliance & Shareholding Register',
-        type: 'ROC_RETURN',
-        fileName: 'ROC_Shareholding_FY24.pdf',
-        fileSize: '2.0 MB',
-        uploadedAt: '2024-04-12',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-fin-04',
-        title: 'Audited Financial Statements FY24',
-        type: 'AUDITED_PL',
-        fileName: 'Audited_FinServ_FY24.pdf',
-        fileSize: '3.2 MB',
-        uploadedAt: '2024-04-13',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 11,
+    documents: buildAcquisitionDocuments(
+      'fin05',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_01']
+    ),
     postedAt: '5 days ago',
     enquiriesCount: 9,
     ndaStatus: 'NOT_REQUESTED'
@@ -808,39 +644,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 3,
-    documents: [
-      {
-        id: 'doc-hc-01',
-        title: 'Certificate of Incorporation (COI)',
-        type: 'INC_CERT',
-        fileName: 'COI_Health_2018_CHE.pdf',
-        fileSize: '1.5 MB',
-        uploadedAt: '2024-04-14',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-hc-02',
-        title: 'GST Registration Certificate',
-        type: 'GST_CERT',
-        fileName: 'GST_33AABCH3312K1Z1.pdf',
-        fileSize: '790 KB',
-        uploadedAt: '2024-04-14',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-hc-03',
-        title: 'ROC Annual Filings & Audited Financials',
-        type: 'AUDITED_PL',
-        fileName: 'ROC_Audited_Chennai_FY24.pdf',
-        fileSize: '3.0 MB',
-        uploadedAt: '2024-04-15',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 12,
+    documents: buildAcquisitionDocuments(
+      'hc06',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_02', 'OPT_03']
+    ),
     postedAt: '6 days ago',
     enquiriesCount: 6,
     ndaStatus: 'NOT_REQUESTED'
@@ -872,39 +681,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 3,
-    documents: [
-      {
-        id: 'doc-tr-01',
-        title: 'LLP Certificate & Incorporation Agreement',
-        type: 'INC_CERT',
-        fileName: 'LLP_Trading_2020_AMD.pdf',
-        fileSize: '1.7 MB',
-        uploadedAt: '2024-04-16',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-tr-02',
-        title: 'GST & IEC Registration Certificates',
-        type: 'GST_CERT',
-        fileName: 'GST_IEC_24AAKFT1209J1Z5.pdf',
-        fileSize: '860 KB',
-        uploadedAt: '2024-04-16',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-tr-03',
-        title: 'Audited Financials FY24',
-        type: 'AUDITED_PL',
-        fileName: 'Financials_AMD_FY24.pdf',
-        fileSize: '2.4 MB',
-        uploadedAt: '2024-04-16',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 11,
+    documents: buildAcquisitionDocuments(
+      'tr07',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_03']
+    ),
     postedAt: '1 week ago',
     enquiriesCount: 4,
     ndaStatus: 'NOT_REQUESTED'
@@ -936,39 +718,12 @@ Clean ROC and GST filings done`
       gstVerified: true,
       documentsVerified: true
     },
-    documentsCount: 3,
-    documents: [
-      {
-        id: 'doc-co-01',
-        title: 'Certificate of Incorporation (COI)',
-        type: 'INC_CERT',
-        fileName: 'COI_Consulting_2019_MUM.pdf',
-        fileSize: '1.2 MB',
-        uploadedAt: '2024-04-17',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-co-02',
-        title: 'GST Registration Certificate',
-        type: 'GST_CERT',
-        fileName: 'GST_27AABCC7721Q1Z9.pdf',
-        fileSize: '720 KB',
-        uploadedAt: '2024-04-17',
-        isConfidential: true,
-        ndaRequired: true
-      },
-      {
-        id: 'doc-co-03',
-        title: 'ROC & Audited P&L FY24',
-        type: 'AUDITED_PL',
-        fileName: 'ROC_Audited_MUM_FY24.pdf',
-        fileSize: '2.8 MB',
-        uploadedAt: '2024-04-17',
-        isConfidential: true,
-        ndaRequired: true
-      }
-    ],
+    documentsCount: 12,
+    documents: buildAcquisitionDocuments(
+      'co08',
+      MANDATORY_ACQUISITION_DOCS.map(d => d.id),
+      ['OPT_01', 'OPT_02']
+    ),
     postedAt: '1 week ago',
     enquiriesCount: 7,
     ndaStatus: 'NOT_REQUESTED'
@@ -987,6 +742,8 @@ export const SEED_BUY_REQUESTS: AcquisitionRequest[] = [
     budgetDisplay: '₹20L – ₹50L',
     minCompanyAgeYears: 5,
     specificRequirements: 'Looking for a 5+ year vintage IT company with active GST and no tax disputes for enterprise SaaS bidding.',
+    requiredDocuments: MANDATORY_ACQUISITION_DOCS.map(d => d.title),
+    optionalDocuments: ['Key Client Contracts & Vendor Agreements'],
     postedAt: 'Yesterday'
   },
   {
@@ -1000,6 +757,8 @@ export const SEED_BUY_REQUESTS: AcquisitionRequest[] = [
     budgetDisplay: '₹50L – ₹1.5 Cr',
     minCompanyAgeYears: 3,
     specificRequirements: 'Urgent requirement for registered financial services company with clean balance sheet and tax clearances.',
+    requiredDocuments: MANDATORY_ACQUISITION_DOCS.map(d => d.title),
+    optionalDocuments: ['Board Resolution & Shareholder Sale Consent'],
     postedAt: '3 days ago'
   },
   {
@@ -1013,6 +772,8 @@ export const SEED_BUY_REQUESTS: AcquisitionRequest[] = [
     budgetDisplay: '₹40L – ₹90L',
     minCompanyAgeYears: 4,
     specificRequirements: 'Seeking ISO-certified manufacturing Private Limited entity with active GST and clean ROC annual filings.',
+    requiredDocuments: MANDATORY_ACQUISITION_DOCS.map(d => d.title),
+    optionalDocuments: ['Industry Licenses, ISO / IEC / MSME Certificates', 'Fixed Asset Register & Valuation Report'],
     postedAt: '2 days ago'
   }
 ];

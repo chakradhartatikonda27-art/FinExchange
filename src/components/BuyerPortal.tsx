@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { CompanyListing } from '../types';
 import { CompanyIndustryArtwork } from './Illustrations';
+import { MANDATORY_ACQUISITION_DOCS, OPTIONAL_ACQUISITION_DOCS } from '../lib/acquisitionDocs';
 import {
   Building2,
   ShoppingCart,
@@ -76,6 +77,8 @@ export const BuyerPortal: React.FC = () => {
   const [buyingFor, setBuyingFor] = useState<'Myself' | 'A client'>('Myself');
   const [enquiryMsg, setEnquiryMsg] = useState('');
   const [enquirySentIds, setEnquirySentIds] = useState<string[]>([]);
+  const [requestMandatoryPack, setRequestMandatoryPack] = useState<boolean>(true);
+  const [requestedOptionalIds, setRequestedOptionalIds] = useState<string[]>([]);
 
   // My enquiries (connected two-way NDA flow via AppContext)
   const enquiryItems = sharedDealEnquiries.filter(
@@ -95,6 +98,8 @@ export const BuyerPortal: React.FC = () => {
   const [reqBudgetMax, setReqBudgetMax] = useState('');
   const [reqCities, setReqCities] = useState<string[]>(['Hyderabad']);
   const [reqNotes, setReqNotes] = useState('');
+  const [reqAllMandatoryDocs, setReqAllMandatoryDocs] = useState<boolean>(true);
+  const [reqOptionalDocIds, setReqOptionalDocIds] = useState<string[]>([]);
 
   // Messages (connected to sharedPortalMessages)
   const [readChannelKeys, setReadChannelKeys] = useState<string[]>([]);
@@ -175,7 +180,12 @@ export const BuyerPortal: React.FC = () => {
   const handleDetailEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!detailCompany) return;
-    const text = `[Buying for: ${buyingFor}] ${enquiryMsg.trim() || 'Interested in compliance details and NDA review.'}`;
+    const optionalLabels = OPTIONAL_ACQUISITION_DOCS.filter(d => requestedOptionalIds.includes(d.id)).map(d => d.title);
+    const docSummary = [
+      requestMandatoryPack ? 'All 10 Mandatory Docs' : 'Selected Mandatory Docs',
+      ...(optionalLabels.length > 0 ? [`Optional: ${optionalLabels.join(', ')}`] : [])
+    ].join(' | ');
+    const text = `[Buying for: ${buyingFor}] ${enquiryMsg.trim() || 'Interested in compliance details and NDA review.'} (Requested: ${docSummary})`;
     const created = submitDealEnquiry({
       companyId: detailCompany.id,
       title: getShortTitle(detailCompany),
@@ -189,6 +199,7 @@ export const BuyerPortal: React.FC = () => {
     setEnquirySentIds(prev => [...prev, detailCompany.id]);
     setSelectedEnquiryId(created.id);
     setEnquiryMsg('');
+    setRequestedOptionalIds([]);
     showToast(`Enquiry sent for ${getShortTitle(detailCompany)}`);
   };
 
@@ -214,6 +225,8 @@ export const BuyerPortal: React.FC = () => {
     const maxL = Number(reqBudgetMax) || 50;
     const minAge = reqAge.includes('5') ? 5 : reqAge.includes('3') ? 3 : 1;
 
+    const selectedOptTitles = OPTIONAL_ACQUISITION_DOCS.filter(d => reqOptionalDocIds.includes(d.id)).map(d => d.title);
+
     addBuyRequest({
       preferredIndustry: reqIndustry === 'IT and software' ? 'IT & Software' : reqIndustry,
       preferredLocation: reqCities.join(' or ') || 'Hyderabad',
@@ -221,13 +234,16 @@ export const BuyerPortal: React.FC = () => {
       budgetMax: maxL * 100000,
       budgetDisplay: `₹${minL} lakh to ₹${maxL} lakh`,
       minCompanyAgeYears: minAge,
-      specificRequirements: reqNotes.trim() || 'Clean compliance track record with active GST.'
+      specificRequirements: reqNotes.trim() || 'Clean compliance track record with active GST.',
+      requiredDocuments: reqAllMandatoryDocs ? MANDATORY_ACQUISITION_DOCS.map(d => d.title) : [],
+      optionalDocuments: selectedOptTitles
     });
 
     setIsAddingNeed(false);
     setReqBudgetMin('');
     setReqBudgetMax('');
     setReqNotes('');
+    setReqOptionalDocIds([]);
     showToast('Requirement posted cleanly');
   };
 
@@ -806,30 +822,99 @@ export const BuyerPortal: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-                    <div>
-                      <h2 className="text-sm font-extrabold text-[#170D45]">Documents</h2>
-                      <p className="text-xs text-[#5D5B76] mt-0.5">
-                        {detailCompany.documents?.length || detailCompany.documentsCount} files open after you sign the NDA.
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      {(detailCompany.documents && detailCompany.documents.length > 0
-                        ? detailCompany.documents.map(doc => doc.title)
-                        : ['Certificate of Incorporation (COI)', 'GST REG-06 Certificate', 'ROC Annual Filings']
-                      ).map((docTitle, i) => (
-                        <div
-                          key={`${docTitle}-${i}`}
-                          className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-[#170D45]"
-                        >
-                          <span className="flex items-center space-x-2.5 min-w-0">
-                            <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
-                            <span className="truncate">{docTitle}</span>
-                          </span>
-                          <span className="text-[10px] font-bold text-[#5D5B76] shrink-0">NDA locked</span>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-4 shadow-card">
+                    {(() => {
+                      const companyDocs = detailCompany.documents || [];
+                      const attachedMandatoryTitles = new Set(
+                        companyDocs.filter(d => d.isMandatory !== false).map(d => d.title.toLowerCase())
+                      );
+                      const optionalDocs = companyDocs.filter(d => d.isMandatory === false);
+                      const mandatoryUploadedCount = MANDATORY_ACQUISITION_DOCS.filter(
+                        m => attachedMandatoryTitles.has(m.title.toLowerCase()) ||
+                          companyDocs.some(d => d.type === m.type)
+                      ).length;
+
+                      return (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h2 className="text-sm font-extrabold text-[#170D45]">
+                                Company Acquisition – Mandatory Documents
+                              </h2>
+                              <p className="text-xs text-[#5D5B76] mt-0.5">
+                                Confidential records unlock after NDA approval.
+                              </p>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                                mandatoryUploadedCount === 10
+                                  ? 'bg-[#D9F3E9] text-[#0E7A56]'
+                                  : 'bg-[#FEF3C7] text-[#92400E]'
+                              }`}
+                            >
+                              {mandatoryUploadedCount} / 10 uploaded
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {MANDATORY_ACQUISITION_DOCS.map((mDoc) => {
+                              const isPresent =
+                                attachedMandatoryTitles.has(mDoc.title.toLowerCase()) ||
+                                companyDocs.some(d => d.title.toLowerCase().includes(mDoc.title.slice(0, 10).toLowerCase()));
+                              return (
+                                <div
+                                  key={mDoc.id}
+                                  className={`rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold ${
+                                    isPresent ? 'bg-[#F6F4FE] text-[#170D45]' : 'bg-[#FFFBEB] text-[#92400E]'
+                                  }`}
+                                >
+                                  <span className="flex items-center space-x-2 min-w-0">
+                                    <Lock className="w-3.5 h-3.5 text-[#7A7792] shrink-0" />
+                                    <span className="truncate">
+                                      {mDoc.order}. {mDoc.title}
+                                    </span>
+                                  </span>
+                                  <span className="text-[10px] font-bold shrink-0">
+                                    {isPresent ? 'NDA locked' : 'Pending'}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div className="pt-3 border-t border-[#F0EEF8] space-y-2">
+                            <div className="flex items-center justify-between">
+                              <h3 className="text-xs font-extrabold text-[#170D45]">
+                                Optional Supporting Documents
+                              </h3>
+                              <span className="text-[11px] font-bold text-[#5D5B76]">
+                                {optionalDocs.length} attached
+                              </span>
+                            </div>
+                            {optionalDocs.length === 0 ? (
+                              <p className="text-xs text-[#5D5B76]">
+                                Optional documents can be requested in your enquiry form.
+                              </p>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {optionalDocs.map((doc) => (
+                                  <div
+                                    key={doc.id}
+                                    className="bg-[#FAF9FE] border border-[#E7E5F2] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#170D45]"
+                                  >
+                                    <span className="flex items-center space-x-2 min-w-0">
+                                      <FileText className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
+                                      <span className="truncate">{doc.title}</span>
+                                    </span>
+                                    <span className="text-[10px] text-[#5D5B76] shrink-0">Optional</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -871,6 +956,48 @@ export const BuyerPortal: React.FC = () => {
                               {opt}
                             </button>
                           ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#170D45] mb-1.5">
+                          Documents to request under NDA
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setRequestMandatoryPack(prev => !prev)}
+                          className={`w-full text-left px-3 py-2 rounded-lg border text-[11px] font-bold flex items-center justify-between mb-2 transition-colors ${
+                            requestMandatoryPack
+                              ? 'bg-[#ECFDF5] border-[#0D9488]/40 text-[#065F46]'
+                              : 'bg-white border-[#D9D4F0] text-[#170D45]'
+                          }`}
+                        >
+                          <span>Mandatory Acquisition Pack (10 Docs)</span>
+                          <span>{requestMandatoryPack ? 'Included ✓' : 'Include'}</span>
+                        </button>
+                        <div className="flex flex-wrap gap-1.5">
+                          {OPTIONAL_ACQUISITION_DOCS.map((opt) => {
+                            const selected = requestedOptionalIds.includes(opt.id);
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() =>
+                                  setRequestedOptionalIds(prev =>
+                                    selected ? prev.filter(id => id !== opt.id) : [...prev, opt.id]
+                                  )
+                                }
+                                className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-colors ${
+                                  selected
+                                    ? 'bg-[#EFEAFE] border-[#532BE2] text-[#532BE2]'
+                                    : 'bg-white border-[#D9D4F0] text-[#5D5B76]'
+                                }`}
+                              >
+                                {selected ? '✓ ' : '+ '}
+                                {opt.title.split('&')[0].trim()}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -1150,23 +1277,51 @@ export const BuyerPortal: React.FC = () => {
                         <div className="bg-[#D9F3E9] text-[#0E7A56] rounded-xl p-3.5 font-bold">
                           NDA signed by {selectedEnquiryItem.ndaSignerName}. Vault documents unlocked.
                         </div>
-                        <div className="space-y-2">
-                          <h4 className="font-extrabold text-[#170D45]">Unlocked Documents</h4>
-                          {(
-                            companies.find(c => c.id === selectedEnquiryItem.companyId)?.documents?.map(d => d.title) || [
-                              'ROC Certificate of Incorporation.pdf',
-                              'GST REG-06 Certificate.pdf',
-                              'Audited Balance Sheet FY24.pdf'
-                            ]
-                          ).map(doc => (
-                            <div key={doc} className="bg-[#F6F4FE] px-3.5 py-2.5 rounded-lg flex items-center justify-between">
-                              <span className="flex items-center space-x-2 font-bold text-[#170D45]">
-                                <FileText className="w-3.5 h-3.5 text-[#532BE2]" />
-                                <span>{doc}</span>
-                              </span>
-                              <span className="text-[11px] font-bold text-[#0E7A56]">Open</span>
-                            </div>
-                          ))}
+                        <div className="space-y-2.5">
+                          {(() => {
+                            const vaultComp = companies.find(c => c.id === selectedEnquiryItem.companyId);
+                            const allDocs = vaultComp?.documents || [];
+                            const mandatoryDocs =
+                              allDocs.filter(d => d.isMandatory !== false).length > 0
+                                ? allDocs.filter(d => d.isMandatory !== false)
+                                : MANDATORY_ACQUISITION_DOCS.map(m => ({ id: m.id, title: m.title, isMandatory: true }));
+                            const optionalDocs = allDocs.filter(d => d.isMandatory === false);
+
+                            return (
+                              <>
+                                <h4 className="font-extrabold text-[#170D45]">
+                                  Unlocked Mandatory Documents ({mandatoryDocs.length})
+                                </h4>
+                                <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                                  {mandatoryDocs.map((doc) => (
+                                    <div key={doc.id} className="bg-[#F6F4FE] px-3.5 py-2.5 rounded-lg flex items-center justify-between gap-2">
+                                      <span className="flex items-center space-x-2 font-bold text-[#170D45] min-w-0">
+                                        <FileText className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
+                                        <span className="truncate">{doc.title}</span>
+                                      </span>
+                                      <span className="text-[11px] font-bold text-[#0E7A56] shrink-0">Open</span>
+                                    </div>
+                                  ))}
+                                </div>
+                                {optionalDocs.length > 0 && (
+                                  <div className="pt-2 space-y-1.5">
+                                    <h4 className="font-extrabold text-[#170D45]">
+                                      Unlocked Optional Documents ({optionalDocs.length})
+                                    </h4>
+                                    {optionalDocs.map((doc) => (
+                                      <div key={doc.id} className="bg-[#FAF9FE] border border-[#E7E5F2] px-3.5 py-2.5 rounded-lg flex items-center justify-between gap-2">
+                                        <span className="flex items-center space-x-2 font-bold text-[#170D45] min-w-0">
+                                          <FileText className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
+                                          <span className="truncate">{doc.title}</span>
+                                        </span>
+                                        <span className="text-[11px] font-bold text-[#0E7A56] shrink-0">Open</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
                         {!selectedEnquiryItem.offerSent && (
                           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -1272,6 +1427,20 @@ export const BuyerPortal: React.FC = () => {
                           <p className="text-xs text-[#5D5B76] mt-0.5">
                             {req.preferredLocation}, {req.minCompanyAgeYears} years or older
                           </p>
+                          {(req.requiredDocuments?.length || req.optionalDocuments?.length) ? (
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {req.requiredDocuments && req.requiredDocuments.length > 0 && (
+                                <span className="px-2 py-0.5 rounded-md bg-[#D9F3E9] text-[#0E7A56] text-[10px] font-bold">
+                                  {req.requiredDocuments.length} Mandatory Docs Required
+                                </span>
+                              )}
+                              {req.optionalDocuments?.map(opt => (
+                                <span key={opt} className="px-2 py-0.5 rounded-md bg-[#EFEAFE] text-[#532BE2] text-[10px] font-bold">
+                                  + {opt}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
                         </div>
                         <span className="text-xs font-extrabold text-[#170D45]">
                           {req.budgetDisplay
@@ -1422,6 +1591,52 @@ export const BuyerPortal: React.FC = () => {
                           }`}
                         >
                           {city}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-[11px] font-bold text-[#170D45]">
+                      Required Due Diligence Documents
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setReqAllMandatoryDocs(prev => !prev)}
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold border ${
+                        reqAllMandatoryDocs
+                          ? 'bg-[#ECFDF5] border-[#0D9488]/40 text-[#065F46]'
+                          : 'bg-white border-[#D9D4F0] text-[#5D5B76]'
+                      }`}
+                    >
+                      {reqAllMandatoryDocs ? 'All 10 Mandatory Docs Required ✓' : 'Require All 10 Mandatory Docs'}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#5D5B76]">
+                    Optional supporting documents you also prefer:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {OPTIONAL_ACQUISITION_DOCS.map((opt) => {
+                      const active = reqOptionalDocIds.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            setReqOptionalDocIds(prev =>
+                              active ? prev.filter(id => id !== opt.id) : [...prev, opt.id]
+                            )
+                          }
+                          className={`text-left px-3 py-2 rounded-lg border text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'bg-[#EFEAFE] border-[#532BE2] text-[#170D45]'
+                              : 'bg-white border-[#D9D4F0] text-[#5D5B76]'
+                          }`}
+                        >
+                          {active ? '✓ ' : '+ '}
+                          {opt.title}
                         </button>
                       );
                     })}

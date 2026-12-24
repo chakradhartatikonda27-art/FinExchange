@@ -52,6 +52,7 @@ export interface CompanyDocumentItem {
   uploadedAt: string;
   isConfidential: boolean;
   ndaRequired: boolean;
+  isMandatory?: boolean;
   signedAccessUrl?: string;
   maskedAccessNotice?: string;
 }
@@ -219,6 +220,8 @@ export interface AcquisitionRequest {
   budgetDisplay: string;
   minCompanyAgeYears: number;
   specificRequirements: string;
+  requiredDocuments?: string[];
+  optionalDocuments?: string[];
   postedAt: string;
 }
 
