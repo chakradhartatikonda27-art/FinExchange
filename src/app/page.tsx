@@ -232,17 +232,17 @@ export default function HomePage() {
          ========================================== */}
       <section className="bg-[#F4F1FE] pt-7 pb-10 sm:pt-12 sm:pb-16">
         <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-left sm:text-center space-y-5 sm:space-y-6">
-          <div className="space-y-2.5 sm:space-y-3.5">
-            <p className="text-[11px] sm:text-xs font-bold text-[#532BE2]">
-              One stop Destination for Talent &amp; Corporate Acquisitions
-            </p>
-
-            <h1 className="text-[28px] sm:text-[44px] font-extrabold text-[#170D45] tracking-tight leading-[1.15]">
-              Jobs, Professionals &amp; Companies — <br className="hidden sm:inline" />
-              All in One Place
+          <div className="space-y-3 sm:space-y-3.5">
+            <h1 className="text-[28px] sm:text-[42px] font-extrabold text-[#170D45] tracking-tight leading-[1.15]">
+              One stop Destination for <br className="hidden sm:inline" />
+              <span className="text-[#532BE2]">Talent &amp; Corporate Acquisitions</span>
             </h1>
 
-            <p className="text-[13px] sm:text-[15px] font-bold text-[#170D45] max-w-lg sm:mx-auto leading-snug">
+            <p className="text-base sm:text-xl font-bold text-[#170D45] tracking-tight leading-snug">
+              Jobs, Professionals &amp; Companies — All in One Place
+            </p>
+
+            <p className="text-[13px] sm:text-[15px] font-semibold text-[#3F3B57] max-w-lg sm:mx-auto leading-snug">
               A professional marketplace built for CA, CS, CMA, finance professionals, investors &amp; deal advisors, merchant bankers.
             </p>
 
