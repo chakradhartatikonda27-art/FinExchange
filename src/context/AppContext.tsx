@@ -96,6 +96,8 @@ interface AppContextType {
   applyForJob: (jobId: string, coverNote?: string) => boolean;
   withdrawApplication: (appId: string) => void;
   candidateProfile: CandidateProfile;
+  isCandidateProfileComplete: boolean;
+  hasProfileForUser: (userId: string) => boolean;
   updateCandidateProfile: (updated: CandidateProfile) => void;
   updateApplicationStage: (appId: string, stage: ApplicationStage) => void;
   submitCompanyEnquiry: (companyId: string, message: string, proposedPrice?: string) => boolean;
@@ -116,6 +118,50 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const AUTH_SESSION_KEY = 'taxdestinations_auth_session_v2';
 const REGISTERED_ACCOUNTS_KEY = 'taxdestinations_accounts_v2';
+const CANDIDATE_PROFILES_KEY = 'taxdestinations_candidate_profiles_v1';
+const JOBS_STORAGE_KEY = 'taxdestinations_jobs_v1';
+const APPLICATIONS_STORAGE_KEY = 'taxdestinations_applications_v1';
+const SAVED_JOBS_STORAGE_KEY = 'taxdestinations_saved_jobs_v1';
+
+const DEFAULT_DEMO_CANDIDATE_PROFILE: CandidateProfile = {
+  fullName: 'Karthik Raja',
+  phone: '+91 90000 00000',
+  email: 'karthik@example.com',
+  city: 'Hyderabad',
+  jobType: 'Articleship',
+  role: 'Cost and finance trainee',
+  preferredCity: 'Hyderabad',
+  course: 'CMA Intermediate',
+  registrationNumber: 'ICMAI-INT-77214',
+  experience: 'Fresher',
+  skills: ['GST', 'Costing', 'Excel', 'Tally'],
+  certificates: ['GST certificate.pdf'],
+  resumeFileName: 'Karthik Raja resume.pdf'
+};
+
+const createStarterProfileForUser = (user: User): CandidateProfile => ({
+  fullName: user.fullName || '',
+  phone: user.phone || '',
+  email: user.email || '',
+  city: '',
+  jobType: '',
+  role: '',
+  preferredCity: '',
+  course: '',
+  registrationNumber: user.icaiNumber || '',
+  experience: '',
+  skills: [],
+  certificates: [],
+  resumeFileName: ''
+});
+
+const checkProfileComplete = (profile?: CandidateProfile | null): boolean =>
+  Boolean(
+    profile &&
+      profile.fullName.trim() &&
+      profile.course.trim() &&
+      profile.resumeFileName.trim()
+  );
 
 const PUBLIC_GUEST_USER: User = {
   ...INITIAL_USER,
@@ -134,6 +180,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [accounts, setAccounts] = useState<DemoAccount[]>(DEMO_ACCOUNTS);
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceRole>('CANDIDATE');
+  const [hasHydratedStorage, setHasHydratedStorage] = useState(false);
 
   useEffect(() => {
     try {
@@ -145,6 +192,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
 
+      const savedJobsRaw = localStorage.getItem(JOBS_STORAGE_KEY);
+      if (savedJobsRaw) {
+        const parsedJobs = JSON.parse(savedJobsRaw) as JobListing[];
+        if (Array.isArray(parsedJobs) && parsedJobs.length > 0) setJobs(parsedJobs);
+      }
+
+      const savedAppsRaw = localStorage.getItem(APPLICATIONS_STORAGE_KEY);
+      if (savedAppsRaw) {
+        const parsedApps = JSON.parse(savedAppsRaw) as JobApplication[];
+        if (Array.isArray(parsedApps)) setApplications(parsedApps);
+      }
+
+      const savedJobIdsRaw = localStorage.getItem(SAVED_JOBS_STORAGE_KEY);
+      if (savedJobIdsRaw) {
+        const parsedSavedIds = JSON.parse(savedJobIdsRaw) as string[];
+        if (Array.isArray(parsedSavedIds)) setSavedJobIds(parsedSavedIds);
+      }
+
+      const savedProfilesRaw = localStorage.getItem(CANDIDATE_PROFILES_KEY);
+      let loadedProfiles: Record<string, CandidateProfile> = {
+        'usr-999': DEFAULT_DEMO_CANDIDATE_PROFILE
+      };
+      if (savedProfilesRaw) {
+        const parsedProfiles = JSON.parse(savedProfilesRaw) as Record<string, CandidateProfile>;
+        if (parsedProfiles && typeof parsedProfiles === 'object') {
+          loadedProfiles = { 'usr-999': DEFAULT_DEMO_CANDIDATE_PROFILE, ...parsedProfiles };
+        }
+      }
+      setCandidateProfilesMap(loadedProfiles);
+
       const savedSession = localStorage.getItem(AUTH_SESSION_KEY);
       if (savedSession) {
         const parsedSession = JSON.parse(savedSession) as { isAuthenticated: boolean; user?: User };
@@ -152,10 +229,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (parsedSession.isAuthenticated && parsedSession.user) {
           setCurrentUser(parsedSession.user);
           setActiveWorkspace(parsedSession.user.activeWorkspace || parsedSession.user.availableWorkspaces[0] || 'CANDIDATE');
+          setCandidateProfile(
+            loadedProfiles[parsedSession.user.id] ||
+              createStarterProfileForUser(parsedSession.user)
+          );
         }
       }
     } catch {
       // Ignore storage errors in restricted browsing modes
+    } finally {
+      setHasHydratedStorage(true);
     }
   }, []);
 
@@ -292,31 +375,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [companyLocations, setCompanyLocations] = useState<string[]>(['Hyderabad', 'Chennai', 'Visakhapatnam']);
   const [recruiterEmails, setRecruiterEmails] = useState<string[]>(['meera@example.com']);
 
-  const [candidateProfile, setCandidateProfile] = useState<CandidateProfile>({
-    fullName: 'Karthik Raja',
-    phone: '+91 90000 00000',
-    email: 'karthik@example.com',
-    city: 'Hyderabad',
-    jobType: 'Articleship',
-    role: 'Cost and finance trainee',
-    preferredCity: 'Hyderabad',
-    course: 'CMA Intermediate',
-    registrationNumber: 'ICMAI-INT-77214',
-    experience: 'Fresher',
-    skills: ['GST', 'Costing', 'Excel', 'Tally'],
-    certificates: ['GST certificate.pdf'],
-    resumeFileName: 'Karthik Raja resume.pdf'
+  const [candidateProfilesMap, setCandidateProfilesMap] = useState<Record<string, CandidateProfile>>({
+    'usr-999': DEFAULT_DEMO_CANDIDATE_PROFILE
   });
+  const [candidateProfile, setCandidateProfile] = useState<CandidateProfile>(
+    DEFAULT_DEMO_CANDIDATE_PROFILE
+  );
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(JOBS_STORAGE_KEY, JSON.stringify(jobs));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [jobs, hasHydratedStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(applications));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [applications, hasHydratedStorage]);
+
+  const hasProfileForUser = (userId: string): boolean => {
+    return checkProfileComplete(candidateProfilesMap[userId]);
+  };
+
+  const isCandidateProfileComplete = checkProfileComplete(candidateProfile);
 
   const updateCandidateProfile = (updated: CandidateProfile) => {
     setCandidateProfile(updated);
-    setCurrentUser(prev => ({
-      ...prev,
-      fullName: updated.fullName || prev.fullName,
-      phone: updated.phone || prev.phone,
-      email: updated.email || prev.email,
-      icaiNumber: updated.registrationNumber || prev.icaiNumber
-    }));
+    setCandidateProfilesMap(prev => {
+      const next = { ...prev, [currentUser.id]: updated };
+      try {
+        localStorage.setItem(CANDIDATE_PROFILES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    setCurrentUser(prev => {
+      const nextUser = {
+        ...prev,
+        fullName: updated.fullName || prev.fullName,
+        phone: updated.phone || prev.phone,
+        email: updated.email || prev.email,
+        icaiNumber: updated.registrationNumber || prev.icaiNumber
+      };
+      persistSession(isAuthenticated, nextUser);
+      return nextUser;
+    });
   };
 
   const [enquiries, setEnquiries] = useState<CompanyEnquiry[]>([
@@ -372,6 +483,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [savedJobIds, setSavedJobIds] = useState<string[]>(['job-solenis-01']);
+
+  useEffect(() => {
+    if (!hasHydratedStorage) return;
+    try {
+      localStorage.setItem(SAVED_JOBS_STORAGE_KEY, JSON.stringify(savedJobIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [savedJobIds, hasHydratedStorage]);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>(['comp-sale-01']);
   const [comparedCompanyIds, setComparedCompanyIds] = useState<string[]>([]);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([
@@ -416,6 +536,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setCurrentUser(matched.user);
     setActiveWorkspace(matched.user.activeWorkspace);
+    setCandidateProfile(
+      candidateProfilesMap[matched.user.id] || createStarterProfileForUser(matched.user)
+    );
     setIsAuthenticated(true);
     persistSession(true, matched.user);
     return { success: true, user: matched.user };
@@ -427,6 +550,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setCurrentUser(matched.user);
     setActiveWorkspace(matched.user.activeWorkspace);
+    setCandidateProfile(
+      candidateProfilesMap[matched.user.id] || createStarterProfileForUser(matched.user)
+    );
     setIsAuthenticated(true);
     persistSession(true, matched.user);
     return matched.user;
@@ -484,6 +610,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setCurrentUser(newUser);
     setActiveWorkspace(primaryWorkspace);
+    setCandidateProfile(createStarterProfileForUser(newUser));
     setIsAuthenticated(true);
     persistSession(true, newUser);
     return { success: true, user: newUser };
@@ -492,6 +619,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = () => {
     setIsAuthenticated(false);
     setCurrentUser(PUBLIC_GUEST_USER);
+    setCandidateProfile(createStarterProfileForUser(PUBLIC_GUEST_USER));
     setComparedCompanyIds([]);
     persistSession(false, PUBLIC_GUEST_USER);
   };
@@ -727,13 +855,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const applyForJob = (jobId: string, coverNote?: string): boolean => {
+    if (!isAuthenticated) return false;
     const targetJob = jobs.find(j => j.id === jobId);
     if (!targetJob) return false;
     if (applications.some(a => a.jobId === jobId && a.applicantId === currentUser.id)) {
       return true;
     }
 
+    const expMatch = candidateProfile.experience.match(/\d+/);
+    const parsedExpYears = candidateProfile.experience.toLowerCase().includes('fresher')
+      ? 0
+      : expMatch
+      ? parseInt(expMatch[0], 10)
+      : 0;
     const shortCity = targetJob.location.split('(')[0].trim();
+
     const newApp: JobApplication = {
       id: `app-${Date.now()}`,
       jobId,
@@ -741,12 +877,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       companyName: targetJob.companyName,
       companyCity: shortCity,
       applicantId: currentUser.id,
-      applicantName: currentUser.fullName,
-      applicantEmail: currentUser.email,
-      applicantPhone: currentUser.phone,
-      qualification: currentUser.roles.includes('CA') ? 'CA' : 'CMA',
-      experienceYears: 0,
-      coverNote: coverNote || 'Applying via Tax Destinations platform.',
+      applicantName: candidateProfile.fullName || currentUser.fullName,
+      applicantEmail: candidateProfile.email || currentUser.email,
+      applicantPhone: candidateProfile.phone || currentUser.phone,
+      qualification: candidateProfile.course || (currentUser.roles.includes('CA') ? 'CA' : 'CMA'),
+      membershipNo: candidateProfile.registrationNumber || currentUser.icaiNumber,
+      experienceYears: parsedExpYears,
+      location: candidateProfile.city || candidateProfile.preferredCity || 'Hyderabad',
+      skills: candidateProfile.skills.length > 0 ? candidateProfile.skills : ['Accounting', 'GST'],
+      resumeFileName: candidateProfile.resumeFileName || 'Resume.pdf',
+      coverNote: coverNote || `Applied with profile & resume (${candidateProfile.resumeFileName || 'Resume.pdf'}).`,
       appliedAt: 'Just now',
       stage: 'APPLIED',
       status: 'SUBMITTED',
@@ -759,11 +899,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const withdrawApplication = (appId: string) => {
+    const targetApp = applications.find(a => a.id === appId);
     setApplications(prev => prev.filter(app => app.id !== appId));
+    if (targetApp) {
+      setJobs(prev =>
+        prev.map(j =>
+          j.id === targetApp.jobId
+            ? { ...j, applicationsCount: Math.max(0, j.applicationsCount - 1) }
+            : j
+        )
+      );
+    }
   };
 
   const updateApplicationStage = (appId: string, stage: ApplicationStage) => {
-    setApplications(prev => prev.map(app => app.id === appId ? { ...app, stage } : app));
+    const labelMap: Record<ApplicationStage, string> = {
+      APPLIED: 'Applied',
+      SHORTLISTED: 'Shortlisted',
+      INTERVIEW: 'Interview scheduled',
+      SELECTED: 'Selected',
+      REJECTED: 'Not shortlisted'
+    };
+    const statusMap: Record<ApplicationStage, JobApplication['status']> = {
+      APPLIED: 'SUBMITTED',
+      SHORTLISTED: 'SHORTLISTED',
+      INTERVIEW: 'SHORTLISTED',
+      SELECTED: 'HIRED',
+      REJECTED: 'REJECTED'
+    };
+    setApplications(prev =>
+      prev.map(app =>
+        app.id === appId
+          ? {
+              ...app,
+              stage,
+              status: statusMap[stage],
+              recruiterStatusLabel: labelMap[stage]
+            }
+          : app
+      )
+    );
   };
 
   const submitCompanyEnquiry = (companyId: string, message: string, proposedPrice?: string): boolean => {
@@ -934,6 +1109,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         applyForJob,
         withdrawApplication,
         candidateProfile,
+        isCandidateProfileComplete,
+        hasProfileForUser,
         updateCandidateProfile,
         updateApplicationStage,
         submitCompanyEnquiry,

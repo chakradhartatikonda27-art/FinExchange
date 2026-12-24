@@ -1372,14 +1372,18 @@ export const RecruiterPortal: React.FC = () => {
                     <div className="space-y-2">
                       <h3 className="text-xs font-extrabold text-[#170D45]">Resume</h3>
                       <div className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center justify-between text-xs">
-                        <span className="flex items-center space-x-2 font-bold text-[#170D45]">
-                          <FileText className="w-4 h-4 text-[#532BE2]" />
-                          <span>Resume.pdf</span>
+                        <span className="flex items-center space-x-2 font-bold text-[#170D45] truncate">
+                          <FileText className="w-4 h-4 text-[#532BE2] shrink-0" />
+                          <span className="truncate">{activeApplicant.resumeFileName || 'Resume.pdf'}</span>
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleDownloadResume(activeApplicant.applicantName)}
-                          className="font-bold text-[#532BE2] hover:underline"
+                          onClick={() =>
+                            handleDownloadResume(
+                              activeApplicant.resumeFileName || activeApplicant.applicantName
+                            )
+                          }
+                          className="font-bold text-[#532BE2] hover:underline shrink-0 ml-2"
                         >
                           Download
                         </button>

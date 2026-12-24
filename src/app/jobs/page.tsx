@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import { PostJobModal } from '../../components/PostJobModal';
 import { CandidateAvatar } from '../../components/Illustrations';
@@ -21,13 +22,14 @@ const CITY_OPTIONS = ['Hyderabad', 'Chennai', 'Mumbai', 'Bengaluru'] as const;
 const JOB_TYPE_OPTIONS = ['Articleship', 'Full-time'] as const;
 
 export default function JobsPage() {
+  const router = useRouter();
   const {
     jobs,
     applications,
     savedJobIds,
     toggleSaveJob,
     applyForJob,
-    candidateProfile,
+    isCandidateProfileComplete,
     currentUser,
     isAuthenticated,
     activeWorkspace
@@ -40,6 +42,12 @@ export default function JobsPage() {
   const [detailJob, setDetailJob] = useState<JobListing | null>(null);
   const [isPostJobOpen, setIsPostJobOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<{
+    type: 'info' | 'success';
+    text: string;
+    actionHref?: string;
+    actionLabel?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -102,7 +110,49 @@ export default function JobsPage() {
   });
 
   const isJobApplied = (jobId: string) =>
-    applications.some(app => app.jobId === jobId && (app.applicantId === currentUser.id || app.applicantId === 'usr-999'));
+    isAuthenticated && applications.some(app => app.jobId === jobId && app.applicantId === currentUser.id);
+
+  const handleApplyAction = (job: JobListing) => {
+    if (!isAuthenticated) {
+      setStatusNotice({
+        type: 'info',
+        text: 'Sign in and create your profile before applying for jobs.',
+        actionHref: '/login?role=CANDIDATE',
+        actionLabel: 'Sign in'
+      });
+      router.push('/login?role=CANDIDATE');
+      return;
+    }
+
+    if (activeWorkspace === 'CANDIDATE' && !isCandidateProfileComplete) {
+      setStatusNotice({
+        type: 'info',
+        text: 'Create your profile and upload your resume first before applying.',
+        actionHref: '/dashboard?tab=CREATE_PROFILE',
+        actionLabel: 'Create profile'
+      });
+      router.push('/dashboard?tab=CREATE_PROFILE');
+      return;
+    }
+
+    const ok = applyForJob(job.id);
+    if (ok) {
+      setStatusNotice({
+        type: 'success',
+        text: `Applied to "${job.title}". You can inspect the full JD or track it in My applications.`,
+        actionHref: '/dashboard?tab=APPLICATIONS',
+        actionLabel: 'My applications'
+      });
+    }
+  };
+
+  const myRecentApplications = isAuthenticated
+    ? applications.filter(app => app.applicantId === currentUser.id).slice(0, 3)
+    : [];
+
+  const featuredJobs = openJobs
+    .filter(j => j.verificationStatus === 'VERIFIED')
+    .slice(0, 3);
 
   // ==========================================================
   // SCREEN 3: JOB DETAIL VIEW (Inline with "← All jobs")
@@ -160,7 +210,7 @@ export default function JobsPage() {
               </span>
             ) : (
               <button
-                onClick={() => applyForJob(detailJob.id)}
+                onClick={() => handleApplyAction(detailJob)}
                 className="px-6 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-sm sm:text-xs font-bold shadow-xs transition-colors touch-manipulation"
               >
                 Apply
@@ -178,6 +228,17 @@ export default function JobsPage() {
               {isSaved ? 'Saved' : 'Save'}
             </button>
           </div>
+
+          {isApplied && (
+            <div className="rounded-xl bg-[#D9F3E9]/60 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold text-[#0E7A56]">
+                You applied to this job — viewing full JD below.
+              </span>
+              <Link href="/dashboard?tab=APPLICATIONS" className="font-bold text-[#532BE2] hover:underline shrink-0">
+                My applications
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Bottom Description & Spec Card */}
@@ -395,6 +456,40 @@ export default function JobsPage() {
 
         {/* Right Feed */}
         <div className="space-y-3">
+          {statusNotice && (
+            <div
+              className={`rounded-2xl border px-4 py-3 flex items-center justify-between gap-3 text-xs ${
+                statusNotice.type === 'success'
+                  ? 'bg-[#D9F3E9]/70 border-[#A7E6CE] text-[#0E7A56]'
+                  : 'bg-[#F6F4FE] border-[#DDD6FB] text-[#170D45]'
+              }`}
+            >
+              <span className="font-bold">{statusNotice.text}</span>
+              {statusNotice.actionHref && statusNotice.actionLabel && (
+                <Link
+                  href={statusNotice.actionHref}
+                  className="font-extrabold text-[#532BE2] hover:underline shrink-0"
+                >
+                  {statusNotice.actionLabel}
+                </Link>
+              )}
+            </div>
+          )}
+
+          {isAuthenticated && activeWorkspace === 'CANDIDATE' && !isCandidateProfileComplete && (
+            <div className="rounded-2xl border border-[#DDD6FB] bg-[#F6F4FE] px-4 py-3 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold text-[#170D45]">
+                Complete your profile and upload your resume before applying for jobs.
+              </span>
+              <Link
+                href="/dashboard?tab=CREATE_PROFILE"
+                className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold shrink-0"
+              >
+                Create profile
+              </Link>
+            </div>
+          )}
+
           <div className="flex items-center justify-between pb-1">
             <h1 className="text-sm font-extrabold text-[#170D45]">
               {filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'} for you
@@ -466,13 +561,22 @@ export default function JobsPage() {
                         </button>
 
                         {isApplied ? (
-                          <span className="inline-flex items-center space-x-1 px-3 py-2 min-h-[40px] sm:min-h-0 text-xs font-extrabold text-[#0E9F6E]">
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Applied</span>
-                          </span>
+                          <div className="flex items-center space-x-2">
+                            <span className="inline-flex items-center space-x-1 px-2.5 py-2 min-h-[40px] sm:min-h-0 text-xs font-extrabold text-[#0E9F6E]">
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Applied</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setDetailJob(job)}
+                              className="px-3.5 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-full border border-[#D9D4F0] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-xs touch-manipulation"
+                            >
+                              View JD
+                            </button>
+                          </div>
                         ) : (
                           <button
-                            onClick={() => applyForJob(job.id)}
+                            onClick={() => handleApplyAction(job)}
                             className="px-5 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors touch-manipulation"
                           >
                             Apply
@@ -488,6 +592,99 @@ export default function JobsPage() {
             <div className="bg-white rounded-2xl p-10 border border-[#E7E5F2] text-center space-y-2">
               <Briefcase className="w-8 h-8 text-[#C4B5F7] mx-auto" />
               <p className="text-xs font-bold text-[#170D45]">No jobs found matching your filters</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setCityInput('');
+                  setSelectedJobTypes([]);
+                  setSelectedCities([]);
+                }}
+                className="text-xs font-bold text-[#532BE2] hover:underline pt-1"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {/* Recently Applied Jobs */}
+          {myRecentApplications.length > 0 && (
+            <div className="pt-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-extrabold text-[#170D45]">Recently applied</h2>
+                <Link href="/dashboard?tab=APPLICATIONS" className="text-xs font-bold text-[#532BE2] hover:underline">
+                  View all
+                </Link>
+              </div>
+              <div className="bg-white rounded-2xl border border-[#E7E5F2] divide-y divide-[#F0EEF8] shadow-card">
+                {myRecentApplications.map(app => {
+                  const matchedJob = jobs.find(j => j.id === app.jobId);
+                  return (
+                    <div key={app.id} className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[#170D45] truncate">{app.jobTitle}</p>
+                        <p className="text-[11px] text-[#5D5B76] truncate">
+                          {app.companyName} · {app.recruiterStatusLabel || 'Applied'}
+                        </p>
+                      </div>
+                      {matchedJob && (
+                        <button
+                          type="button"
+                          onClick={() => setDetailJob(matchedJob)}
+                          className="text-xs font-bold text-[#532BE2] hover:underline shrink-0"
+                        >
+                          View JD
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Featured Jobs */}
+          {featuredJobs.length > 0 && (
+            <div className="pt-4 space-y-2.5">
+              <h2 className="text-sm font-extrabold text-[#170D45]">Featured jobs</h2>
+              <div className="bg-white rounded-2xl border border-[#E7E5F2] divide-y divide-[#F0EEF8] shadow-card">
+                {featuredJobs.map(job => {
+                  const applied = isJobApplied(job.id);
+                  return (
+                    <div key={job.id} className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p
+                          onClick={() => setDetailJob(job)}
+                          className="text-xs font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer truncate"
+                        >
+                          {job.title}
+                        </p>
+                        <p className="text-[11px] text-[#5D5B76] truncate">
+                          {job.companyName} · {job.location.split('(')[0].trim()} · {formatCompactSalary(job.salaryDisplay)}
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setDetailJob(job)}
+                          className="text-xs font-bold text-[#532BE2] hover:underline"
+                        >
+                          View JD
+                        </button>
+                        {!applied && (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyAction(job)}
+                            className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px]"
+                          >
+                            Apply
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

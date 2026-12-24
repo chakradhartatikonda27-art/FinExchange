@@ -82,7 +82,8 @@ export default function LoginPage() {
     loginWithCredentials,
     loginWithDemoRole,
     registerAccount,
-    switchWorkspace
+    switchWorkspace,
+    hasProfileForUser
   } = useApp();
 
   const [mode, setMode] = useState<AuthScreenMode>('SIGN_IN');
@@ -135,8 +136,16 @@ export default function LoginPage() {
     return () => clearTimeout(timer);
   }, [mode, resendSeconds]);
 
-  const navigateForWorkspace = (workspace: WorkspaceRole) => {
-    router.push(workspace === 'CANDIDATE' ? '/jobs' : '/dashboard');
+  const navigateForWorkspace = (workspace: WorkspaceRole, userId?: string) => {
+    if (workspace === 'CANDIDATE') {
+      if (userId && !hasProfileForUser(userId)) {
+        router.push('/dashboard?tab=CREATE_PROFILE');
+        return;
+      }
+      router.push('/jobs');
+      return;
+    }
+    router.push('/dashboard');
   };
 
   const handleEmailSignIn = (e: React.FormEvent) => {
@@ -152,7 +161,7 @@ export default function LoginPage() {
       setMode('CHOOSE_WORKSPACE');
       return;
     }
-    navigateForWorkspace(result.user.activeWorkspace);
+    navigateForWorkspace(result.user.activeWorkspace, result.user.id);
   };
 
   const handleSendPhoneCode = (e: React.FormEvent) => {
@@ -184,7 +193,7 @@ export default function LoginPage() {
       if (loggedIn.availableWorkspaces.length > 1) {
         setMode('CHOOSE_WORKSPACE');
       } else {
-        navigateForWorkspace(loggedIn.activeWorkspace);
+        navigateForWorkspace(loggedIn.activeWorkspace, loggedIn.id);
       }
     }
   };
@@ -194,7 +203,7 @@ export default function LoginPage() {
     setInfoMsg('');
     const loggedInUser = loginWithDemoRole(accountId);
     if (loggedInUser) {
-      navigateForWorkspace(loggedInUser.activeWorkspace);
+      navigateForWorkspace(loggedInUser.activeWorkspace, loggedInUser.id);
     }
   };
 
@@ -227,12 +236,12 @@ export default function LoginPage() {
       setMode('CHOOSE_WORKSPACE');
       return;
     }
-    navigateForWorkspace(result.user.activeWorkspace);
+    navigateForWorkspace(result.user.activeWorkspace, result.user.id);
   };
 
   const handlePickWorkspace = (workspace: WorkspaceRole) => {
     switchWorkspace(workspace);
-    navigateForWorkspace(workspace);
+    navigateForWorkspace(workspace, currentUser.id);
   };
 
   const workspaceOptions =

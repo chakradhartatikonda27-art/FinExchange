@@ -322,6 +322,7 @@ export interface JobApplication {
   location?: string;
   expectedPay?: string;
   skills?: string[];
+  resumeFileName?: string;
   coverNote?: string;
   appliedAt: string;
   stage: ApplicationStage;

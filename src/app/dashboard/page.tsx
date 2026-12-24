@@ -31,12 +31,15 @@ export default function DashboardPage() {
     applications,
     withdrawApplication,
     candidateProfile,
+    isCandidateProfileComplete,
     updateCandidateProfile
   } = useApp();
 
   const [candidateSubTab, setCandidateSubTab] = useState<'APPLICATIONS' | 'SAVED' | 'PROFILE' | 'INBOX'>('APPLICATIONS');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileDraft, setProfileDraft] = useState(candidateProfile);
+  const [profileError, setProfileError] = useState('');
+  const [profileSavedNotice, setProfileSavedNotice] = useState('');
 
   useEffect(() => {
     setProfileDraft(candidateProfile);
@@ -52,6 +55,11 @@ export default function DashboardPage() {
           else if (tabParam === 'SAVED') setCandidateSubTab('SAVED');
           else if (tabParam === 'INBOX') setCandidateSubTab('INBOX');
           else if (tabParam === 'CREATE_PROFILE') {
+            setCandidateSubTab('PROFILE');
+            setIsEditingProfile(true);
+          } else if (tabParam === 'APPLICATIONS') {
+            setCandidateSubTab('APPLICATIONS');
+          } else if (!isCandidateProfileComplete) {
             setCandidateSubTab('PROFILE');
             setIsEditingProfile(true);
           } else {
@@ -175,8 +183,18 @@ export default function DashboardPage() {
 
   const handleSaveCandidateProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    setProfileError('');
+    if (!profileDraft.fullName.trim() || !profileDraft.course.trim()) {
+      setProfileError('Please fill in your full name and qualification course.');
+      return;
+    }
+    if (!profileDraft.resumeFileName.trim()) {
+      setProfileError('Please upload your resume before saving your profile.');
+      return;
+    }
     updateCandidateProfile(profileDraft);
     setIsEditingProfile(false);
+    setProfileSavedNotice('Profile and resume saved. You can now apply for jobs.');
   };
 
   const handleCertificateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -235,7 +253,30 @@ export default function DashboardPage() {
       {/* SCREEN 1: MY APPLICATIONS */}
       {candidateSubTab === 'APPLICATIONS' && (
         <div className="max-w-[560px] mx-auto space-y-5">
-          <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">My applications</h1>
+          {!isCandidateProfileComplete && (
+            <div className="bg-[#F6F4FE] rounded-2xl border border-[#DDD6FB] p-4 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold text-[#170D45]">
+                Create your profile and upload your resume before applying for jobs.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCandidateSubTab('PROFILE');
+                  setIsEditingProfile(true);
+                }}
+                className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold shrink-0"
+              >
+                Create profile
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">My applications</h1>
+            <Link href="/jobs" className="text-xs font-bold text-[#532BE2] hover:underline">
+              Find jobs
+            </Link>
+          </div>
 
           {myApplications.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[#E7E5F2] p-8 text-center space-y-3 shadow-card">
@@ -255,29 +296,92 @@ export default function DashboardPage() {
                   className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3.5 shadow-card"
                 >
                   <div>
-                    <h2 className="text-sm font-extrabold text-[#170D45]">{app.jobTitle}</h2>
+                    <Link
+                      href={`/jobs?id=${app.jobId}`}
+                      className="text-sm font-extrabold text-[#170D45] hover:text-[#532BE2] transition-colors"
+                    >
+                      {app.jobTitle}
+                    </Link>
                     <p className="text-xs text-[#5D5B76] mt-0.5">
                       {app.companyName}{app.companyCity ? `, ${app.companyCity}` : ''}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center justify-between pt-1 gap-3">
                     <span className="inline-block px-3 py-1 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-[11px] font-bold">
-                      {app.recruiterStatusLabel || 'Viewed by recruiter'}
+                      {app.recruiterStatusLabel || 'Applied'}
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={() => withdrawApplication(app.id)}
-                      className="text-xs font-bold text-[#532BE2] hover:underline"
-                    >
-                      Withdraw
-                    </button>
+                    <div className="flex items-center space-x-3">
+                      <Link
+                        href={`/jobs?id=${app.jobId}`}
+                        className="text-xs font-bold text-[#170D45] hover:text-[#532BE2]"
+                      >
+                        View JD
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => withdrawApplication(app.id)}
+                        className="text-xs font-bold text-[#532BE2] hover:underline"
+                      >
+                        Withdraw
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           )}
+
+          {/* Featured Jobs */}
+          <div className="pt-2 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-extrabold text-[#170D45]">Featured jobs</h2>
+              <Link href="/jobs" className="text-xs font-bold text-[#532BE2] hover:underline">
+                See all
+              </Link>
+            </div>
+            <div className="bg-white rounded-2xl border border-[#E7E5F2] divide-y divide-[#F0EEF8] shadow-card">
+              {jobs
+                .filter(j => j.recruiterJobStatus !== 'CLOSED' && j.verificationStatus === 'VERIFIED')
+                .slice(0, 3)
+                .map(job => {
+                  const alreadyApplied = myApplications.some(a => a.jobId === job.id);
+                  return (
+                    <div key={job.id} className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/jobs?id=${job.id}`}
+                          className="text-xs font-extrabold text-[#170D45] hover:text-[#532BE2] truncate block"
+                        >
+                          {job.title}
+                        </Link>
+                        <p className="text-[11px] text-[#5D5B76] truncate">
+                          {job.companyName} · {job.location.split('(')[0].trim()} · {job.salaryDisplay}
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2 shrink-0">
+                        <Link
+                          href={`/jobs?id=${job.id}`}
+                          className="text-xs font-bold text-[#532BE2] hover:underline"
+                        >
+                          View JD
+                        </Link>
+                        {!alreadyApplied && isCandidateProfileComplete && (
+                          <button
+                            type="button"
+                            onClick={() => applyForJob(job.id)}
+                            className="px-3 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-[11px] font-bold"
+                          >
+                            Apply
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -308,7 +412,12 @@ export default function DashboardPage() {
                     className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card"
                   >
                     <div>
-                      <h2 className="text-sm font-extrabold text-[#170D45]">{job.title}</h2>
+                      <Link
+                        href={`/jobs?id=${job.id}`}
+                        className="text-sm font-extrabold text-[#170D45] hover:text-[#532BE2] transition-colors"
+                      >
+                        {job.title}
+                      </Link>
                       <p className="text-xs text-[#5D5B76] mt-0.5">
                         {job.companyName} · {job.location.split('(')[0].trim()} · {job.salaryDisplay}
                       </p>
@@ -323,19 +432,35 @@ export default function DashboardPage() {
                         Remove
                       </button>
 
-                      {alreadyApplied ? (
-                        <span className="px-4 py-2 min-h-[40px] rounded-full bg-[#D9F3E9] text-[#0E7A56] text-xs font-extrabold inline-flex items-center">
-                          Applied
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => applyForJob(job.id)}
-                          className="px-5 py-2 min-h-[40px] rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold touch-manipulation"
+                      <div className="flex items-center space-x-2.5">
+                        <Link
+                          href={`/jobs?id=${job.id}`}
+                          className="text-xs font-bold text-[#532BE2] hover:underline px-2 py-2 min-h-[40px] inline-flex items-center"
                         >
-                          Apply now
-                        </button>
-                      )}
+                          View JD
+                        </Link>
+                        {alreadyApplied ? (
+                          <span className="px-4 py-2 min-h-[40px] rounded-full bg-[#D9F3E9] text-[#0E7A56] text-xs font-extrabold inline-flex items-center">
+                            Applied
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!isCandidateProfileComplete) {
+                                setCandidateSubTab('PROFILE');
+                                setIsEditingProfile(true);
+                                setProfileError('Create your profile and upload your resume before applying.');
+                                return;
+                              }
+                              applyForJob(job.id);
+                            }}
+                            className="px-5 py-2 min-h-[40px] rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-bold touch-manipulation"
+                          >
+                            Apply now
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -348,6 +473,17 @@ export default function DashboardPage() {
       {/* SCREEN 2: MY PROFILE VIEW */}
       {candidateSubTab === 'PROFILE' && !isEditingProfile && (
         <div className="max-w-[560px] mx-auto space-y-4">
+          {profileSavedNotice && (
+            <div className="bg-[#D9F3E9] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold text-[#0E7A56]">{profileSavedNotice}</span>
+              <Link
+                href="/jobs"
+                className="px-4 py-1.5 rounded-full bg-[#532BE2] text-white font-bold shrink-0"
+              >
+                Browse &amp; apply
+              </Link>
+            </div>
+          )}
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center space-x-3.5 min-w-0">
               <CandidateAvatar className="w-12 h-12" />
@@ -462,6 +598,18 @@ export default function DashboardPage() {
       {/* SCREEN 4: CREATE / EDIT YOUR PROFILE */}
       {candidateSubTab === 'PROFILE' && isEditingProfile && (
         <form onSubmit={handleSaveCandidateProfile} className="max-w-[560px] mx-auto space-y-4">
+          {!isCandidateProfileComplete && (
+            <div className="bg-[#F6F4FE] rounded-2xl border border-[#DDD6FB] p-4 text-xs font-bold text-[#170D45]">
+              Create your profile and upload your resume first to start applying for jobs.
+            </div>
+          )}
+
+          {profileError && (
+            <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs font-bold text-rose-700">
+              {profileError}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">Create your profile</h1>
             <button
