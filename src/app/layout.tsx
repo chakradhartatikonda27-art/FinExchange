@@ -23,6 +23,7 @@ function AppShell({
   const { isAuthenticated, activeWorkspace } = useApp();
 
   const isHomePage = pathname === '/';
+  const isAuthPage = pathname === '/login';
   const isFullBleedPublic = isHomePage || pathname === '/companies' || pathname === '/directory';
   const isSidebarPortal =
     isAuthenticated &&
@@ -35,13 +36,13 @@ function AppShell({
 
   return (
     <>
-      {!isSidebarPortal && <Navbar onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && !isAuthPage && <Navbar onOpenCreateModal={onOpenCreateModal} />}
 
       <main
         className={
-          isFullBleedPublic || isSidebarPortal
-            ? 'flex-1 w-full'
-            : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8'
+          isFullBleedPublic || isSidebarPortal || isAuthPage
+            ? `flex-1 w-full ${!isSidebarPortal && !isAuthPage ? 'pb-16 md:pb-0' : ''}`
+            : 'flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-8 pb-24 md:pb-8'
         }
       >
         {children}
@@ -54,7 +55,7 @@ function AppShell({
         />
       )}
 
-      {!isSidebarPortal && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && !isAuthPage && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
     </>
   );
 }
@@ -93,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/logo.jpg" />
         <link rel="manifest" href="/manifest.json" />
       </head>
-      <body className="bg-white min-h-screen flex flex-col pb-16 md:pb-0 text-[#170D45]">
+      <body className="bg-white min-h-screen flex flex-col text-[#170D45]">
         <AppProvider>
           <AppShell
             onOpenCreateModal={() => setIsCreateModalOpen(true)}
