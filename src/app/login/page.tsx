@@ -127,10 +127,7 @@ export default function LoginPage() {
           (acc) => acc.badge === roleParam || acc.user.activeWorkspace === roleParam
         );
         if (matched) {
-          setMode('SIGN_IN');
-          setSignInMethod('EMAIL');
-          setEmail(matched.email);
-          setPassword(matched.password);
+          setSelectedRoles([matched.user.activeWorkspace]);
         }
       }
     }
@@ -279,9 +276,9 @@ export default function LoginPage() {
          =================================================== */}
       <aside className="hidden lg:flex lg:w-[40%] xl:w-[38%] shrink-0 bg-[#150B42] text-white flex-col justify-between p-10 xl:p-12">
         <Link href="/" className="inline-flex items-center gap-2.5 self-start">
-          <span className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#2563EB] via-[#38BDF8] to-[#818CF8] flex items-center justify-center font-black text-sm text-white shadow-inner">
-            TD
-          </span>
+          <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+          </div>
           <span className="text-[18px] font-bold tracking-tight text-white">Tax Destinations</span>
         </Link>
 
@@ -330,9 +327,9 @@ export default function LoginPage() {
          =================================================== */}
       <header className="lg:hidden bg-[#150B42] text-white px-5 py-4 flex items-center justify-between shrink-0">
         <Link href="/" className="inline-flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#2563EB] via-[#38BDF8] to-[#818CF8] flex items-center justify-center font-black text-xs text-white">
-            TD
-          </span>
+          <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+          </div>
           <span className="text-[16px] font-bold tracking-tight text-white">Tax Destinations</span>
         </Link>
       </header>
@@ -342,6 +339,13 @@ export default function LoginPage() {
          =================================================== */}
       <main className="flex-1 flex items-center justify-center p-5 sm:p-10 pb-10">
         <div className="w-full max-w-[440px]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D28D9] hover:underline mb-4"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to home</span>
+          </Link>
           {nextPath && !infoMsg && !errorMsg && (
             <div className="mb-4 px-4 py-3 rounded-xl bg-[#F3EEFF] border border-[#DDD6FE] text-[#4C1D95] text-xs font-semibold">
               Sign in or create an account to open{' '}
