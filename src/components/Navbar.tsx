@@ -2,8 +2,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
+import { getWorkspaceRoute } from '../lib/workspaceRoutes';
 import { WorkspaceRole } from '../types';
 import { CandidateAvatar } from './Illustrations';
 import {
@@ -64,6 +65,7 @@ const WORKSPACE_CONFIG: Record<WorkspaceRole, {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const { currentUser, isAuthenticated, activeWorkspace, switchWorkspace, switchSubscriptionTier, logout } = useApp();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -81,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
         const tab = params.get('tab');
         if (tab) {
           setDashboardTab(tab.toUpperCase());
-        } else if (pathname === '/dashboard') {
+        } else if (pathname === '/candidate' || pathname === '/dashboard') {
           setDashboardTab('APPLICATIONS');
         }
       }
@@ -129,53 +131,53 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
           return [
             { href: '/', label: 'Home', key: 'HOME' },
             { href: '/jobs', label: 'Find jobs', key: 'FIND_JOBS' },
-            { href: '/dashboard?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
-            { href: '/dashboard?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
-            { href: '/dashboard?tab=INBOX', label: 'Messages', key: 'INBOX' },
+            { href: '/candidate?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
+            { href: '/candidate?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
+            { href: '/candidate?tab=INBOX', label: 'Messages', key: 'INBOX' },
           ];
         }
         return [
           { href: '/jobs', label: 'Find jobs', key: 'FIND_JOBS' },
-          { href: '/dashboard?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
-          { href: '/dashboard?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
-          { href: '/dashboard?tab=INBOX', label: 'Messages', key: 'INBOX' },
+          { href: '/candidate?tab=APPLICATIONS', label: 'Applications', key: 'APPLICATIONS' },
+          { href: '/candidate?tab=PROFILE', label: 'My profile', key: 'PROFILE' },
+          { href: '/candidate?tab=INBOX', label: 'Messages', key: 'INBOX' },
         ];
       case 'RECRUITER':
         return [
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/directory', label: 'Candidate Profiles', key: 'DIRECTORY' },
           { href: '/jobs', label: 'Jobs', key: 'JOBS' },
-          { href: '/dashboard', label: 'Recruiter Workspace', key: 'DASHBOARD' },
+          { href: '/recruiter', label: 'Recruiter Portal', key: 'DASHBOARD' },
         ];
       case 'PROFESSIONAL':
         return [
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/jobs', label: 'Opportunities', key: 'JOBS' },
           { href: '/directory', label: 'Directory', key: 'DIRECTORY' },
-          { href: '/dashboard', label: 'My Workspace', key: 'DASHBOARD' },
+          { href: '/professional', label: 'Professional Portal', key: 'DASHBOARD' },
         ];
       case 'COMPANY_BUYER':
         return [
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/companies', label: 'Companies', key: 'COMPANIES' },
-          { href: '/dashboard', label: 'Buyer Workspace', key: 'DASHBOARD' },
+          { href: '/buyer', label: 'Buyer Portal', key: 'DASHBOARD' },
         ];
       case 'COMPANY_SELLER':
         return [
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/companies', label: 'Buyer Mandates', key: 'COMPANIES' },
-          { href: '/dashboard', label: 'Seller Workspace', key: 'DASHBOARD' },
+          { href: '/seller', label: 'Seller Portal', key: 'DASHBOARD' },
         ];
       case 'CUSTOMER':
         return [
           { href: '/', label: 'Home', key: 'HOME' },
           { href: '/directory', label: 'Professionals', key: 'DIRECTORY' },
-          { href: '/dashboard', label: 'My Requests', key: 'DASHBOARD' },
+          { href: '/customer', label: 'Customer Portal', key: 'DASHBOARD' },
         ];
       default:
         return [
           { href: '/', label: 'Home', key: 'HOME' },
-          { href: '/dashboard', label: 'Workspace', key: 'DASHBOARD' },
+          { href: '/candidate', label: 'Portal', key: 'DASHBOARD' },
         ];
     }
   };
@@ -186,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
     if (isCandidatePortal) {
       if (link.key === 'HOME') return pathname === '/';
       if (link.key === 'FIND_JOBS') return pathname?.startsWith('/jobs');
-      if (pathname?.startsWith('/dashboard')) {
+      if (pathname?.startsWith('/candidate') || pathname?.startsWith('/dashboard')) {
         return dashboardTab === link.key;
       }
       return false;
@@ -292,6 +294,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
                           onClick={() => {
                             switchWorkspace(roleKey);
                             setIsDropdownOpen(false);
+                            router.push(getWorkspaceRoute(roleKey));
                           }}
                           className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs hover:bg-[#F6F4FE] transition-colors ${
                             isSelected ? 'bg-[#F6F4FE] font-extrabold text-[#170D45]' : 'text-[#4B4A62] font-medium'

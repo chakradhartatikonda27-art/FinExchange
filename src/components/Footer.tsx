@@ -83,7 +83,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
               <li><Link href={isAuthenticated ? '/jobs' : '/login?next=/jobs&role=CANDIDATE'} className="hover:text-white transition-colors">Jobs</Link></li>
               <li><Link href={isAuthenticated ? '/directory' : '/login?next=/directory&role=CUSTOMER'} className="hover:text-white transition-colors">Professionals</Link></li>
               <li><Link href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'} className="hover:text-white transition-colors">Companies</Link></li>
-              <li><Link href={isAuthenticated ? '/dashboard#network-hub' : '/login?next=/dashboard'} className="hover:text-white transition-colors">Network</Link></li>
+              <li><Link href={isAuthenticated ? '/candidate' : '/login?next=/candidate&role=CANDIDATE'} className="hover:text-white transition-colors">My Portal</Link></li>
             </ul>
           </div>
 
@@ -92,10 +92,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
             <h3 className="font-bold text-white text-xs">Post</h3>
             <ul className="space-y-2 text-[#9E97C2]">
               <li>
-                <Link href={isAuthenticated ? '/jobs?action=post' : '/login?next=/dashboard&role=RECRUITER'} className="hover:text-white transition-colors">A job</Link>
+                <Link href={isAuthenticated ? '/recruiter' : '/login?next=/recruiter&role=RECRUITER'} className="hover:text-white transition-colors">A job</Link>
               </li>
               <li>
-                <Link href={isAuthenticated ? '/companies?action=sell' : '/login?next=/dashboard&role=COMPANY_SELLER'} className="hover:text-white transition-colors">A company</Link>
+                <Link href={isAuthenticated ? '/seller' : '/login?next=/seller&role=COMPANY_SELLER'} className="hover:text-white transition-colors">A company</Link>
               </li>
               <li>
                 <Link href="/login?role=PROFESSIONAL" className="hover:text-white transition-colors">A profile</Link>

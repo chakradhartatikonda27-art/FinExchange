@@ -344,7 +344,7 @@ export default function HomePage() {
             <button
               onClick={() => {
                 if (!isAuthenticated) {
-                  goToLogin('/dashboard');
+                  goToLogin('/recruiter');
                   return;
                 }
                 setIsQuickPostOpen(true);
@@ -932,7 +932,7 @@ export default function HomePage() {
               <button
                 onClick={() => {
                   if (!isAuthenticated) {
-                    goToLogin('/dashboard', 'COMPANY_SELLER');
+                    goToLogin('/seller', 'COMPANY_SELLER');
                     return;
                   }
                   setIsSellWizardOpen(true);
@@ -1061,7 +1061,7 @@ export default function HomePage() {
               <button
                 onClick={() => {
                   if (!isAuthenticated) {
-                    goToLogin('/dashboard');
+                    goToLogin('/recruiter');
                     return;
                   }
                   setIsQuickPostOpen(true);

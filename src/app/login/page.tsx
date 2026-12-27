@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
+import { getWorkspaceRoute } from '../../lib/workspaceRoutes';
 import { WorkspaceRole } from '../../types';
 import {
   Briefcase,
@@ -142,7 +143,11 @@ export default function LoginPage() {
   const navigateForWorkspace = (workspace: WorkspaceRole, userId?: string) => {
     if (workspace === 'CANDIDATE') {
       if (userId && !hasProfileForUser(userId)) {
-        router.push('/dashboard?tab=CREATE_PROFILE');
+        router.push('/candidate?tab=CREATE_PROFILE');
+        return;
+      }
+      if (nextPath && nextPath.startsWith('/candidate')) {
+        router.push(nextPath);
         return;
       }
       router.push(nextPath && nextPath.startsWith('/jobs') ? nextPath : '/jobs');
@@ -165,7 +170,7 @@ export default function LoginPage() {
         return;
       }
     }
-    router.push('/dashboard');
+    router.push(getWorkspaceRoute(workspace));
   };
 
   const handleEmailSignIn = (e: React.FormEvent) => {

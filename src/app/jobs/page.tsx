@@ -131,10 +131,10 @@ export default function JobsPage() {
       setStatusNotice({
         type: 'info',
         text: 'Create your profile and upload your resume first before applying.',
-        actionHref: '/dashboard?tab=CREATE_PROFILE',
+        actionHref: '/candidate?tab=CREATE_PROFILE',
         actionLabel: 'Create profile'
       });
-      router.push('/dashboard?tab=CREATE_PROFILE');
+      router.push('/candidate?tab=CREATE_PROFILE');
       return;
     }
 
@@ -143,7 +143,7 @@ export default function JobsPage() {
       setStatusNotice({
         type: 'success',
         text: `Applied to "${job.title}". You can inspect the full JD or track it in My applications.`,
-        actionHref: '/dashboard?tab=APPLICATIONS',
+        actionHref: '/candidate?tab=APPLICATIONS',
         actionLabel: 'My applications'
       });
     }
@@ -259,7 +259,7 @@ export default function JobsPage() {
               <span className="font-bold text-[#0E7A56]">
                 You applied to this job — viewing full JD below.
               </span>
-              <Link href="/dashboard?tab=APPLICATIONS" className="font-bold text-[#532BE2] hover:underline shrink-0">
+              <Link href="/candidate?tab=APPLICATIONS" className="font-bold text-[#532BE2] hover:underline shrink-0">
                 My applications
               </Link>
             </div>
@@ -424,7 +424,7 @@ export default function JobsPage() {
                 {isAuthenticated ? currentUser.fullName : 'Job Seeker'}
               </p>
               <Link
-                href={isAuthenticated ? '/dashboard?tab=PROFILE' : '/login?role=CANDIDATE'}
+                href={isAuthenticated ? '/candidate?tab=PROFILE' : '/login?role=CANDIDATE'}
                 className="text-[11px] font-bold text-[#532BE2] hover:underline block mt-0.5"
               >
                 {isAuthenticated ? 'View profile' : 'Sign in to apply'}
@@ -514,7 +514,7 @@ export default function JobsPage() {
                 Your profile is {candidateProfileCompletion.percent}% complete (not 100%). Complete mandatory fields &amp; upload resume to apply.
               </span>
               <Link
-                href="/dashboard?tab=CREATE_PROFILE"
+                href="/candidate?tab=CREATE_PROFILE"
                 className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold shrink-0"
               >
                 Complete profile ({candidateProfileCompletion.percent}%)
@@ -653,7 +653,7 @@ export default function JobsPage() {
             <div className="pt-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-extrabold text-[#170D45]">Recently applied</h2>
-                <Link href="/dashboard?tab=APPLICATIONS" className="text-xs font-bold text-[#532BE2] hover:underline">
+                <Link href="/candidate?tab=APPLICATIONS" className="text-xs font-bold text-[#532BE2] hover:underline">
                   View all
                 </Link>
               </div>

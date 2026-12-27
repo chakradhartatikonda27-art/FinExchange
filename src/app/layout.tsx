@@ -25,7 +25,7 @@ function AppShell({
 
   const handleGuardedCreateModal = () => {
     if (!isAuthenticated) {
-      router.push('/login?next=/dashboard');
+      router.push('/login');
       return;
     }
     onOpenCreateModal();
@@ -33,7 +33,7 @@ function AppShell({
 
   const handleGuardedQuickPost = () => {
     if (!isAuthenticated) {
-      router.push('/login?next=/dashboard');
+      router.push('/login');
       return;
     }
     onOpenQuickPost();
@@ -44,12 +44,11 @@ function AppShell({
   const isFullBleedPublic = isHomePage || pathname === '/companies' || pathname === '/directory';
   const isSidebarPortal =
     isAuthenticated &&
-    (activeWorkspace === 'RECRUITER' ||
-      activeWorkspace === 'PROFESSIONAL' ||
-      activeWorkspace === 'COMPANY_BUYER' ||
-      activeWorkspace === 'COMPANY_SELLER' ||
-      activeWorkspace === 'CUSTOMER') &&
-    pathname === '/dashboard';
+    (pathname === '/recruiter' ||
+      pathname === '/professional' ||
+      pathname === '/buyer' ||
+      pathname === '/seller' ||
+      pathname === '/customer');
 
   return (
     <>
@@ -91,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     } else if (option === 'BUY_COMPANY') {
       window.location.href = '/companies?action=buy';
     } else if (option === 'SERVICE_REQUIREMENT') {
-      window.location.href = '/dashboard?networkTab=REQUIREMENTS#network-hub';
+      window.location.href = '/customer';
     } else {
       window.location.href = '/directory?action=register';
     }

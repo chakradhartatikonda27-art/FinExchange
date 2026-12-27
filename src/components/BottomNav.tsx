@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '../context/AppContext';
+import { getWorkspaceRoute } from '../lib/workspaceRoutes';
 import { Home, Briefcase, Building2, UserCheck, Plus, LayoutDashboard, LogIn, Users, MessageSquare, User } from 'lucide-react';
 
 interface BottomNavProps {
@@ -70,7 +71,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
       case 'CANDIDATE':
         return {
           second: { href: '/jobs', icon: Briefcase, label: 'Jobs' },
-          fourth: { href: '/dashboard', icon: LayoutDashboard, label: 'Applied' },
+          fourth: { href: '/candidate', icon: LayoutDashboard, label: 'Applied' },
           showCreate: false
         };
       case 'RECRUITER':
@@ -138,10 +139,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </Link>
 
           <Link
-            href="/dashboard?tab=APPLICATIONS"
+            href="/candidate?tab=APPLICATIONS"
             onClick={() => dispatchCandidateTab('APPLICATIONS')}
             className={`flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-              pathname?.startsWith('/dashboard') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+              pathname?.startsWith('/candidate') || pathname?.startsWith('/dashboard') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
             }`}
           >
             <LayoutDashboard className="w-5 h-5 mb-0.5" />
@@ -149,7 +150,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </Link>
 
           <Link
-            href="/dashboard?tab=INBOX"
+            href="/candidate?tab=INBOX"
             onClick={() => dispatchCandidateTab('INBOX')}
             className="flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium hover:text-[#532BE2]"
           >
@@ -158,7 +159,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </Link>
 
           <Link
-            href="/dashboard?tab=PROFILE"
+            href="/candidate?tab=PROFILE"
             onClick={() => dispatchCandidateTab('PROFILE')}
             className="flex flex-col items-center justify-center py-1.5 px-2 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium hover:text-[#532BE2]"
           >
@@ -227,13 +228,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
         </Link>
 
         <Link
-          href="/dashboard"
+          href={getWorkspaceRoute(activeWorkspace)}
           className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-            pathname?.startsWith('/dashboard') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
+            pathname?.startsWith(getWorkspaceRoute(activeWorkspace)) ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
           }`}
         >
           <LayoutDashboard className="w-5 h-5 mb-0.5" />
-          <span>Workspace</span>
+          <span>Portal</span>
         </Link>
       </div>
     </div>
