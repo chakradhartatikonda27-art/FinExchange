@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useApp } from '../../context/AppContext';
+import { useApp, getCandidateProfileCompletion } from '../../context/AppContext';
 import { CentralInbox } from '../../components/CentralInbox';
 import { CandidateAvatar } from '../../components/Illustrations';
 import { RecruiterPortal } from '../../components/RecruiterPortal';
@@ -12,6 +12,8 @@ import { SellerPortal } from '../../components/SellerPortal';
 import { CustomerPortal } from '../../components/CustomerPortal';
 import { PortalAuthGate } from '../../components/PortalAuthGate';
 import {
+  CheckCircle2,
+  AlertCircle,
   FileText,
   Upload
 } from 'lucide-react';
@@ -28,6 +30,7 @@ export default function DashboardPage() {
     applications,
     withdrawApplication,
     candidateProfile,
+    candidateProfileCompletion,
     isCandidateProfileComplete,
     updateCandidateProfile
   } = useApp();
@@ -37,6 +40,8 @@ export default function DashboardPage() {
   const [profileDraft, setProfileDraft] = useState(candidateProfile);
   const [profileError, setProfileError] = useState('');
   const [profileSavedNotice, setProfileSavedNotice] = useState('');
+
+  const draftCompletion = getCandidateProfileCompletion(profileDraft);
 
   useEffect(() => {
     setProfileDraft(candidateProfile);
@@ -152,17 +157,17 @@ export default function DashboardPage() {
   const handleSaveCandidateProfile = (e: React.FormEvent) => {
     e.preventDefault();
     setProfileError('');
-    if (!profileDraft.fullName.trim() || !profileDraft.course.trim()) {
-      setProfileError('Please fill in your full name and qualification course.');
-      return;
-    }
-    if (!profileDraft.resumeFileName.trim()) {
-      setProfileError('Please upload your resume before saving your profile.');
-      return;
-    }
+    const completion = getCandidateProfileCompletion(profileDraft);
     updateCandidateProfile(profileDraft);
+    if (!completion.isComplete) {
+      setProfileSavedNotice('');
+      setProfileError(
+        `Your profile is ${completion.percent}% complete (not 100%). Missing mandatory fields: ${completion.missingFields.join(', ')}.`
+      );
+      return;
+    }
     setIsEditingProfile(false);
-    setProfileSavedNotice('Profile and resume saved. You can now apply for jobs.');
+    setProfileSavedNotice('100% profile completed! Your profile and resume are saved. You can now apply for jobs.');
   };
 
   const handleCertificateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -275,10 +280,25 @@ export default function DashboardPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 gap-3">
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-[11px] font-bold">
-                      {app.recruiterStatusLabel || 'Applied'}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between pt-1 gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-[11px] font-bold">
+                        {app.recruiterStatusLabel || 'Applied'}
+                      </span>
+                      {app.resumeDownloadedByRecruiter ? (
+                        <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#EFEAFE] text-[#532BE2] text-[11px] font-bold">
+                          <FileText className="w-3 h-3 shrink-0" />
+                          <span>
+                            Resume picked up / downloaded by recruiter
+                            {app.resumeDownloadedAt ? ` (${app.resumeDownloadedAt})` : ''}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#F6F4FE] text-[#5D5B76] text-[11px] font-semibold">
+                          <span>Resume shared</span>
+                        </span>
+                      )}
+                    </div>
 
                     <div className="flex items-center space-x-3">
                       <Link
@@ -452,6 +472,57 @@ export default function DashboardPage() {
               </Link>
             </div>
           )}
+          {/* Profile Completion Card */}
+          <div
+            className={`rounded-2xl border p-4 space-y-2.5 ${
+              candidateProfileCompletion.isComplete
+                ? 'bg-[#D9F3E9]/60 border-[#A7E6CE]'
+                : 'bg-amber-50 border-amber-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`inline-flex items-center space-x-1.5 text-xs font-extrabold ${
+                  candidateProfileCompletion.isComplete ? 'text-[#0E7A56]' : 'text-amber-900'
+                }`}
+              >
+                {candidateProfileCompletion.isComplete ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                )}
+                <span>
+                  {candidateProfileCompletion.isComplete
+                    ? '100% profile completed'
+                    : `Profile completion: ${candidateProfileCompletion.percent}% (not 100%)`}
+                </span>
+              </span>
+              <span
+                className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                  candidateProfileCompletion.isComplete
+                    ? 'bg-[#0E9F6E] text-white'
+                    : 'bg-amber-200/80 text-amber-900'
+                }`}
+              >
+                {candidateProfileCompletion.percent}%
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/80 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  candidateProfileCompletion.isComplete ? 'bg-[#0E9F6E]' : 'bg-amber-500'
+                }`}
+                style={{ width: `${candidateProfileCompletion.percent}%` }}
+              />
+            </div>
+            {!candidateProfileCompletion.isComplete && (
+              <p className="text-[11px] font-semibold text-amber-900">
+                Your profile is not 100% complete yet. Missing mandatory fields:{' '}
+                <strong>{candidateProfileCompletion.missingFields.join(', ')}</strong>. Complete your profile to apply for jobs.
+              </p>
+            )}
+          </div>
+
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 flex items-center justify-between gap-3 shadow-card">
             <div className="flex items-center space-x-3.5 min-w-0">
               <CandidateAvatar className="w-12 h-12" />
@@ -525,7 +596,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-            <h2 className="text-xs font-extrabold text-[#170D45]">Skills</h2>
+            <h2 className="text-xs font-extrabold text-[#170D45]">
+              Skills <span className="text-rose-600">*</span>
+            </h2>
             <div className="flex flex-wrap gap-2">
               {candidateProfile.skills.map(skill => (
                 <span
@@ -554,7 +627,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-            <h2 className="text-xs font-extrabold text-[#170D45]">Resume</h2>
+            <h2 className="text-xs font-extrabold text-[#170D45]">
+              Resume <span className="text-rose-600">*</span>
+            </h2>
             <div className="bg-[#F6F4FE] rounded-xl px-4 py-3 flex items-center space-x-2.5 text-xs font-bold text-[#170D45]">
               <FileText className="w-4 h-4 text-[#532BE2] shrink-0" />
               <span>{candidateProfile.resumeFileName}</span>
@@ -566,11 +641,55 @@ export default function DashboardPage() {
       {/* SCREEN 4: CREATE / EDIT YOUR PROFILE */}
       {candidateSubTab === 'PROFILE' && isEditingProfile && (
         <form onSubmit={handleSaveCandidateProfile} className="max-w-[560px] mx-auto space-y-4">
-          {!isCandidateProfileComplete && (
-            <div className="bg-[#F6F4FE] rounded-2xl border border-[#DDD6FB] p-4 text-xs font-bold text-[#170D45]">
-              Create your profile and upload your resume first to start applying for jobs.
+          <div
+            className={`rounded-2xl border p-4 space-y-2.5 ${
+              draftCompletion.isComplete
+                ? 'bg-[#D9F3E9]/60 border-[#A7E6CE]'
+                : 'bg-amber-50 border-amber-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`inline-flex items-center space-x-1.5 text-xs font-extrabold ${
+                  draftCompletion.isComplete ? 'text-[#0E7A56]' : 'text-amber-900'
+                }`}
+              >
+                {draftCompletion.isComplete ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                )}
+                <span>
+                  {draftCompletion.isComplete
+                    ? '100% profile completed — ready to save & apply'
+                    : `Profile completion: ${draftCompletion.percent}% (not 100%)`}
+                </span>
+              </span>
+              <span
+                className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                  draftCompletion.isComplete
+                    ? 'bg-[#0E9F6E] text-white'
+                    : 'bg-amber-200/80 text-amber-900'
+                }`}
+              >
+                {draftCompletion.percent}%
+              </span>
             </div>
-          )}
+            <div className="w-full h-2 rounded-full bg-white/80 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  draftCompletion.isComplete ? 'bg-[#0E9F6E]' : 'bg-amber-500'
+                }`}
+                style={{ width: `${draftCompletion.percent}%` }}
+              />
+            </div>
+            {!draftCompletion.isComplete && (
+              <p className="text-[11px] font-semibold text-amber-900">
+                Your profile is not 100%. Missing mandatory fields:{' '}
+                <strong>{draftCompletion.missingFields.join(', ')}</strong>.
+              </p>
+            )}
+          </div>
 
           {profileError && (
             <div className="bg-rose-50 rounded-2xl border border-rose-200 p-4 text-xs font-bold text-rose-700">
@@ -593,7 +712,9 @@ export default function DashboardPage() {
             <h2 className="text-xs font-extrabold text-[#170D45]">Contact</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">Full name</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  Full name <span className="text-rose-600">*</span>
+                </label>
                 <input
                   type="text"
                   value={profileDraft.fullName}
@@ -602,7 +723,9 @@ export default function DashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">Phone number</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  Phone number <span className="text-rose-600">*</span>
+                </label>
                 <input
                   type="tel"
                   value={profileDraft.phone}
@@ -611,7 +734,9 @@ export default function DashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">Email</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  Email <span className="text-rose-600">*</span>
+                </label>
                 <input
                   type="email"
                   value={profileDraft.email}
@@ -620,7 +745,9 @@ export default function DashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">City</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  City <span className="text-rose-600">*</span>
+                </label>
                 <input
                   type="text"
                   value={profileDraft.city}
@@ -673,7 +800,9 @@ export default function DashboardPage() {
             <h2 className="text-xs font-extrabold text-[#170D45]">Qualification</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">Course</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  Course <span className="text-rose-600">*</span>
+                </label>
                 <select
                   value={profileDraft.course}
                   onChange={e => setProfileDraft({ ...profileDraft, course: e.target.value })}
@@ -689,7 +818,9 @@ export default function DashboardPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#170D45] mb-1">Experience</label>
+                <label className="block text-[11px] font-bold text-[#170D45] mb-1">
+                  Experience <span className="text-rose-600">*</span>
+                </label>
                 <select
                   value={profileDraft.experience}
                   onChange={e => setProfileDraft({ ...profileDraft, experience: e.target.value })}
@@ -715,7 +846,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-            <h2 className="text-xs font-extrabold text-[#170D45]">Skills</h2>
+            <h2 className="text-xs font-extrabold text-[#170D45]">
+              Skills <span className="text-rose-600">*</span>
+            </h2>
             <div className="flex flex-wrap gap-2">
               {ALL_SKILL_CHIPS.map(skill => {
                 const isActive = profileDraft.skills.includes(skill);
@@ -756,7 +889,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 space-y-3 shadow-card">
-            <h2 className="text-xs font-extrabold text-[#170D45]">Resume</h2>
+            <h2 className="text-xs font-extrabold text-[#170D45]">
+              Resume <span className="text-rose-600">*</span>
+            </h2>
             {profileDraft.resumeFileName && (
               <div className="text-[11px] font-bold bg-[#F6F4FE] text-[#170D45] px-3 py-1.5 rounded-lg inline-block">
                 Selected: {profileDraft.resumeFileName}

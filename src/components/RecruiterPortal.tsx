@@ -83,6 +83,7 @@ export const RecruiterPortal: React.FC = () => {
     duplicateJob,
     applications,
     updateApplicationStage,
+    markResumeDownloaded,
     professionals,
     savedCandidateIds,
     toggleSaveCandidate,
@@ -205,7 +206,10 @@ export const RecruiterPortal: React.FC = () => {
       .toUpperCase();
   };
 
-  const handleDownloadResume = (name: string) => {
+  const handleDownloadResume = (name: string, appId?: string) => {
+    if (appId) {
+      markResumeDownloaded(appId);
+    }
     if (typeof window === 'undefined') return;
     const blob = new Blob([`${name}\nVerified Finance & Tax Candidate Resume\nDownloaded via Tax Destinations Recruiter Portal.`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -214,7 +218,7 @@ export const RecruiterPortal: React.FC = () => {
     a.download = `${name.replace(/\s+/g, '_')}_Resume.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Downloaded resume for ${name}`);
+    showToast(`Downloaded resume for ${name}${appId ? ' — shown to candidate' : ''}`);
   };
 
   const handleSendMessage = (targetId: string, recipientName: string, isCandidateTab = false) => {
@@ -1376,17 +1380,25 @@ export const RecruiterPortal: React.FC = () => {
                           <FileText className="w-4 h-4 text-[#532BE2] shrink-0" />
                           <span className="truncate">{activeApplicant.resumeFileName || 'Resume.pdf'}</span>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDownloadResume(
-                              activeApplicant.resumeFileName || activeApplicant.applicantName
-                            )
-                          }
-                          className="font-bold text-[#532BE2] hover:underline shrink-0 ml-2"
-                        >
-                          Download
-                        </button>
+                        <div className="flex items-center space-x-2 shrink-0 ml-2">
+                          {activeApplicant.resumeDownloadedByRecruiter && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#D9F3E9] text-[#0E7A56] text-[10px] font-bold">
+                              Picked up
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleDownloadResume(
+                                activeApplicant.resumeFileName || activeApplicant.applicantName,
+                                activeApplicant.id
+                              )
+                            }
+                            className="font-bold text-[#532BE2] hover:underline"
+                          >
+                            {activeApplicant.resumeDownloadedByRecruiter ? 'Download again' : 'Download'}
+                          </button>
+                        </div>
                       </div>
                     </div>
 

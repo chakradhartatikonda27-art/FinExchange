@@ -16,7 +16,8 @@ import {
   Check,
   ArrowLeft,
   PlusCircle,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Users
 } from 'lucide-react';
 
 const CITY_OPTIONS = ['Hyderabad', 'Chennai', 'Mumbai', 'Bengaluru'] as const;
@@ -30,6 +31,7 @@ export default function JobsPage() {
     savedJobIds,
     toggleSaveJob,
     applyForJob,
+    candidateProfileCompletion,
     isCandidateProfileComplete,
     currentUser,
     isAuthenticated,
@@ -171,12 +173,14 @@ export default function JobsPage() {
   // ==========================================================
   // SCREEN 3: JOB DETAIL VIEW (Inline with "← All jobs")
   // ==========================================================
-  if (detailJob) {
-    const isSaved = savedJobIds.includes(detailJob.id);
-    const isApplied = isJobApplied(detailJob.id);
-    const shortCity = detailJob.location.split('(')[0].trim();
-    const expLabel = detailJob.minExperienceYears === 0 ? 'Fresher' : `${detailJob.minExperienceYears}+ years`;
-    const payLabel = formatCompactSalary(detailJob.salaryDisplay);
+  const activeDetailJob = detailJob ? jobs.find(j => j.id === detailJob.id) || detailJob : null;
+
+  if (activeDetailJob) {
+    const isSaved = savedJobIds.includes(activeDetailJob.id);
+    const isApplied = isJobApplied(activeDetailJob.id);
+    const shortCity = activeDetailJob.location.split('(')[0].trim();
+    const expLabel = activeDetailJob.minExperienceYears === 0 ? 'Fresher' : `${activeDetailJob.minExperienceYears}+ years`;
+    const payLabel = formatCompactSalary(activeDetailJob.salaryDisplay);
 
     return (
       <div className="max-w-[600px] mx-auto space-y-4 pb-24">
@@ -192,11 +196,11 @@ export default function JobsPage() {
         <div className="bg-white rounded-2xl border border-[#E7E5F2] p-5 sm:p-6 space-y-4 shadow-card">
           <div className="space-y-1.5">
             <h1 className="text-xl font-extrabold text-[#170D45] tracking-tight">
-              {detailJob.title}
+              {activeDetailJob.title}
             </h1>
             <div className="flex items-center space-x-1.5 text-xs font-semibold text-[#5D5B76]">
-              <span>{detailJob.companyName}</span>
-              {detailJob.verificationStatus === 'VERIFIED' && (
+              <span>{activeDetailJob.companyName}</span>
+              {activeDetailJob.verificationStatus === 'VERIFIED' && (
                 <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#0E9F6E] text-white shrink-0">
                   <ShieldCheck className="w-2.5 h-2.5" />
                 </span>
@@ -214,6 +218,13 @@ export default function JobsPage() {
               <MapPin className="w-3.5 h-3.5 text-[#7A7792]" />
               <span>{shortCity}</span>
             </span>
+            <span className="flex items-center space-x-1.5 font-bold text-[#532BE2]">
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {activeDetailJob.applicationsCount}{' '}
+                {activeDetailJob.applicationsCount === 1 ? 'candidate' : 'candidates'} applied
+              </span>
+            </span>
           </div>
 
           <div className="pt-4 border-t border-[#F0EEF8] grid grid-cols-2 sm:flex sm:items-center gap-2.5">
@@ -224,7 +235,7 @@ export default function JobsPage() {
               </span>
             ) : (
               <button
-                onClick={() => handleApplyAction(detailJob)}
+                onClick={() => handleApplyAction(activeDetailJob)}
                 className="px-6 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white text-sm sm:text-xs font-bold shadow-xs transition-colors touch-manipulation"
               >
                 Apply
@@ -232,7 +243,7 @@ export default function JobsPage() {
             )}
 
             <button
-              onClick={() => toggleSaveJob(detailJob.id)}
+              onClick={() => toggleSaveJob(activeDetailJob.id)}
               className={`px-5 py-2.5 min-h-[46px] sm:min-h-0 sm:py-2 rounded-xl sm:rounded-full border text-sm sm:text-xs font-bold transition-colors touch-manipulation ${
                 isSaved
                   ? 'border-[#532BE2] text-[#532BE2] bg-[#F6F4FE]'
@@ -259,11 +270,11 @@ export default function JobsPage() {
         <div className="bg-white rounded-2xl border border-[#E7E5F2] p-6 space-y-5 shadow-card">
           <div className="space-y-2.5">
             <h2 className="text-sm font-extrabold text-[#170D45]">Job description</h2>
-            <p className="text-xs text-[#4B4A62] leading-relaxed">{detailJob.description}</p>
+            <p className="text-xs text-[#4B4A62] leading-relaxed">{activeDetailJob.description}</p>
 
-            {detailJob.responsibilities && detailJob.responsibilities.length > 0 && (
+            {activeDetailJob.responsibilities && activeDetailJob.responsibilities.length > 0 && (
               <ul className="list-disc pl-4 space-y-1 text-xs text-[#4B4A62] pt-1">
-                {detailJob.responsibilities.map((item, idx) => (
+                {activeDetailJob.responsibilities.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
@@ -273,19 +284,26 @@ export default function JobsPage() {
           <div className="divide-y divide-[#F0EEF8] text-xs border-t border-[#F0EEF8]">
             <div className="py-2.5 flex items-center">
               <span className="w-32 text-[#5D5B76] shrink-0">Job type</span>
-              <span className="font-bold text-[#170D45]">{detailJob.jobType}</span>
+              <span className="font-bold text-[#170D45]">{activeDetailJob.jobType}</span>
             </div>
             <div className="py-2.5 flex items-center">
               <span className="w-32 text-[#5D5B76] shrink-0">Qualification</span>
-              <span className="font-bold text-[#170D45]">{detailJob.qualification.join(', ')}</span>
+              <span className="font-bold text-[#170D45]">{activeDetailJob.qualification.join(', ')}</span>
             </div>
             <div className="py-2.5 flex items-center">
               <span className="w-32 text-[#5D5B76] shrink-0">Location</span>
-              <span className="font-bold text-[#170D45]">{detailJob.location}</span>
+              <span className="font-bold text-[#170D45]">{activeDetailJob.location}</span>
             </div>
             <div className="py-2.5 flex items-center">
               <span className="w-32 text-[#5D5B76] shrink-0">Posted</span>
-              <span className="font-bold text-[#170D45]">{detailJob.postedAt}</span>
+              <span className="font-bold text-[#170D45]">{activeDetailJob.postedAt}</span>
+            </div>
+            <div className="py-2.5 flex items-center">
+              <span className="w-32 text-[#5D5B76] shrink-0">Applications</span>
+              <span className="font-bold text-[#532BE2]">
+                {activeDetailJob.applicationsCount}{' '}
+                {activeDetailJob.applicationsCount === 1 ? 'candidate' : 'candidates'} applied
+              </span>
             </div>
           </div>
         </div>
@@ -491,15 +509,15 @@ export default function JobsPage() {
           )}
 
           {isAuthenticated && activeWorkspace === 'CANDIDATE' && !isCandidateProfileComplete && (
-            <div className="rounded-2xl border border-[#DDD6FB] bg-[#F6F4FE] px-4 py-3 flex items-center justify-between gap-3 text-xs">
-              <span className="font-bold text-[#170D45]">
-                Complete your profile and upload your resume before applying for jobs.
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+              <span className="font-bold text-amber-900">
+                Your profile is {candidateProfileCompletion.percent}% complete (not 100%). Complete mandatory fields &amp; upload resume to apply.
               </span>
               <Link
                 href="/dashboard?tab=CREATE_PROFILE"
                 className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold shrink-0"
               >
-                Create profile
+                Complete profile ({candidateProfileCompletion.percent}%)
               </Link>
             </div>
           )}
@@ -564,7 +582,16 @@ export default function JobsPage() {
                     </div>
 
                     <div className="pt-2 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-[#7A7792]">{job.postedAt}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7A7792]">
+                        <span>{job.postedAt}</span>
+                        <span>·</span>
+                        <span className="inline-flex items-center space-x-1 font-bold text-[#532BE2]">
+                          <Users className="w-3 h-3 shrink-0" />
+                          <span>
+                            {job.applicationsCount} {job.applicationsCount === 1 ? 'candidate' : 'candidates'} applied
+                          </span>
+                        </span>
+                      </div>
 
                       <div className="flex items-center space-x-2">
                         <button

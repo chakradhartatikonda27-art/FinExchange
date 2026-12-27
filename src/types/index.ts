@@ -331,6 +331,8 @@ export interface JobApplication {
   stage: ApplicationStage;
   status: 'SUBMITTED' | 'SHORTLISTED' | 'REJECTED' | 'HIRED';
   recruiterStatusLabel?: string;
+  resumeDownloadedByRecruiter?: boolean;
+  resumeDownloadedAt?: string;
 }
 
 export interface CompanyEnquiry {

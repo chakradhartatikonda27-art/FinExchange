@@ -100,10 +100,16 @@ interface AppContextType {
   applyForJob: (jobId: string, coverNote?: string) => boolean;
   withdrawApplication: (appId: string) => void;
   candidateProfile: CandidateProfile;
+  candidateProfileCompletion: {
+    percent: number;
+    missingFields: string[];
+    isComplete: boolean;
+  };
   isCandidateProfileComplete: boolean;
   hasProfileForUser: (userId: string) => boolean;
   updateCandidateProfile: (updated: CandidateProfile) => void;
   updateApplicationStage: (appId: string, stage: ApplicationStage) => void;
+  markResumeDownloaded: (appId: string) => void;
   submitCompanyEnquiry: (companyId: string, message: string, proposedPrice?: string) => boolean;
   submitTermSheet: (data: Partial<TermSheetLOI>) => TermSheetLOI;
   updateTermSheetStatus: (id: string, status: TermSheetLOI['status']) => void;
@@ -412,13 +418,31 @@ const createStarterProfileForUser = (user: User): CandidateProfile => ({
   resumeFileName: ''
 });
 
+export const getCandidateProfileCompletion = (
+  profile?: CandidateProfile | null
+): { percent: number; missingFields: string[]; isComplete: boolean } => {
+  const checks: { label: string; filled: boolean }[] = [
+    { label: 'Full name', filled: Boolean(profile?.fullName?.trim()) },
+    { label: 'Phone number', filled: Boolean(profile?.phone?.trim()) },
+    { label: 'Email', filled: Boolean(profile?.email?.trim()) },
+    { label: 'City', filled: Boolean(profile?.city?.trim()) },
+    { label: 'Qualification course', filled: Boolean(profile?.course?.trim()) },
+    { label: 'Experience', filled: Boolean(profile?.experience?.trim()) },
+    { label: 'Skills', filled: Boolean(profile?.skills && profile.skills.length > 0) },
+    { label: 'Resume', filled: Boolean(profile?.resumeFileName?.trim()) }
+  ];
+  const completedCount = checks.filter(c => c.filled).length;
+  const missingFields = checks.filter(c => !c.filled).map(c => c.label);
+  const percent = Math.round((completedCount / checks.length) * 100);
+  return {
+    percent,
+    missingFields,
+    isComplete: missingFields.length === 0
+  };
+};
+
 const checkProfileComplete = (profile?: CandidateProfile | null): boolean =>
-  Boolean(
-    profile &&
-      profile.fullName.trim() &&
-      profile.course.trim() &&
-      profile.resumeFileName.trim()
-  );
+  getCandidateProfileCompletion(profile).isComplete;
 
 const PUBLIC_GUEST_USER: User = {
   ...INITIAL_USER,
@@ -791,7 +815,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return checkProfileComplete(candidateProfilesMap[userId]);
   };
 
-  const isCandidateProfileComplete = checkProfileComplete(candidateProfile);
+  const candidateProfileCompletion = getCandidateProfileCompletion(candidateProfile);
+  const isCandidateProfileComplete = candidateProfileCompletion.isComplete;
 
   const updateCandidateProfile = (updated: CandidateProfile) => {
     setCandidateProfile(updated);
@@ -1363,6 +1388,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
+  const markResumeDownloaded = (appId: string) => {
+    setApplications(prev =>
+      prev.map(app =>
+        app.id === appId
+          ? {
+              ...app,
+              resumeDownloadedByRecruiter: true,
+              resumeDownloadedAt: 'Just now'
+            }
+          : app
+      )
+    );
+  };
+
   const submitCompanyEnquiry = (companyId: string, message: string, proposedPrice?: string): boolean => {
     const comp = companies.find(c => c.id === companyId);
     if (!comp) return false;
@@ -1832,10 +1871,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         applyForJob,
         withdrawApplication,
         candidateProfile,
+        candidateProfileCompletion,
         isCandidateProfileComplete,
         hasProfileForUser,
         updateCandidateProfile,
         updateApplicationStage,
+        markResumeDownloaded,
         submitCompanyEnquiry,
         submitTermSheet,
         updateTermSheetStatus,
