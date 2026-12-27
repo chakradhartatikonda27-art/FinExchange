@@ -116,9 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
     if (!isAuthenticated) {
       return [
         { href: '/', label: 'Home', key: 'HOME' },
-        { href: '/jobs', label: 'Jobs', key: 'JOBS' },
-        { href: '/directory', label: 'Professionals', key: 'PROFESSIONALS' },
-        { href: '/companies', label: 'Companies', key: 'COMPANIES' },
+        { href: '/login?next=/jobs&role=CANDIDATE', label: 'Jobs', key: 'JOBS' },
+        { href: '/login?next=/directory&role=CUSTOMER', label: 'Professionals', key: 'PROFESSIONALS' },
+        { href: '/login?next=/companies&role=COMPANY_BUYER', label: 'Companies', key: 'COMPANIES' },
         { href: '/#verification', label: 'Verification', key: 'VERIFICATION' },
       ];
     }

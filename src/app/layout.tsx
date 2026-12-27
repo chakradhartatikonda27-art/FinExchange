@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import './globals.css';
 import { AppProvider, useApp } from '../context/AppContext';
 import { Navbar } from '../components/Navbar';
@@ -20,7 +20,24 @@ function AppShell({
   onOpenQuickPost: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { isAuthenticated, activeWorkspace } = useApp();
+
+  const handleGuardedCreateModal = () => {
+    if (!isAuthenticated) {
+      router.push('/login?next=/dashboard');
+      return;
+    }
+    onOpenCreateModal();
+  };
+
+  const handleGuardedQuickPost = () => {
+    if (!isAuthenticated) {
+      router.push('/login?next=/dashboard');
+      return;
+    }
+    onOpenQuickPost();
+  };
 
   const isHomePage = pathname === '/';
   const isAuthPage = pathname === '/login';
@@ -36,7 +53,7 @@ function AppShell({
 
   return (
     <>
-      {!isSidebarPortal && !isAuthPage && <Navbar onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && !isAuthPage && <Navbar onOpenCreateModal={handleGuardedCreateModal} />}
 
       <main
         className={
@@ -50,12 +67,12 @@ function AppShell({
 
       {isHomePage && (
         <Footer
-          onOpenCreateModal={onOpenCreateModal}
-          onOpenQuickPost={onOpenQuickPost}
+          onOpenCreateModal={handleGuardedCreateModal}
+          onOpenQuickPost={handleGuardedQuickPost}
         />
       )}
 
-      {!isSidebarPortal && !isAuthPage && <BottomNav onOpenCreateModal={onOpenCreateModal} />}
+      {!isSidebarPortal && !isAuthPage && <BottomNav onOpenCreateModal={handleGuardedCreateModal} />}
     </>
   );
 }

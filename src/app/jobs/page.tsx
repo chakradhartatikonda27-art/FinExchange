@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import { PostJobModal } from '../../components/PostJobModal';
+import { PortalAuthGate } from '../../components/PortalAuthGate';
 import { CandidateAvatar } from '../../components/Illustrations';
 import { JobListing } from '../../types';
 import {
@@ -153,6 +154,19 @@ export default function JobsPage() {
   const featuredJobs = openJobs
     .filter(j => j.verificationStatus === 'VERIFIED')
     .slice(0, 3);
+
+  // ==========================================================
+  // AUTH GATE: Must be logged in before accessing Jobs Portal
+  // ==========================================================
+  if (!isAuthenticated) {
+    return (
+      <PortalAuthGate
+        portalName="Jobs Portal"
+        nextPath="/jobs"
+        recommendedRole="CANDIDATE"
+      />
+    );
+  }
 
   // ==========================================================
   // SCREEN 3: JOB DETAIL VIEW (Inline with "← All jobs")

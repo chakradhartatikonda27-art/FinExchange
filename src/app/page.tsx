@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { JobDetailsModal } from '../components/JobDetailsModal';
 import { CompanyDetailsModal } from '../components/CompanyDetailsModal';
@@ -161,7 +162,9 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
 type HighlightToken = 'ROLE' | 'WHO' | 'CITY' | 'PAY';
 
 export default function HomePage() {
+  const router = useRouter();
   const {
+    isAuthenticated,
     jobs,
     companies,
     professionals,
@@ -169,6 +172,10 @@ export default function HomePage() {
     comparedCompanyIds,
     clearComparedCompanies
   } = useApp();
+
+  const goToLogin = (next: string, role?: string) => {
+    router.push(`/login?next=${encodeURIComponent(next)}${role ? `&role=${encodeURIComponent(role)}` : ''}`);
+  };
 
   const [heroSearchInput, setHeroSearchInput] = useState('');
   const [selectedServiceId, setSelectedServiceId] = useState<string>('auditing');
@@ -277,7 +284,7 @@ export default function HomePage() {
           {/* 3 Illustrated Cards Row (3-col on both mobile & desktop) */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-5 pt-1 sm:pt-2 text-center sm:text-left">
             <Link
-              href="/jobs"
+              href={isAuthenticated ? '/jobs' : '/login?next=/jobs&role=CANDIDATE'}
               className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
               <div className="h-20 sm:h-36 w-full overflow-hidden">
@@ -295,7 +302,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/directory"
+              href={isAuthenticated ? '/directory' : '/login?next=/directory&role=CUSTOMER'}
               className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
               <div className="h-20 sm:h-36 w-full overflow-hidden">
@@ -313,7 +320,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/companies"
+              href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'}
               className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
               <div className="h-20 sm:h-36 w-full overflow-hidden">
@@ -335,7 +342,13 @@ export default function HomePage() {
           <p className="text-xs font-medium text-[#170D45] pt-1">
             Have an opportunity on WhatsApp?{' '}
             <button
-              onClick={() => setIsQuickPostOpen(true)}
+              onClick={() => {
+                if (!isAuthenticated) {
+                  goToLogin('/dashboard');
+                  return;
+                }
+                setIsQuickPostOpen(true);
+              }}
               className="font-bold text-[#532BE2] underline underline-offset-2 hover:text-[#431EC9] transition-colors"
             >
               Turn it into a listing
@@ -426,7 +439,13 @@ export default function HomePage() {
                     </div>
 
                     <button
-                      onClick={() => setSelectedProfile(prof)}
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          goToLogin('/directory', 'CUSTOMER');
+                          return;
+                        }
+                        setSelectedProfile(prof);
+                      }}
                       className="self-start sm:self-center px-3.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg sm:rounded-md border border-[#DCD7F3] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-xs sm:text-[11px] transition-colors shrink-0 touch-manipulation"
                     >
                       View profile
@@ -489,7 +508,13 @@ export default function HomePage() {
                         </div>
                         <div className="min-w-0">
                           <h3
-                            onClick={() => setSelectedJob(primaryJob1)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                goToLogin('/jobs', 'CANDIDATE');
+                                return;
+                              }
+                              setSelectedJob(primaryJob1);
+                            }}
                             className="text-[13px] font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer leading-snug"
                           >
                             CMA industrial trainee, FP&amp;A
@@ -517,7 +542,13 @@ export default function HomePage() {
                       </div>
 
                       <button
-                        onClick={() => setSelectedJob(primaryJob1)}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            goToLogin('/jobs', 'CANDIDATE');
+                            return;
+                          }
+                          setSelectedJob(primaryJob1);
+                        }}
                         className="px-4 py-1.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px] transition-colors shrink-0"
                       >
                         Apply
@@ -539,7 +570,13 @@ export default function HomePage() {
                         </div>
                         <div className="min-w-0">
                           <h3
-                            onClick={() => setSelectedJob(primaryJob2)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                goToLogin('/jobs', 'CANDIDATE');
+                                return;
+                              }
+                              setSelectedJob(primaryJob2);
+                            }}
                             className="text-[13px] font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer leading-snug"
                           >
                             Senior tax manager
@@ -567,7 +604,13 @@ export default function HomePage() {
                       </div>
 
                       <button
-                        onClick={() => setSelectedJob(primaryJob2)}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            goToLogin('/jobs', 'CANDIDATE');
+                            return;
+                          }
+                          setSelectedJob(primaryJob2);
+                        }}
                         className="px-4 py-1.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px] transition-colors shrink-0"
                       >
                         Apply
@@ -586,7 +629,13 @@ export default function HomePage() {
                     </div>
                     <div className="min-w-0">
                       <h3
-                        onClick={() => virtualCfoJob && setSelectedJob(virtualCfoJob)}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            goToLogin('/jobs', 'PROFESSIONAL');
+                            return;
+                          }
+                          virtualCfoJob && setSelectedJob(virtualCfoJob);
+                        }}
                         className="text-[13px] font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer leading-snug"
                       >
                         Virtual CFO
@@ -616,7 +665,13 @@ export default function HomePage() {
                   </div>
 
                   <button
-                    onClick={() => virtualCfoJob && setSelectedJob(virtualCfoJob)}
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        goToLogin('/jobs', 'PROFESSIONAL');
+                        return;
+                      }
+                      virtualCfoJob && setSelectedJob(virtualCfoJob);
+                    }}
                     className="px-4 py-1.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px] transition-colors shrink-0"
                   >
                     Respond
@@ -642,7 +697,13 @@ export default function HomePage() {
                         </div>
                         <div className="min-w-0">
                           <h3
-                            onClick={() => setSelectedCompany(company)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                goToLogin('/companies', 'COMPANY_BUYER');
+                                return;
+                              }
+                              setSelectedCompany(company);
+                            }}
                             className="text-[13px] font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer leading-snug line-clamp-2"
                           >
                             {company.listingTitle}
@@ -677,7 +738,13 @@ export default function HomePage() {
                       </div>
 
                       <button
-                        onClick={() => setEnquiryCompany(company)}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            goToLogin('/companies', 'COMPANY_BUYER');
+                            return;
+                          }
+                          setEnquiryCompany(company);
+                        }}
                         className="px-4 py-1.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px] transition-colors shrink-0"
                       >
                         Enquire
@@ -704,7 +771,13 @@ export default function HomePage() {
                       <div className="min-w-0">
                         <div className="flex items-center space-x-1">
                           <h3
-                            onClick={() => setSelectedProfile(prof)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                goToLogin('/directory', 'CUSTOMER');
+                                return;
+                              }
+                              setSelectedProfile(prof);
+                            }}
                             className="text-[13px] font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer truncate"
                           >
                             {prof.name}
@@ -736,7 +809,13 @@ export default function HomePage() {
                     </div>
 
                     <button
-                      onClick={() => setSelectedProfile(prof)}
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          goToLogin('/directory', 'CUSTOMER');
+                          return;
+                        }
+                        setSelectedProfile(prof);
+                      }}
                       className="px-4 py-1.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-[11px] transition-colors shrink-0"
                     >
                       View profile
@@ -750,7 +829,13 @@ export default function HomePage() {
           <div className="md:hidden pt-1">
             <Link
               href={
-                marketplaceTab === 'JOBS'
+                !isAuthenticated
+                  ? marketplaceTab === 'JOBS'
+                    ? '/login?next=/jobs&role=CANDIDATE'
+                    : marketplaceTab === 'COMPANIES'
+                    ? '/login?next=/companies&role=COMPANY_BUYER'
+                    : '/login?next=/directory&role=CUSTOMER'
+                  : marketplaceTab === 'JOBS'
                   ? '/jobs'
                   : marketplaceTab === 'COMPANIES'
                   ? '/companies'
@@ -817,7 +902,13 @@ export default function HomePage() {
                   type="button"
                   onMouseEnter={() => setActiveCompanyFloor(layer.idx)}
                   onMouseLeave={() => setActiveCompanyFloor(-1)}
-                  onClick={() => featuredCompany && setSelectedCompany(featuredCompany)}
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      goToLogin('/companies', 'COMPANY_BUYER');
+                      return;
+                    }
+                    featuredCompany && setSelectedCompany(featuredCompany);
+                  }}
                   className={`w-full text-left flex items-start space-x-3 p-1.5 -ml-1.5 rounded-xl transition-colors ${
                     activeCompanyFloor === layer.idx ? 'bg-white/80' : 'hover:bg-white/50'
                   }`}
@@ -833,13 +924,19 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/companies"
+                href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'}
                 className="px-5 py-2.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-colors"
               >
                 Browse companies
               </Link>
               <button
-                onClick={() => setIsSellWizardOpen(true)}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    goToLogin('/dashboard', 'COMPANY_SELLER');
+                    return;
+                  }
+                  setIsSellWizardOpen(true);
+                }}
                 className="px-5 py-2.5 rounded-md border-[1.5px] border-[#170D45] bg-white hover:bg-[#FAF9FE] text-[#170D45] font-bold text-xs transition-colors"
               >
                 List your company
@@ -962,7 +1059,13 @@ export default function HomePage() {
               </div>
 
               <button
-                onClick={() => setIsQuickPostOpen(true)}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    goToLogin('/dashboard');
+                    return;
+                  }
+                  setIsQuickPostOpen(true);
+                }}
                 className="w-full py-2.5 rounded-md bg-[#F6B519] hover:bg-[#E4A510] text-[#170D45] font-extrabold text-xs transition-colors shadow-2xs"
               >
                 Check and publish

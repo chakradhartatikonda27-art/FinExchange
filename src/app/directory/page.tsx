@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { PortalAuthGate } from '../../components/PortalAuthGate';
 import { ProfessionalProfile } from '../../types';
 import {
   Search,
@@ -165,6 +166,7 @@ const getGroupsForProfile = (prof: ProfessionalProfile): ServiceGroup[] => {
 
 export default function DirectoryPage() {
   const {
+    isAuthenticated,
     professionals,
     savedCandidateIds,
     toggleSaveCandidate,
@@ -245,6 +247,19 @@ export default function DirectoryPage() {
     selectedCategory !== 'ALL' ||
     qualFilter !== 'ALL' ||
     onlyAvailable;
+
+  // =========================================================================
+  // AUTH GATE: Must be logged in before accessing Professionals Directory
+  // =========================================================================
+  if (!isAuthenticated) {
+    return (
+      <PortalAuthGate
+        portalName="Professionals Directory"
+        nextPath="/directory"
+        recommendedRole="CUSTOMER"
+      />
+    );
+  }
 
   // =========================================================================
   // VIEW 2: PROFESSIONAL DETAIL & INVITE (Mobile & Desktop)

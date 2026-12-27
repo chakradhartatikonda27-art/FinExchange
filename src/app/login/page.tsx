@@ -109,12 +109,17 @@ export default function LoginPage() {
   // Feedback
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+  const [nextPath, setNextPath] = useState<string>('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('mode') === 'register') {
         setMode('REGISTER');
+      }
+      const nextParam = params.get('next');
+      if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+        setNextPath(nextParam);
       }
       const roleParam = params.get('role')?.toUpperCase();
       if (roleParam) {
@@ -143,8 +148,25 @@ export default function LoginPage() {
         router.push('/dashboard?tab=CREATE_PROFILE');
         return;
       }
-      router.push('/jobs');
+      router.push(nextPath && nextPath.startsWith('/jobs') ? nextPath : '/jobs');
       return;
+    }
+    if (nextPath) {
+      if (nextPath.startsWith('/companies') && workspace === 'COMPANY_BUYER') {
+        router.push(nextPath);
+        return;
+      }
+      if (
+        nextPath.startsWith('/directory') &&
+        (workspace === 'CUSTOMER' || workspace === 'PROFESSIONAL' || workspace === 'RECRUITER')
+      ) {
+        router.push(nextPath);
+        return;
+      }
+      if (nextPath.startsWith('/jobs') && workspace === 'RECRUITER') {
+        router.push(nextPath);
+        return;
+      }
     }
     router.push('/dashboard');
   };
@@ -320,6 +342,22 @@ export default function LoginPage() {
          =================================================== */}
       <main className="flex-1 flex items-center justify-center p-5 sm:p-10 pb-10">
         <div className="w-full max-w-[440px]">
+          {nextPath && !infoMsg && !errorMsg && (
+            <div className="mb-4 px-4 py-3 rounded-xl bg-[#F3EEFF] border border-[#DDD6FE] text-[#4C1D95] text-xs font-semibold">
+              Sign in or create an account to open{' '}
+              <span className="font-extrabold">
+                {nextPath.startsWith('/jobs')
+                  ? 'Find Jobs'
+                  : nextPath.startsWith('/directory')
+                  ? 'Discover Professionals'
+                  : nextPath.startsWith('/companies')
+                  ? 'Explore Companies'
+                  : 'your portal'}
+              </span>
+              .
+            </div>
+          )}
+
           {errorMsg && (
             <div className="mb-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

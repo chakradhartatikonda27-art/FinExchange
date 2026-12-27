@@ -29,10 +29,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </Link>
 
           <Link
-            href="/jobs"
-            className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-              pathname?.startsWith('/jobs') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
-            }`}
+            href="/login?next=/jobs&role=CANDIDATE"
+            className="flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium"
           >
             <Briefcase className="w-5 h-5 mb-0.5" />
             <span>Jobs</span>
@@ -48,20 +46,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </button>
 
           <Link
-            href="/directory"
-            className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-              pathname?.startsWith('/directory') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
-            }`}
+            href="/login?next=/directory&role=CUSTOMER"
+            className="flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium"
           >
             <UserCheck className="w-5 h-5 mb-0.5" />
             <span>People</span>
           </Link>
 
           <Link
-            href="/companies"
-            className={`flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] ${
-              pathname?.startsWith('/companies') ? 'text-[#532BE2] font-extrabold' : 'text-[#5D5B76] font-medium'
-            }`}
+            href="/login?next=/companies&role=COMPANY_BUYER"
+            className="flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium"
           >
             <Building2 className="w-5 h-5 mb-0.5" />
             <span>Companies</span>

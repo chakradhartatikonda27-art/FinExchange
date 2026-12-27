@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useApp } from '../context/AppContext';
 import { parseSmartQuery, POPULAR_SEARCH_TAGS } from '../lib/smartSearch';
 import { Search, X, Sparkles, ArrowRight, Briefcase, Building2, Users } from 'lucide-react';
 
@@ -12,6 +13,7 @@ interface SmartSearchModalProps {
 }
 
 export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onClose, initialQuery = '' }) => {
+  const { isAuthenticated } = useApp();
   const [queryText, setQueryText] = useState(initialQuery);
   const [activeTab, setActiveTab] = useState<'ALL' | 'JOBS' | 'COMPANIES' | 'PROFESSIONALS'>('ALL');
 
@@ -125,20 +127,28 @@ export const SmartSearchModal: React.FC<SmartSearchModalProps> = ({ isOpen, onCl
               </button>
             </div>
 
-            <Link
-              href={
+            {(() => {
+              const targetUrl =
                 parsed.category === 'COMPANIES' || activeTab === 'COMPANIES'
                   ? `/companies?q=${encodeURIComponent(queryText)}`
                   : parsed.category === 'PROFESSIONALS' || activeTab === 'PROFESSIONALS'
                   ? `/directory?q=${encodeURIComponent(queryText)}`
-                  : `/jobs?q=${encodeURIComponent(queryText)}`
-              }
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md"
-            >
-              <span>Execute Smart Search</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+                  : `/jobs?q=${encodeURIComponent(queryText)}`;
+              const href = isAuthenticated
+                ? targetUrl
+                : `/login?next=${encodeURIComponent(targetUrl)}`;
+
+              return (
+                <Link
+                  href={href}
+                  onClick={onClose}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md"
+                >
+                  <span>{isAuthenticated ? 'Execute Smart Search' : 'Sign in to View Results'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              );
+            })()}
           </div>
 
         </div>

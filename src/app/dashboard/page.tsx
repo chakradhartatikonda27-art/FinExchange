@@ -10,10 +10,9 @@ import { ProfessionalPortal } from '../../components/ProfessionalPortal';
 import { BuyerPortal } from '../../components/BuyerPortal';
 import { SellerPortal } from '../../components/SellerPortal';
 import { CustomerPortal } from '../../components/CustomerPortal';
+import { PortalAuthGate } from '../../components/PortalAuthGate';
 import {
   FileText,
-  LogIn,
-  KeyRound,
   Upload
 } from 'lucide-react';
 
@@ -21,8 +20,6 @@ export default function DashboardPage() {
   const {
     currentUser,
     isAuthenticated,
-    demoAccounts,
-    loginWithDemoRole,
     activeWorkspace,
     jobs,
     savedJobIds,
@@ -94,39 +91,10 @@ export default function DashboardPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 space-y-6">
-        <div className="bg-white rounded-3xl border border-[#E7E5F2] shadow-sm p-8 text-center space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#F6F4FE] text-[#532BE2] flex items-center justify-center mx-auto border border-[#DDD6FB]">
-            <KeyRound className="w-6 h-6" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-black text-[#170D45]">Sign In to Access Your Workspace</h1>
-            <p className="text-xs sm:text-sm text-[#5D5B76] max-w-md mx-auto">
-              Choose a role account below for instant access, or sign in with your credentials on the login page.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {demoAccounts.map(acc => (
-              <button
-                key={acc.id}
-                onClick={() => loginWithDemoRole(acc.id)}
-                className="px-3.5 py-2 rounded-xl bg-[#F6F4FE] hover:bg-[#EDE9FD] border border-[#DDD6FB] text-xs font-bold text-[#170D45] transition-colors"
-              >
-                {acc.roleTitle}
-              </button>
-            ))}
-          </div>
-          <div className="pt-2">
-            <Link
-              href="/login"
-              className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-[#532BE2] hover:bg-[#431EC9] text-white text-xs font-extrabold shadow-sm"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Open Full Login &amp; Credentials Page</span>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <PortalAuthGate
+        portalName="Your Workspace"
+        nextPath="/dashboard"
+      />
     );
   }
 

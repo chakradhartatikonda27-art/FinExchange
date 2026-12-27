@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useApp } from '../context/AppContext';
 import { X, ShieldCheck } from 'lucide-react';
 
 interface FooterProps {
@@ -29,6 +30,7 @@ const POLICY_DETAILS: Record<string, { title: string; body: string }> = {
 };
 
 export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPost }) => {
+  const { isAuthenticated } = useApp();
   const [activePolicy, setActivePolicy] = useState<string | null>(null);
 
   return (
@@ -78,10 +80,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
           <div className="space-y-2.5">
             <h3 className="font-bold text-white text-xs">Marketplace</h3>
             <ul className="space-y-2 text-[#9E97C2]">
-              <li><Link href="/jobs" className="hover:text-white transition-colors">Jobs</Link></li>
-              <li><Link href="/directory" className="hover:text-white transition-colors">Professionals</Link></li>
-              <li><Link href="/companies" className="hover:text-white transition-colors">Companies</Link></li>
-              <li><Link href="/dashboard#network-hub" className="hover:text-white transition-colors">Network</Link></li>
+              <li><Link href={isAuthenticated ? '/jobs' : '/login?next=/jobs&role=CANDIDATE'} className="hover:text-white transition-colors">Jobs</Link></li>
+              <li><Link href={isAuthenticated ? '/directory' : '/login?next=/directory&role=CUSTOMER'} className="hover:text-white transition-colors">Professionals</Link></li>
+              <li><Link href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'} className="hover:text-white transition-colors">Companies</Link></li>
+              <li><Link href={isAuthenticated ? '/dashboard#network-hub' : '/login?next=/dashboard'} className="hover:text-white transition-colors">Network</Link></li>
             </ul>
           </div>
 
@@ -90,10 +92,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
             <h3 className="font-bold text-white text-xs">Post</h3>
             <ul className="space-y-2 text-[#9E97C2]">
               <li>
-                <Link href="/jobs?action=post" className="hover:text-white transition-colors">A job</Link>
+                <Link href={isAuthenticated ? '/jobs?action=post' : '/login?next=/dashboard&role=RECRUITER'} className="hover:text-white transition-colors">A job</Link>
               </li>
               <li>
-                <Link href="/companies?action=sell" className="hover:text-white transition-colors">A company</Link>
+                <Link href={isAuthenticated ? '/companies?action=sell' : '/login?next=/dashboard&role=COMPANY_SELLER'} className="hover:text-white transition-colors">A company</Link>
               </li>
               <li>
                 <Link href="/login?role=PROFESSIONAL" className="hover:text-white transition-colors">A profile</Link>

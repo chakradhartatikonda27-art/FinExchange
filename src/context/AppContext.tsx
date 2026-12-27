@@ -53,6 +53,7 @@ interface RegisterPayload {
 interface AppContextType {
   currentUser: User;
   isAuthenticated: boolean;
+  isAuthReady: boolean;
   demoAccounts: DemoAccount[];
   activeWorkspace: WorkspaceRole;
   loginWithCredentials: (email: string, password: string) => { success: boolean; error?: string; user?: User };
@@ -1784,6 +1785,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         currentUser,
         isAuthenticated,
+        isAuthReady: hasHydratedStorage,
         demoAccounts: accounts,
         activeWorkspace,
         loginWithCredentials,

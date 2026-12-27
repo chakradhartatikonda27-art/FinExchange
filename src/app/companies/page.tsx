@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { SellCompanyWizard } from '../../components/SellCompanyWizard';
 import { BuyRequestModal } from '../../components/BuyRequestModal';
+import { PortalAuthGate } from '../../components/PortalAuthGate';
 import { CompanyIndustryArtwork, ITBuildingIllustration } from '../../components/Illustrations';
 import { MANDATORY_ACQUISITION_DOCS } from '../../lib/acquisitionDocs';
 import { CompanyListing } from '../../types';
@@ -18,6 +19,7 @@ import {
 
 export default function CompaniesPage() {
   const {
+    isAuthenticated,
     companies,
     buyRequests,
     comparedCompanyIds,
@@ -103,6 +105,19 @@ export default function CompaniesPage() {
     setEnquirySuccessId(detailCompany.id);
     setEnquiryMsg('');
   };
+
+  // ==============================================================
+  // AUTH GATE: Must be logged in before accessing Companies Portal
+  // ==============================================================
+  if (!isAuthenticated) {
+    return (
+      <PortalAuthGate
+        portalName="Companies Buy & Sell Portal"
+        nextPath="/companies"
+        recommendedRole="COMPANY_BUYER"
+      />
+    );
+  }
 
   // ==============================================================
   // SCREEN 7: COMPARE COMPANIES TABLE VIEW
