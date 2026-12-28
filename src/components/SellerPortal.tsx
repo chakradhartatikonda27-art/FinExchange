@@ -439,11 +439,10 @@ export const SellerPortal: React.FC = () => {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-[240px] lg:w-[252px] md:fixed md:inset-y-0 md:left-0 bg-[#150B42] text-white flex-col justify-between p-5 z-30">
         <div>
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#2563EB] via-[#38BDF8] to-[#818CF8] flex items-center justify-center font-black text-sm tracking-tight text-white shadow-inner">
-              TD
-            </span>
-            <span className="text-[17px] font-bold tracking-tight text-white">Tax Destinations</span>
+          <Link href="/" aria-label="Home" className="inline-flex items-center">
+            <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
+            </div>
           </Link>
           <p className="text-[13px] font-medium text-white/80 mt-3 mb-5">Seller portal</p>
 
@@ -510,14 +509,11 @@ export const SellerPortal: React.FC = () => {
       {/* Mobile Header */}
       <header className="md:hidden sticky top-0 z-30 bg-[#150B42] text-white px-4 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2.5">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#2563EB] via-[#38BDF8] to-[#818CF8] flex items-center justify-center font-black text-xs text-white">
-              TD
-            </span>
-            <div>
-              <div className="text-sm font-bold leading-tight">Tax Destinations</div>
-              <div className="text-[11px] text-white/75 leading-tight">Seller portal</div>
+          <Link href="/" aria-label="Home" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
             </div>
+            <div className="text-xs font-bold text-white/85 leading-tight">Seller portal</div>
           </Link>
         </div>
         <div className="flex items-center gap-2">

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { SellCompanyWizard } from '../../components/SellCompanyWizard';
 import { BuyRequestModal } from '../../components/BuyRequestModal';
-import { PortalAuthGate } from '../../components/PortalAuthGate';
+import { RolePortalGuard } from '../../components/RolePortalGuard';
 import { CompanyIndustryArtwork, ITBuildingIllustration } from '../../components/Illustrations';
 import { MANDATORY_ACQUISITION_DOCS } from '../../lib/acquisitionDocs';
 import { CompanyListing } from '../../types';
@@ -20,6 +20,8 @@ import {
 export default function CompaniesPage() {
   const {
     isAuthenticated,
+    isAuthReady,
+    activeWorkspace,
     companies,
     buyRequests,
     comparedCompanyIds,
@@ -107,15 +109,18 @@ export default function CompaniesPage() {
   };
 
   // ==============================================================
-  // AUTH GATE: Must be logged in before accessing Companies Portal
+  // AUTH & ROLE GATE: Must be signed in as Company Buyer or Seller
   // ==============================================================
-  if (!isAuthenticated) {
+  if (!isAuthReady || !isAuthenticated || !['COMPANY_BUYER', 'COMPANY_SELLER'].includes(activeWorkspace)) {
     return (
-      <PortalAuthGate
+      <RolePortalGuard
+        requiredRole="COMPANY_BUYER"
+        allowedRoles={['COMPANY_BUYER', 'COMPANY_SELLER']}
         portalName="Companies Buy & Sell Portal"
-        nextPath="/companies"
-        recommendedRole="COMPANY_BUYER"
-      />
+        nextPathOverride="/companies"
+      >
+        {null}
+      </RolePortalGuard>
     );
   }
 

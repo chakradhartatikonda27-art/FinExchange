@@ -280,11 +280,10 @@ export default function LoginPage() {
           LEFT BRAND PANEL (Desktop lg+)
          =================================================== */}
       <aside className="hidden lg:flex lg:w-[40%] xl:w-[38%] shrink-0 bg-[#150B42] text-white flex-col justify-between p-10 xl:p-12">
-        <Link href="/" className="inline-flex items-center gap-2.5 self-start">
-          <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+        <Link href="/" aria-label="Home" className="inline-flex items-center self-start">
+          <div className="w-10 h-10 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+            <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
           </div>
-          <span className="text-[18px] font-bold tracking-tight text-white">Tax Destinations</span>
         </Link>
 
         <div className="space-y-8 my-auto py-8 max-w-md">
@@ -331,11 +330,10 @@ export default function LoginPage() {
           MOBILE TOP BRAND HEADER (< lg)
          =================================================== */}
       <header className="lg:hidden bg-[#150B42] text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <Link href="/" className="inline-flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+        <Link href="/" aria-label="Home" className="inline-flex items-center">
+          <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+            <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
           </div>
-          <span className="text-[16px] font-bold tracking-tight text-white">Tax Destinations</span>
         </Link>
       </header>
 
@@ -361,6 +359,18 @@ export default function LoginPage() {
                   ? 'Discover Professionals'
                   : nextPath.startsWith('/companies')
                   ? 'Explore Companies'
+                  : nextPath.startsWith('/buyer')
+                  ? 'Company Buyer Portal'
+                  : nextPath.startsWith('/seller')
+                  ? 'Company Seller Portal'
+                  : nextPath.startsWith('/customer')
+                  ? 'Customer Portal'
+                  : nextPath.startsWith('/professional')
+                  ? 'Professional Portal'
+                  : nextPath.startsWith('/recruiter')
+                  ? 'Recruiter Portal'
+                  : nextPath.startsWith('/candidate')
+                  ? 'Job Seeker Portal'
                   : 'your portal'}
               </span>
               .

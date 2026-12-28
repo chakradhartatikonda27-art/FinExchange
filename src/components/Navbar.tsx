@@ -210,17 +210,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
         <div className="flex items-center justify-between h-16">
           
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center space-x-2 group shrink-0">
-            <div className="w-7 h-7 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
+          <Link href="/" aria-label="Home" className="flex items-center group shrink-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
               <img
                 src="/logo.jpg"
-                alt="Tax Destinations"
+                alt="Logo"
                 className="w-full h-full object-cover scale-105"
               />
             </div>
-            <span className="text-[14px] font-extrabold tracking-tight text-[#170D45] group-hover:text-[#532BE2] transition-colors">
-              Tax Destinations
-            </span>
           </Link>
 
           {/* Clean Center Navigation (Desktop) */}

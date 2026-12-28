@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { PortalAuthGate } from '../../components/PortalAuthGate';
+import { RolePortalGuard } from '../../components/RolePortalGuard';
 import { ProfessionalProfile } from '../../types';
 import {
   Search,
@@ -167,6 +167,8 @@ const getGroupsForProfile = (prof: ProfessionalProfile): ServiceGroup[] => {
 export default function DirectoryPage() {
   const {
     isAuthenticated,
+    isAuthReady,
+    activeWorkspace,
     professionals,
     savedCandidateIds,
     toggleSaveCandidate,
@@ -249,15 +251,18 @@ export default function DirectoryPage() {
     onlyAvailable;
 
   // =========================================================================
-  // AUTH GATE: Must be logged in before accessing Professionals Directory
+  // AUTH & ROLE GATE: Must be signed in as Customer, Professional or Recruiter
   // =========================================================================
-  if (!isAuthenticated) {
+  if (!isAuthReady || !isAuthenticated || !['CUSTOMER', 'PROFESSIONAL', 'RECRUITER'].includes(activeWorkspace)) {
     return (
-      <PortalAuthGate
+      <RolePortalGuard
+        requiredRole="CUSTOMER"
+        allowedRoles={['CUSTOMER', 'PROFESSIONAL', 'RECRUITER']}
         portalName="Professionals Directory"
-        nextPath="/directory"
-        recommendedRole="CUSTOMER"
-      />
+        nextPathOverride="/directory"
+      >
+        {null}
+      </RolePortalGuard>
     );
   }
 

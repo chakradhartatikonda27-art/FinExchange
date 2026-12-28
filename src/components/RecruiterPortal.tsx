@@ -414,11 +414,10 @@ export const RecruiterPortal: React.FC = () => {
       <aside className="hidden md:flex md:w-[220px] shrink-0 bg-[#150B42] text-white flex-col justify-between p-4 sticky top-0 h-screen">
         <div className="space-y-5">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2.5 px-1 pt-1">
-            <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+          <Link href="/" aria-label="Home" className="flex items-center px-1 pt-1">
+            <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-white">Tax Destinations</span>
           </Link>
 
           {/* Primary White CTA Button */}
@@ -497,11 +496,10 @@ export const RecruiterPortal: React.FC = () => {
          =================================================== */}
       <div className="md:hidden bg-[#150B42] text-white px-4 py-3 sticky top-0 z-30">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+          <Link href="/" aria-label="Home" className="flex items-center">
+            <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20">
+              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight">Tax Destinations</span>
           </Link>
 
           <button

@@ -10,26 +10,34 @@ import { ArrowRight, KeyRound, ShieldAlert } from 'lucide-react';
 
 interface RolePortalGuardProps {
   requiredRole: WorkspaceRole;
+  allowedRoles?: WorkspaceRole[];
   portalName: string;
+  nextPathOverride?: string;
   children: React.ReactNode;
 }
 
 export const RolePortalGuard: React.FC<RolePortalGuardProps> = ({
   requiredRole,
+  allowedRoles,
   portalName,
+  nextPathOverride,
   children
 }) => {
   const { currentUser, isAuthenticated, isAuthReady, activeWorkspace, switchWorkspace } = useApp();
-  const portalRoute = getWorkspaceRoute(requiredRole);
+  const portalRoute = nextPathOverride || getWorkspaceRoute(requiredRole);
+  const effectiveAllowed = allowedRoles && allowedRoles.length > 0 ? allowedRoles : [requiredRole];
+  const isAllowedActive = effectiveAllowed.includes(activeWorkspace);
 
-  const canSwitchToRole =
-    isAuthenticated && currentUser.availableWorkspaces.includes(requiredRole);
+  const matchingAvailableRole = effectiveAllowed.find((role) =>
+    currentUser.availableWorkspaces.includes(role)
+  );
+  const canSwitchToRole = isAuthenticated && Boolean(matchingAvailableRole);
 
   useEffect(() => {
-    if (isAuthReady && isAuthenticated && activeWorkspace !== requiredRole && canSwitchToRole) {
-      switchWorkspace(requiredRole);
+    if (isAuthReady && isAuthenticated && !isAllowedActive && matchingAvailableRole) {
+      switchWorkspace(matchingAvailableRole);
     }
-  }, [isAuthReady, isAuthenticated, activeWorkspace, requiredRole, canSwitchToRole, switchWorkspace]);
+  }, [isAuthReady, isAuthenticated, isAllowedActive, matchingAvailableRole, switchWorkspace]);
 
   if (!isAuthReady) {
     return (
@@ -52,7 +60,7 @@ export const RolePortalGuard: React.FC<RolePortalGuardProps> = ({
     );
   }
 
-  if (activeWorkspace !== requiredRole) {
+  if (!isAllowedActive) {
     if (canSwitchToRole) {
       return (
         <div className="min-h-[60vh] flex items-center justify-center px-4">
@@ -66,7 +74,10 @@ export const RolePortalGuard: React.FC<RolePortalGuardProps> = ({
 
     const activeRoute = getWorkspaceRoute(activeWorkspace);
     const activeLabel = WORKSPACE_LABEL_MAP[activeWorkspace] || 'Current';
-    const requiredLabel = WORKSPACE_LABEL_MAP[requiredRole] || 'Required';
+    const requiredLabel = effectiveAllowed
+      .map((r) => WORKSPACE_LABEL_MAP[r])
+      .filter(Boolean)
+      .join(' or ');
 
     return (
       <div className="max-w-lg mx-auto py-16 px-4 sm:px-6">
@@ -79,7 +90,7 @@ export const RolePortalGuard: React.FC<RolePortalGuardProps> = ({
               {portalName} requires a {requiredLabel} login
             </h1>
             <p className="text-xs sm:text-sm text-[#5D5B76] leading-relaxed">
-              You are currently signed in to the <strong>{activeLabel} Portal</strong>. Job Seeker, Recruiter, and other role portals are kept separate.
+              You are currently signed in to the <strong>{activeLabel} Portal</strong>. Please sign in with a matching role account to view this data.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
@@ -95,7 +106,7 @@ export const RolePortalGuard: React.FC<RolePortalGuardProps> = ({
               className="w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-xl border border-[#DDD6FB] text-[#170D45] hover:bg-[#F6F4FE] text-xs font-bold transition-colors"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>Sign in as {requiredLabel}</span>
+              <span>Sign in as {WORKSPACE_LABEL_MAP[requiredRole]}</span>
             </Link>
           </div>
         </div>

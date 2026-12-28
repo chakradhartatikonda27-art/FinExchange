@@ -39,7 +39,8 @@ import {
   Handshake,
   BadgeCheck,
   Calculator,
-  Calendar
+  Calendar,
+  Lock
 } from 'lucide-react';
 
 type ServiceCategory = {
@@ -199,6 +200,10 @@ export default function HomePage() {
 
   const handleHeroSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      goToLogin('/jobs', 'CANDIDATE');
+      return;
+    }
     setIsSearchModalOpen(true);
   };
 
@@ -393,67 +398,100 @@ export default function HomePage() {
             })}
           </div>
 
-          {/* Filtered Professionals List Card */}
+          {/* Filtered Professionals List Card (Locked until Sign In) */}
           <div className="bg-white rounded-2xl border border-[#E7E5F2] overflow-hidden shadow-card">
-            <div className="px-5 py-3 border-b border-[#F0EEF8] flex items-center space-x-2 text-xs">
-              <span className="font-extrabold text-[#170D45]">{activeService.label}</span>
-              <span className="text-[#5D5B76]">
-                {displayServicePros.length} {displayServicePros.length === 1 ? 'professional' : 'professionals'}
-              </span>
+            <div className="px-5 py-3 border-b border-[#F0EEF8] flex items-center justify-between text-xs">
+              <div className="flex items-center space-x-2">
+                <span className="font-extrabold text-[#170D45]">{activeService.label}</span>
+                {isAuthenticated ? (
+                  <span className="text-[#5D5B76]">
+                    {displayServicePros.length} {displayServicePros.length === 1 ? 'professional' : 'professionals'}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center space-x-1 text-[#532BE2] font-bold">
+                    <Lock className="w-3 h-3" />
+                    <span>Sign in required</span>
+                  </span>
+                )}
+              </div>
             </div>
 
-            <div className="divide-y divide-[#F0EEF8]">
-              {displayServicePros.map((prof) => {
-                const specialtyText =
-                  activeService.specialtyFallback[prof.id] || prof.skills.slice(0, 2).join(', ');
-                const shortCity = prof.location.split(',')[0];
-                const cleanTitle = prof.title.split('|')[0].trim();
-
-                return (
-                  <div
-                    key={prof.id}
-                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF9FE] transition-colors"
+            {!isAuthenticated ? (
+              <div className="p-6 sm:p-8 text-center space-y-4 bg-[#FAF9FE]">
+                <div className="w-10 h-10 rounded-xl bg-[#EFEAFE] text-[#532BE2] flex items-center justify-center mx-auto">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 max-w-md mx-auto">
+                  <p className="text-sm font-extrabold text-[#170D45]">
+                    Sign in to view verified {activeService.label} professionals
+                  </p>
+                  <p className="text-xs text-[#5D5B76]">
+                    Customer and Professional details, fee quotes, and service profiles are only visible after sign in.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <Link
+                    href="/login?next=/directory&role=CUSTOMER"
+                    className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs transition-colors"
                   >
-                    <div className="flex items-start space-x-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-[#EFEAFE] text-[#532BE2] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                        {getInitials(prof.name)}
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center space-x-1.5">
-                          <span className="text-[13px] font-extrabold text-[#170D45]">
-                            {prof.name.replace(/^(CA|CS|CMA)\s+/i, '')}
-                          </span>
-                          {prof.isVerified && (
-                            <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#0E9F6E] text-white shrink-0">
-                              <ShieldCheck className="w-2.5 h-2.5" />
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[#5D5B76]">
-                          {cleanTitle}, {shortCity}
-                        </p>
-                        <p className="text-[11px] font-bold text-[#170D45]">
-                          {specialtyText}
-                        </p>
-                      </div>
-                    </div>
+                    Sign in as Customer
+                  </Link>
+                  <Link
+                    href="/login?next=/professional&role=PROFESSIONAL"
+                    className="px-4 py-2 rounded-lg border border-[#DCD7F3] bg-white hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                  >
+                    Sign in as Professional
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#F0EEF8]">
+                {displayServicePros.map((prof) => {
+                  const specialtyText =
+                    activeService.specialtyFallback[prof.id] || prof.skills.slice(0, 2).join(', ');
+                  const shortCity = prof.location.split(',')[0];
+                  const cleanTitle = prof.title.split('|')[0].trim();
 
-                    <button
-                      onClick={() => {
-                        if (!isAuthenticated) {
-                          goToLogin('/directory', 'CUSTOMER');
-                          return;
-                        }
-                        setSelectedProfile(prof);
-                      }}
-                      className="self-start sm:self-center px-3.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg sm:rounded-md border border-[#DCD7F3] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-xs sm:text-[11px] transition-colors shrink-0 touch-manipulation"
+                  return (
+                    <div
+                      key={prof.id}
+                      className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF9FE] transition-colors"
                     >
-                      View profile
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                      <div className="flex items-start space-x-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#EFEAFE] text-[#532BE2] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                          {getInitials(prof.name)}
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center space-x-1.5">
+                            <span className="text-[13px] font-extrabold text-[#170D45]">
+                              {prof.name.replace(/^(CA|CS|CMA)\s+/i, '')}
+                            </span>
+                            {prof.isVerified && (
+                              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#0E9F6E] text-white shrink-0">
+                                <ShieldCheck className="w-2.5 h-2.5" />
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-[#5D5B76]">
+                            {cleanTitle}, {shortCity}
+                          </p>
+                          <p className="text-[11px] font-bold text-[#170D45]">
+                            {specialtyText}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => setSelectedProfile(prof)}
+                        className="self-start sm:self-center px-3.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg sm:rounded-md border border-[#DCD7F3] text-[#532BE2] hover:bg-[#F6F4FE] font-bold text-xs sm:text-[11px] transition-colors shrink-0 touch-manipulation"
+                      >
+                        View profile
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -491,7 +529,77 @@ export default function HomePage() {
           </div>
 
           {/* 3-Column Fresh Marketplace Grid */}
-          {marketplaceTab === 'JOBS' && (
+          {!isAuthenticated ? (
+            <div className="bg-[#FAF9FE] rounded-2xl border border-[#E7E5F2] p-6 sm:p-8 text-center space-y-4">
+              <div className="w-10 h-10 rounded-xl bg-[#EFEAFE] text-[#532BE2] flex items-center justify-center mx-auto">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 max-w-lg mx-auto">
+                <h3 className="text-sm font-extrabold text-[#170D45]">
+                  {marketplaceTab === 'JOBS'
+                    ? 'Sign in to view verified finance & CA/CS/CMA job openings'
+                    : marketplaceTab === 'COMPANIES'
+                    ? 'Sign in to view company profiles, valuations & buyer mandates'
+                    : 'Sign in to view verified CA, CS & CMA professionals'}
+                </h3>
+                <p className="text-xs text-[#5D5B76]">
+                  Live listings, salaries, company financials, and direct profiles are protected and accessible only after account sign in.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {marketplaceTab === 'JOBS' && (
+                  <>
+                    <Link
+                      href="/login?next=/jobs&role=CANDIDATE"
+                      className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs transition-colors"
+                    >
+                      Sign in as Job Seeker
+                    </Link>
+                    <Link
+                      href="/login?next=/recruiter&role=RECRUITER"
+                      className="px-4 py-2 rounded-lg border border-[#DCD7F3] bg-white hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                    >
+                      Sign in as Recruiter
+                    </Link>
+                  </>
+                )}
+                {marketplaceTab === 'COMPANIES' && (
+                  <>
+                    <Link
+                      href="/login?next=/companies&role=COMPANY_BUYER"
+                      className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs transition-colors"
+                    >
+                      Sign in as Company Buyer
+                    </Link>
+                    <Link
+                      href="/login?next=/seller&role=COMPANY_SELLER"
+                      className="px-4 py-2 rounded-lg border border-[#DCD7F3] bg-white hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                    >
+                      Sign in as Company Seller
+                    </Link>
+                  </>
+                )}
+                {marketplaceTab === 'PROFESSIONALS' && (
+                  <>
+                    <Link
+                      href="/login?next=/directory&role=CUSTOMER"
+                      className="px-4 py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs transition-colors"
+                    >
+                      Sign in as Customer
+                    </Link>
+                    <Link
+                      href="/login?next=/professional&role=PROFESSIONAL"
+                      className="px-4 py-2 rounded-lg border border-[#DCD7F3] bg-white hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
+                    >
+                      Sign in as Professional
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              {marketplaceTab === 'JOBS' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {/* Card 1: CMA industrial trainee, FP&A */}
               {primaryJob1 && (() => {
@@ -825,6 +933,8 @@ export default function HomePage() {
               ))}
             </div>
           )}
+            </>
+          )}
 
           <div className="md:hidden pt-1">
             <Link
@@ -1133,7 +1243,7 @@ export default function HomePage() {
       </section>
 
       {/* Floating Compare Banner */}
-      {comparedCompanies.length > 0 && (
+      {isAuthenticated && comparedCompanies.length > 0 && (
         <div className="fixed bottom-16 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-[#170D45] text-white px-6 py-3 rounded-2xl shadow-2xl border border-[#532BE2] flex items-center space-x-4 animate-in fade-in slide-in-from-bottom-4">
           <span className="text-xs font-bold text-[#DDD6FB]">{comparedCompanies.length} Companies Selected for Comparison</span>
           <button

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import { PostJobModal } from '../../components/PostJobModal';
-import { PortalAuthGate } from '../../components/PortalAuthGate';
+import { RolePortalGuard } from '../../components/RolePortalGuard';
 import { CandidateAvatar } from '../../components/Illustrations';
 import { JobListing } from '../../types';
 import {
@@ -35,6 +35,7 @@ export default function JobsPage() {
     isCandidateProfileComplete,
     currentUser,
     isAuthenticated,
+    isAuthReady,
     activeWorkspace
   } = useApp();
 
@@ -158,15 +159,18 @@ export default function JobsPage() {
     .slice(0, 3);
 
   // ==========================================================
-  // AUTH GATE: Must be logged in before accessing Jobs Portal
+  // AUTH & ROLE GATE: Must be logged in with Job Seeker, Recruiter or Professional role
   // ==========================================================
-  if (!isAuthenticated) {
+  if (!isAuthReady || !isAuthenticated || !['CANDIDATE', 'RECRUITER', 'PROFESSIONAL'].includes(activeWorkspace)) {
     return (
-      <PortalAuthGate
+      <RolePortalGuard
+        requiredRole="CANDIDATE"
+        allowedRoles={['CANDIDATE', 'RECRUITER', 'PROFESSIONAL']}
         portalName="Jobs Portal"
-        nextPath="/jobs"
-        recommendedRole="CANDIDATE"
-      />
+        nextPathOverride="/jobs"
+      >
+        {null}
+      </RolePortalGuard>
     );
   }
 
