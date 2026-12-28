@@ -82,7 +82,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
             <ul className="space-y-2 text-[#9E97C2]">
               <li><Link href={isAuthenticated ? '/jobs' : '/login?next=/jobs&role=CANDIDATE'} className="hover:text-white transition-colors">Jobs</Link></li>
               <li><Link href={isAuthenticated ? '/directory' : '/login?next=/directory&role=CUSTOMER'} className="hover:text-white transition-colors">Professionals</Link></li>
-              <li><Link href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'} className="hover:text-white transition-colors">Companies</Link></li>
+              <li><Link href="/companies" className="hover:text-white transition-colors">Companies</Link></li>
               <li><Link href={isAuthenticated ? '/candidate' : '/login?next=/candidate&role=CANDIDATE'} className="hover:text-white transition-colors">My Portal</Link></li>
             </ul>
           </div>

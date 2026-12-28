@@ -55,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCreateModal }) => {
           </Link>
 
           <Link
-            href="/login?next=/companies&role=COMPANY_BUYER"
+            href="/companies"
             className="flex flex-col items-center justify-center py-1.5 px-3 min-w-[56px] min-h-[48px] touch-manipulation text-[10px] text-[#5D5B76] font-medium"
           >
             <Building2 className="w-5 h-5 mb-0.5" />

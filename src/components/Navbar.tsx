@@ -120,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
         { href: '/', label: 'Home', key: 'HOME' },
         { href: '/login?next=/jobs&role=CANDIDATE', label: 'Jobs', key: 'JOBS' },
         { href: '/login?next=/directory&role=CUSTOMER', label: 'Professionals', key: 'PROFESSIONALS' },
-        { href: '/login?next=/companies&role=COMPANY_BUYER', label: 'Companies', key: 'COMPANIES' },
+        { href: '/companies', label: 'Companies', key: 'COMPANIES' },
         { href: '/#verification', label: 'Verification', key: 'VERIFICATION' },
       ];
     }

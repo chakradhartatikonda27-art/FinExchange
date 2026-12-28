@@ -325,7 +325,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'}
+              href="/companies"
               className="bg-white rounded-xl sm:rounded-2xl border border-[#E5E2F2] overflow-hidden shadow-card hover:shadow-card-hover hover:border-[#C4B5F7] transition-all group touch-manipulation"
             >
               <div className="h-20 sm:h-36 w-full overflow-hidden">
@@ -939,16 +939,14 @@ export default function HomePage() {
           <div className="md:hidden pt-1">
             <Link
               href={
-                !isAuthenticated
+                marketplaceTab === 'COMPANIES'
+                  ? '/companies'
+                  : !isAuthenticated
                   ? marketplaceTab === 'JOBS'
                     ? '/login?next=/jobs&role=CANDIDATE'
-                    : marketplaceTab === 'COMPANIES'
-                    ? '/login?next=/companies&role=COMPANY_BUYER'
                     : '/login?next=/directory&role=CUSTOMER'
                   : marketplaceTab === 'JOBS'
                   ? '/jobs'
-                  : marketplaceTab === 'COMPANIES'
-                  ? '/companies'
                   : '/directory'
               }
               className="w-full py-2.5 min-h-[44px] rounded-xl border border-[#DCD7F3] bg-white text-[#170D45] font-bold text-xs flex items-center justify-center hover:bg-[#F6F4FE] transition-colors touch-manipulation"
@@ -1034,7 +1032,7 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href={isAuthenticated ? '/companies' : '/login?next=/companies&role=COMPANY_BUYER'}
+                href="/companies"
                 className="px-5 py-2.5 rounded-md bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-xs transition-colors"
               >
                 Browse companies

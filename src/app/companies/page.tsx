@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import { SellCompanyWizard } from '../../components/SellCompanyWizard';
 import { BuyRequestModal } from '../../components/BuyRequestModal';
-import { RolePortalGuard } from '../../components/RolePortalGuard';
 import { CompanyIndustryArtwork, ITBuildingIllustration } from '../../components/Illustrations';
 import { MANDATORY_ACQUISITION_DOCS } from '../../lib/acquisitionDocs';
 import { CompanyListing } from '../../types';
@@ -18,10 +19,13 @@ import {
 } from 'lucide-react';
 
 export default function CompaniesPage() {
+  const router = useRouter();
   const {
+    currentUser,
     isAuthenticated,
     isAuthReady,
     activeWorkspace,
+    switchWorkspace,
     companies,
     buyRequests,
     comparedCompanyIds,
@@ -47,19 +51,69 @@ export default function CompaniesPage() {
   const [isSellWizardOpen, setIsSellWizardOpen] = useState(false);
   const [isBuyRequestOpen, setIsBuyRequestOpen] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const action = params.get('action');
-      if (action === 'sell') setIsSellWizardOpen(true);
-      if (action === 'buy') setIsBuyRequestOpen(true);
-      const id = params.get('id');
-      if (id) {
-        const found = companies.find(c => c.id === id);
-        if (found) setDetailCompany(found);
-      }
+  const hasBuyerAccess =
+    isAuthenticated &&
+    (activeWorkspace === 'COMPANY_BUYER' || currentUser.availableWorkspaces.includes('COMPANY_BUYER'));
+  const hasSellerAccess =
+    isAuthenticated &&
+    (activeWorkspace === 'COMPANY_SELLER' || currentUser.availableWorkspaces.includes('COMPANY_SELLER'));
+
+  const requireBuyerAuth = (nextUrl: string): boolean => {
+    if (!hasBuyerAccess) {
+      router.push(`/login?next=${encodeURIComponent(nextUrl)}&role=COMPANY_BUYER`);
+      return false;
     }
-  }, [companies]);
+    if (activeWorkspace !== 'COMPANY_BUYER') {
+      switchWorkspace('COMPANY_BUYER');
+    }
+    return true;
+  };
+
+  const requireSellerAuth = (nextUrl: string): boolean => {
+    if (!hasSellerAccess) {
+      router.push(`/login?next=${encodeURIComponent(nextUrl)}&role=COMPANY_SELLER`);
+      return false;
+    }
+    if (activeWorkspace !== 'COMPANY_SELLER') {
+      switchWorkspace('COMPANY_SELLER');
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    if (!isAuthReady || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    const id = params.get('id');
+
+    if (action === 'sell') {
+      if (!hasSellerAccess) {
+        router.replace(`/login?next=${encodeURIComponent('/companies?action=sell')}&role=COMPANY_SELLER`);
+        return;
+      }
+      if (activeWorkspace !== 'COMPANY_SELLER') switchWorkspace('COMPANY_SELLER');
+      setIsSellWizardOpen(true);
+    }
+
+    if (action === 'buy') {
+      if (!hasBuyerAccess) {
+        router.replace(`/login?next=${encodeURIComponent('/companies?action=buy')}&role=COMPANY_BUYER`);
+        return;
+      }
+      if (activeWorkspace !== 'COMPANY_BUYER') switchWorkspace('COMPANY_BUYER');
+      setIsBuyRequestOpen(true);
+    }
+
+    if (id) {
+      if (!hasBuyerAccess) {
+        router.replace(`/login?next=${encodeURIComponent(`/companies?id=${id}`)}&role=COMPANY_BUYER`);
+        return;
+      }
+      if (activeWorkspace !== 'COMPANY_BUYER') switchWorkspace('COMPANY_BUYER');
+      const found = companies.find(c => c.id === id);
+      if (found) setDetailCompany(found);
+    }
+  }, [companies, isAuthReady, hasBuyerAccess, hasSellerAccess, activeWorkspace, switchWorkspace, router]);
 
   const formatLakhPrice = (price: number, fallback: string) => {
     if (!price) return fallback;
@@ -102,6 +156,7 @@ export default function CompaniesPage() {
   const handleDetailEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!detailCompany) return;
+    if (!requireBuyerAuth(`/companies?id=${detailCompany.id}`)) return;
     const text = `[Buying for: ${buyingFor}] ${enquiryMsg.trim() || 'Interested in reviewing compliance filings and acquiring this entity.'}`;
     submitCompanyEnquiry(detailCompany.id, text, detailCompany.askingPriceDisplay);
     setEnquirySuccessId(detailCompany.id);
@@ -109,25 +164,9 @@ export default function CompaniesPage() {
   };
 
   // ==============================================================
-  // AUTH & ROLE GATE: Must be signed in as Company Buyer or Seller
+  // SCREEN 7: COMPARE COMPANIES TABLE VIEW (Requires Buyer Login)
   // ==============================================================
-  if (!isAuthReady || !isAuthenticated || !['COMPANY_BUYER', 'COMPANY_SELLER'].includes(activeWorkspace)) {
-    return (
-      <RolePortalGuard
-        requiredRole="COMPANY_BUYER"
-        allowedRoles={['COMPANY_BUYER', 'COMPANY_SELLER']}
-        portalName="Companies Buy & Sell Portal"
-        nextPathOverride="/companies"
-      >
-        {null}
-      </RolePortalGuard>
-    );
-  }
-
-  // ==============================================================
-  // SCREEN 7: COMPARE COMPANIES TABLE VIEW
-  // ==============================================================
-  if (isCompareView) {
+  if (isCompareView && hasBuyerAccess) {
     return (
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-5 pb-20">
         <div className="flex items-center justify-between">
@@ -258,9 +297,9 @@ export default function CompaniesPage() {
   }
 
   // ==============================================================
-  // SCREEN 9: COMPANY DETAIL VIEW ("← All companies")
+  // SCREEN 9: COMPANY DETAIL VIEW ("← All companies", Requires Buyer Login)
   // ==============================================================
-  if (detailCompany) {
+  if (detailCompany && hasBuyerAccess) {
     const shortTitle = getShortTitle(detailCompany);
     const shortType = detailCompany.companyType === 'Private Limited' ? 'Private limited' : detailCompany.companyType;
     const docCount = detailCompany.documentsCount || 3;
@@ -511,13 +550,21 @@ export default function CompaniesPage() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <button
-                onClick={() => setIsBuyRequestOpen(true)}
+                onClick={() => {
+                  if (requireBuyerAuth('/companies?action=buy')) {
+                    setIsBuyRequestOpen(true);
+                  }
+                }}
                 className="px-4 py-2 rounded-lg border border-white/25 hover:border-white/50 text-white font-bold text-xs hover:bg-white/5 transition-colors"
               >
                 Post what you need
               </button>
               <button
-                onClick={() => setIsSellWizardOpen(true)}
+                onClick={() => {
+                  if (requireSellerAuth('/companies?action=sell')) {
+                    setIsSellWizardOpen(true);
+                  }
+                }}
                 className="px-4 py-2 rounded-lg bg-[#F6B519] hover:bg-[#E4A510] text-[#170D45] font-extrabold text-xs shadow-sm transition-colors"
               >
                 List your company
@@ -584,13 +631,38 @@ export default function CompaniesPage() {
 
       {/* Main Content */}
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 pt-8 space-y-10">
+        {!hasBuyerAccess && (
+          <div className="rounded-2xl border border-[#DDD6FB] bg-[#F6F4FE] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <span className="font-bold text-[#170D45] flex items-center space-x-2">
+              <Lock className="w-3.5 h-3.5 text-[#532BE2] shrink-0" />
+              <span>
+                You can browse the public companies list below. Sign in as a Company Buyer to view full company details or send enquiries, or sign in as a Company Seller to list a company.
+              </span>
+            </span>
+            <div className="flex items-center space-x-2 shrink-0">
+              <Link
+                href="/login?next=/companies&role=COMPANY_BUYER"
+                className="px-3.5 py-1.5 rounded-full bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold"
+              >
+                Buyer sign in
+              </Link>
+              <Link
+                href="/login?next=/seller&role=COMPANY_SELLER"
+                className="px-3.5 py-1.5 rounded-full border border-[#D9D4F0] bg-white hover:bg-[#FAF9FE] text-[#170D45] font-bold"
+              >
+                Seller sign in
+              </Link>
+            </div>
+          </div>
+        )}
+
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-[#170D45]">
               {filteredCompanies.length} {filteredCompanies.length === 1 ? 'company' : 'companies'} for sale
             </h2>
 
-            {comparedList.length > 0 && (
+            {hasBuyerAccess && comparedList.length > 0 && (
               <button
                 onClick={() => setIsCompareView(true)}
                 className="px-3.5 py-1.5 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
@@ -616,7 +688,11 @@ export default function CompaniesPage() {
                       <CompanyIndustryArtwork industry={company.industry} />
                       <button
                         type="button"
-                        onClick={() => toggleCompareCompany(company.id)}
+                        onClick={() => {
+                          if (requireBuyerAuth(`/companies?id=${company.id}`)) {
+                            toggleCompareCompany(company.id);
+                          }
+                        }}
                         className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-2xs border transition-colors ${
                           isCompared
                             ? 'bg-[#532BE2] border-[#532BE2] text-white'
@@ -630,7 +706,11 @@ export default function CompaniesPage() {
                     <div className="p-5 space-y-3">
                       <div>
                         <h3
-                          onClick={() => setDetailCompany(company)}
+                          onClick={() => {
+                            if (requireBuyerAuth(`/companies?id=${company.id}`)) {
+                              setDetailCompany(company);
+                            }
+                          }}
                           className="text-sm font-extrabold text-[#170D45] hover:text-[#532BE2] cursor-pointer"
                         >
                           {shortTitle}
@@ -665,15 +745,21 @@ export default function CompaniesPage() {
 
                   <div className="px-5 pb-5 grid grid-cols-2 gap-2.5">
                     <button
-                      onClick={() => setDetailCompany(company)}
+                      onClick={() => {
+                        if (requireBuyerAuth(`/companies?id=${company.id}`)) {
+                          setDetailCompany(company);
+                        }
+                      }}
                       className="py-2 rounded-lg border border-[#D9D4F0] hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
                     >
                       View details
                     </button>
                     <button
                       onClick={() => {
-                        setEnquirySuccessId(null);
-                        setDetailCompany(company);
+                        if (requireBuyerAuth(`/companies?id=${company.id}`)) {
+                          setEnquirySuccessId(null);
+                          setDetailCompany(company);
+                        }
                       }}
                       className="py-2 rounded-lg bg-[#532BE2] hover:bg-[#431EC9] text-white font-bold text-xs shadow-2xs transition-colors"
                     >
@@ -691,7 +777,11 @@ export default function CompaniesPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-[#170D45]">Buyers are looking for</h2>
             <button
-              onClick={() => setIsBuyRequestOpen(true)}
+              onClick={() => {
+                if (requireBuyerAuth('/companies?action=buy')) {
+                  setIsBuyRequestOpen(true);
+                }
+              }}
               className="text-xs font-bold text-[#532BE2] hover:underline"
             >
               Post what you need
@@ -734,7 +824,11 @@ export default function CompaniesPage() {
                     {req.budgetDisplay.replace('₹20L – ₹50L', '₹20 lakh to ₹50 lakh').replace('₹50L – ₹1.5 Cr', '₹50 lakh to 1.5 crore')}
                   </span>
                   <button
-                    onClick={() => setIsSellWizardOpen(true)}
+                    onClick={() => {
+                      if (requireSellerAuth('/companies?action=sell')) {
+                        setIsSellWizardOpen(true);
+                      }
+                    }}
                     className="px-4 py-1.5 rounded-lg border border-[#D9D4F0] hover:bg-[#F6F4FE] text-[#170D45] font-bold text-xs transition-colors"
                   >
                     Offer my company
