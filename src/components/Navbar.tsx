@@ -214,12 +214,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateModal }) => {
             <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 ring-1 ring-[#DDD6FB] group-hover:scale-105 transition-transform">
               <img
                 src="/logo.jpg"
-                alt="Tax Destinations"
+                alt="Tax Destination"
                 className="w-full h-full object-cover scale-105"
               />
             </div>
             <span className="text-[14px] font-extrabold tracking-tight text-[#170D45] group-hover:text-[#532BE2] transition-colors">
-              Tax Destinations
+              Tax Destination
             </span>
           </Link>
 

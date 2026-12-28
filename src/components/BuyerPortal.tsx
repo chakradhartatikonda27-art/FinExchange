@@ -393,9 +393,9 @@ export const BuyerPortal: React.FC = () => {
           <div className="space-y-2 px-1 pt-1">
             <Link href="/" className="flex items-center space-x-2.5">
               <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-                <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+                <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
               </div>
-              <span className="text-sm font-extrabold tracking-tight text-white">Tax Destinations</span>
+              <span className="text-sm font-extrabold tracking-tight text-white">Tax Destination</span>
             </Link>
             <p className="text-xs font-extrabold text-white/90">Buyer portal</p>
           </div>
@@ -479,10 +479,10 @@ export const BuyerPortal: React.FC = () => {
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center space-x-2">
             <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
             <div>
-              <span className="text-sm font-extrabold block leading-none">Tax Destinations</span>
+              <span className="text-sm font-extrabold block leading-none">Tax Destination</span>
               <span className="text-[10px] text-[#C8C2E6]">Buyer portal</span>
             </div>
           </Link>

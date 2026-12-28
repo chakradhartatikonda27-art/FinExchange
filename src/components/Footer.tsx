@@ -65,9 +65,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCreateModal, onOpenQuickPo
           <div className="space-y-3">
             <Link href="/" className="flex items-center space-x-2.5">
               <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-                <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+                <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
               </div>
-              <span className="text-sm font-extrabold text-white">Tax Destinations</span>
+              <span className="text-sm font-extrabold text-white">Tax Destination</span>
             </Link>
             <div className="text-[#9E97C2] space-y-1 leading-relaxed text-[11px]">
               <p>Tax Destinations Marketplace Pvt. Ltd.</p>

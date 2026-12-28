@@ -282,9 +282,9 @@ export default function LoginPage() {
       <aside className="hidden lg:flex lg:w-[40%] xl:w-[38%] shrink-0 bg-[#150B42] text-white flex-col justify-between p-10 xl:p-12">
         <Link href="/" className="inline-flex items-center gap-2.5 self-start">
           <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+            <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
           </div>
-          <span className="text-[18px] font-bold tracking-tight text-white">Tax Destinations</span>
+          <span className="text-[18px] font-bold tracking-tight text-white">Tax Destination</span>
         </Link>
 
         <div className="space-y-8 my-auto py-8 max-w-md">
@@ -333,9 +333,9 @@ export default function LoginPage() {
       <header className="lg:hidden bg-[#150B42] text-white px-5 py-4 flex items-center justify-between shrink-0">
         <Link href="/" className="inline-flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+            <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
           </div>
-          <span className="text-[16px] font-bold tracking-tight text-white">Tax Destinations</span>
+          <span className="text-[16px] font-bold tracking-tight text-white">Tax Destination</span>
         </Link>
       </header>
 

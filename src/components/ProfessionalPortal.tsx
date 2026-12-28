@@ -645,9 +645,9 @@ export const ProfessionalPortal: React.FC = () => {
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2.5 px-1 pt-1">
             <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-white">Tax Destinations</span>
+            <span className="text-sm font-extrabold tracking-tight text-white">Tax Destination</span>
           </Link>
 
           {/* Open to work toggle */}
@@ -732,9 +732,9 @@ export const ProfessionalPortal: React.FC = () => {
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center space-x-2">
             <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-sm font-extrabold">Tax Destinations</span>
+            <span className="text-sm font-extrabold">Tax Destination</span>
           </Link>
           <div className="flex items-center space-x-3">
             <button

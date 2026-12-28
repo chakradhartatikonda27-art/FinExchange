@@ -473,9 +473,9 @@ export const CustomerPortal: React.FC = () => {
         <div>
           <Link href="/" className="flex items-center gap-2.5 mb-6">
             <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-[17px] font-bold tracking-tight text-white">Tax Destinations</span>
+            <span className="text-[17px] font-bold tracking-tight text-white">Tax Destination</span>
           </Link>
 
           <button
@@ -546,9 +546,9 @@ export const CustomerPortal: React.FC = () => {
       <header className="md:hidden sticky top-0 z-30 bg-[#150B42] text-white px-4 py-3 flex items-center justify-between shadow-sm">
         <Link href="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-            <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+            <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
           </div>
-          <span className="text-sm font-bold leading-tight">Tax Destinations</span>
+          <span className="text-sm font-bold leading-tight">Tax Destination</span>
         </Link>
         <div className="flex items-center gap-2">
           <button

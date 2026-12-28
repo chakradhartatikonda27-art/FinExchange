@@ -441,9 +441,9 @@ export const SellerPortal: React.FC = () => {
         <div>
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-[17px] font-bold tracking-tight text-white">Tax Destinations</span>
+            <span className="text-[17px] font-bold tracking-tight text-white">Tax Destination</span>
           </Link>
           <p className="text-[13px] font-medium text-white/80 mt-3 mb-5">Seller portal</p>
 
@@ -512,10 +512,10 @@ export const SellerPortal: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
+              <img src="/logo.jpg" alt="Tax Destination" className="w-full h-full object-cover scale-105" />
             </div>
             <div>
-              <div className="text-sm font-bold leading-tight">Tax Destinations</div>
+              <div className="text-sm font-bold leading-tight">Tax Destination</div>
               <div className="text-[11px] text-white/75 leading-tight">Seller portal</div>
             </div>
           </Link>
