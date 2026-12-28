@@ -391,10 +391,11 @@ export const BuyerPortal: React.FC = () => {
         <div className="space-y-5">
           {/* Logo + Buyer portal subtitle */}
           <div className="space-y-2 px-1 pt-1">
-            <Link href="/" aria-label="Home" className="inline-flex items-center">
-              <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
-                <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
+            <Link href="/" className="flex items-center space-x-2.5">
+              <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0">
+                <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
               </div>
+              <span className="text-sm font-extrabold tracking-tight text-white">Tax Destinations</span>
             </Link>
             <p className="text-xs font-extrabold text-white/90">Buyer portal</p>
           </div>
@@ -476,11 +477,14 @@ export const BuyerPortal: React.FC = () => {
          =================================================== */}
       <div className="md:hidden bg-[#150B42] text-white px-4 py-3 space-y-3 sticky top-0 z-30">
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Home" className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/20">
-              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover scale-105" />
+          <Link href="/" className="flex items-center space-x-2">
+            <div className="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20">
+              <img src="/logo.jpg" alt="Tax Destinations" className="w-full h-full object-cover scale-105" />
             </div>
-            <span className="text-xs font-bold text-[#C8C2E6]">Buyer portal</span>
+            <div>
+              <span className="text-sm font-extrabold block leading-none">Tax Destinations</span>
+              <span className="text-[10px] text-[#C8C2E6]">Buyer portal</span>
+            </div>
           </Link>
           <div className="flex items-center space-x-2.5">
             <button
